@@ -23,6 +23,7 @@ Design: [ecosystem.md](ecosystem.md).
 
 | Idea | Status | Notes |
 | --- | --- | --- |
+| **Four tabs: Home, Design, Build, Educators** | Built | Ask and Customize merged into **Design**: one place to design the build kit, by talking to the guide or by choosing options, with a switch at the top. Educators moved to the right end and now holds Contact us and "Make it at the farm"; the top-bar Contact button is gone. |
 | **Explainer for every build step** | Built (animations); videos to come | The Build tab ("Build your kit") is for families who already have their build kit. Each of the 7 steps has **Watch how**: a short looping animation (like a GIF) and three plain steps. Real videos can be added per step in config.js (`LBM_VIDEOS`) and show as "Watch the video". |
 | **Orders kept quiet** | Adopted, built | Requests are followed up on WhatsApp or by phone, so the app no longer features orders: no "My orders" button in the top bar and no Orders tab. The page is renamed **Your requests** and reached quietly from the request-sent screen, the chat and the Contact page. |
 | **Sample educators** | Built | While no database is connected, the Educators search shows six made-up educators around Coimbatore (try PIN 641004: a carpenter and a knitter in Peelamedu, then a potter, timber shop, farmer and cane weaver nearby), each tagged "Sample" under a note saying so. Once the database is connected, only real, approved educators show. |

@@ -32,7 +32,7 @@ button,input,select{font:inherit;color:inherit}
 .cartpill{font-size:14px;white-space:nowrap;background:rgba(255,255,255,.16);border-radius:999px;padding:6px 10px;border:0;color:#fff;min-height:36px;cursor:pointer}
 .view{display:none}.view.on{display:block}
 </style>
-<header class="top"><b>Learning by Making</b><span style="display:flex;gap:6px"><a class="cartpill" href="#contact" style="text-decoration:none;display:inline-flex;align-items:center">Contact</a></span></header>
+<header class="top"><b>Learning by Making</b></header>
 
 <!-- HOME -->
 <style>
@@ -290,6 +290,7 @@ input.t{min-height:48px;border-radius:10px;border:1.5px solid var(--line);backgr
 .lv2 ol{margin:0;padding-inline-start:20px;display:grid;gap:4px;font-size:15px}
 .draft{border:1.5px dashed var(--wood);border-radius:12px;padding:12px 14px;font-size:14px}
 </style>
+<div class="segslot" style="padding:12px 16px 0"></div>
 <label class="f mkpick">What would you like to make?<select class="t" id="pickMake">
 <option value="wood">Writing desk · woodwork</option>
 <option value="knit">Chunky scarf · knitting (coming soon)</option>
@@ -391,6 +392,10 @@ form{display:grid;gap:12px}
 .ms:disabled{opacity:.5;cursor:not-allowed}
 .ms b{font-size:15px}.ms span{font-size:13px}
 .arrow{justify-self:center;color:var(--mute)}
+.dseg{display:grid;grid-template-columns:1fr 1fr;background:var(--card);border-radius:12px;padding:4px;gap:4px}
+.dseg a{display:flex;align-items:center;justify-content:center;min-height:42px;border-radius:9px;color:var(--mute);text-decoration:none;font-weight:600;font-size:15px}
+.dseg a[aria-current]{background:var(--bg);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.mkjump{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
 .msw{display:grid;gap:4px;align-content:start}
 .howbtn{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-height:40px;border:0;border-radius:10px;background:transparent;color:var(--ink);font:600 13px Inter,system-ui,sans-serif;cursor:pointer}
 .howbtn svg{width:14px;height:14px;fill:#c9822f}
@@ -438,7 +443,8 @@ select.t{min-height:48px;border-radius:10px;border:1.5px solid var(--line);backg
 </style>
 <main class="view" id="v-chat">
 <section class="sec">
-<div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><h1 style="font-size:28px">Ask the maker guide</h1><button class="chip" id="cnew" type="button">New chat</button></div>
+<div class="segslot"></div>
+<div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><p class="small" style="margin:0">Tell the guide about your child. It suggests something to make and designs it with you; switch to Customize any time.</p><button class="chip" id="cnew" type="button" style="white-space:nowrap;flex:none">New chat</button></div>
 <div id="clog" class="clog" aria-live="polite"></div>
 <form id="cbox" class="cbox"><label class="f" style="display:contents"><span hidden>Message</span><textarea id="cin" rows="1" placeholder="Tell me about your child…"></textarea></label><button class="btn" id="csend" type="submit">Send</button></form>
 </section>
@@ -517,7 +523,7 @@ textarea.t{min-height:84px;resize:vertical;font:inherit}
 </svg>
 <h1>Meet the <s class="strike" aria-hidden="true">makers</s> <span class="sr">not just makers, but </span>educators.</h1>
 <p class="lead">Carpenters, potters, knitters and farmers: people who make real things with their hands. They are the teachers the world needs right now, so we call them educators. Many of them live just down the road.</p>
-<div class="cta"><a class="btn" href="#makers" id="goFind">Find educators near you</a><a class="btn ghost" href="#makers" id="goJoin" style="color:#fff;border-color:#e2a25a">Become an educator</a></div>
+<div class="cta"><a class="btn" href="#makers" id="goFind">Find educators near you</a><a class="btn ghost" href="#makers" id="goJoin" style="color:#fff;border-color:#e2a25a">Become an educator</a><a class="btn ghost" href="#contact" style="color:#fff;border-color:#e2a25a">Contact us &amp; the farm</a></div>
 </section>
 
 <section class="sec" id="mkFind">
@@ -536,9 +542,6 @@ textarea.t{min-height:84px;resize:vertical;font:inherit}
 <p>A carpenter, a potter, a knitter, a farmer: if you'd enjoy showing a child how, join us. We give you the plans and a short teaching guide for each make, and introduce you to families near you.</p>
 <div id="mjoinBox"></div>
 </section>
-</main>
-
-<main class="view" id="v-contact">
 <section class="band farm" id="farm">
 <svg class="land" viewBox="0 0 360 170" role="img" aria-label="Illustration of the farm: hills behind, coconut palms, a workshop shed and children's worktables under the open sky">
 <rect width="360" height="170" fill="#f3c98b"/>
@@ -551,8 +554,8 @@ textarea.t{min-height:84px;resize:vertical;font:inherit}
 <g fill="#1f5a2e"><path d="M58 78q-22 -4 -30 8q16 -6 30 -8zM58 78q22 -6 32 4q-16 -4 -32 -4zM58 78q-8 -18 -24 -20q14 8 24 20zM58 78q10 -18 26 -18q-14 6 -26 18z"/><path d="M112 88q-20 -4 -28 6q14 -4 28 -6zM112 88q20 -6 30 4q-14 -4 -30 -4zM112 88q-6 -16 -20 -18q12 8 20 18zM112 88q10 -16 24 -16q-12 6 -24 16z"/></g>
 <g fill="#e2a25a"><rect x="140" y="128" width="40" height="5"/><rect x="144" y="133" width="3" height="10"/><rect x="173" y="133" width="3" height="10"/><rect x="290" y="130" width="40" height="5"/><rect x="294" y="135" width="3" height="10"/><rect x="323" y="135" width="3" height="10"/></g>
 </svg>
-<h1 style="font-size:36px;line-height:1.05">Contact us.</h1>
-<h2 style="margin-top:6px">Make it at the farm.</h2>
+<h2 style="font-size:30px">Contact us.</h2>
+<h2 style="margin-top:-4px">Make it at the farm.</h2>
 <p class="lead">We're not only an app. We're people who make things, on a real farm in Coimbatore: open sky, real tools, and children building side by side. Come and see us before you decide anything.</p>
 <dl class="csheet" id="farmSheet" aria-label="Farm contact sheet"></dl>
 <div id="farmForm"></div>
@@ -560,20 +563,20 @@ textarea.t{min-height:84px;resize:vertical;font:inherit}
 </section>
 </main>
 
+
 <!-- TABS -->
 <style>
 nav.tabs{position:fixed;left:0;right:0;bottom:0;background:var(--bg);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom);z-index:10}
-nav.tabs div{max-width:560px;margin:0 auto;display:grid;grid-template-columns:repeat(5,minmax(0,1fr))}
+nav.tabs div{max-width:560px;margin:0 auto;display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
 nav.tabs a{display:grid;justify-items:center;gap:2px;padding:10px 0 8px;font-size:11.5px;color:var(--mute);text-decoration:none;min-height:56px}
 nav.tabs a.on{color:var(--ink);font-weight:600}nav.tabs a.on svg{stroke:#c9822f}
 nav.tabs svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 </style>
 <nav class="tabs" aria-label="Main"><div>
 <a href="#home" data-t="home"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 11l9-7 9 7M5 10v10h14V10"/></svg>Home</a>
-<a href="#chat" data-t="chat"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 10h8M8 13h5"/></svg>Ask</a>
-<a href="#makers" data-t="makers"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="9" cy="7" r="3"/><path d="M3 20c0-3.5 2.7-6 6-6s6 2.5 6 6"/><path d="M15 4l5 5-2 2-5-5zM16.5 10.5L21 15"/></svg>Educators</a>
-<a href="#build" data-t="build"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M14 6l4 4M4 20l3-1 11-11-2-2L5 17z"/></svg>Customize</a>
+<a href="#design" data-t="design"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M14 6l4 4M4 20l3-1 11-11-2-2L5 17z"/></svg>Design</a>
 <a href="#progress" data-t="progress"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="6" cy="6" r="2"/><circle cx="6" cy="18" r="2"/><circle cx="18" cy="12" r="2"/><path d="M8 6h3l5 5M8 18h3l5-5"/></svg>Build</a>
+<a href="#makers" data-t="makers"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="9" cy="7" r="3"/><path d="M3 20c0-3.5 2.7-6 6-6s6 2.5 6 6"/><path d="M15 4l5 5-2 2-5-5zM16.5 10.5L21 15"/></svg>Educators</a>
 </div></nav>
 </div>
 
@@ -1220,16 +1223,24 @@ function renderJoin(){
   myMaker={name:row.name,pin:row.pin};save('lbm-maker',myMaker);renderJoin();
  });
 }
-const VIEWS=['home','chat','makers','build','checkout','done','orders','progress','plan','contact'];
+const VIEWS=['home','chat','makers','build','checkout','done','orders','progress','plan'];
+// Design = the guide (chat) and Customize in one tab. Without a connected guide, Design is just Customize.
+let designSeg=load('lbm-design',ADVISOR?'chat':'build');
+function renderSeg(v){document.querySelectorAll('.segslot').forEach(el=>{el.innerHTML=ADVISOR?`<nav class="dseg" aria-label="Design">${[['chat','Ask the guide'],['build','Customize']].map(([k,n])=>`<a href="#${k}" ${k===v?'aria-current="page"':''}>${n}</a>`).join('')}</nav>`:''})}
 function route(){
- const [hv,hq]=location.hash.slice(1).split('?');let v=hv;if(!VIEWS.includes(v))v='home';
+ const [hv,hq]=location.hash.slice(1).split('?');let v=hv;
+ if(v==='design')v=ADVISOR?designSeg:'build';
+ const toFarm=v==='contact';if(toFarm)v='makers';
+ if(v==='chat'&&!ADVISOR)v='build';
+ if(!VIEWS.includes(v))v='home';
+ if(v==='chat'||v==='build'){designSeg=v;save('lbm-design',v);renderSeg(v)}
  if(v==='plan'&&hq){const q=Object.fromEntries(new URLSearchParams(hq));planD=cleanDesign({...DDEF,...q})}
  if(v==='done'&&!orders.length)v='home';
  VIEWS.forEach(x=>$('v-'+x).classList.toggle('on',x===v));
- const tab=v==='checkout'||v==='done'?'build':v==='plan'?'progress':v;
+ const tab=['chat','build','checkout','done'].includes(v)?'design':v==='plan'?'progress':v;
  document.querySelectorAll('nav.tabs a').forEach(a=>{a.classList.toggle('on',a.dataset.t===tab);a.toggleAttribute('aria-current',a.dataset.t===tab)});
- if(v==='build')renderPath();if(v==='checkout')lines();if(v==='orders'){renderOrders();refreshStatus()}if(v==='progress')renderProg();if(v==='plan'){renderPlan();if(/(^|&)print=1/.test(hq||''))setTimeout(print,400)}if(v==='chat')renderChat();if(v==='makers'){renderJoin();if(hq==='join')setTimeout(()=>$('mkJoin').scrollIntoView(),0)}
- renderOrders();if(!(v==='makers'&&hq))window.scrollTo(0,0);
+ if(v==='build')renderPath();if(v==='checkout')lines();if(v==='orders'){renderOrders();refreshStatus()}if(v==='progress')renderProg();if(v==='plan'){renderPlan();if(/(^|&)print=1/.test(hq||''))setTimeout(print,400)}if(v==='chat')renderChat();if(v==='makers'){renderJoin();if(hq==='join')setTimeout(()=>$('mkJoin').scrollIntoView(),0);if(toFarm)setTimeout(()=>$('farm').scrollIntoView(),0)}
+ renderOrders();if(!(v==='makers'&&(hq||toFarm)))window.scrollTo(0,0);
 }
 addEventListener('hashchange',route);route();
 }
