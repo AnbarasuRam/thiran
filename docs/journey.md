@@ -24,6 +24,10 @@ The idea changed in six steps during the first working session.
 6. **A clear difference.** Anyone can ship materials. What sets us apart is:
    - **Live online sessions** with the founder for every kit.
    - **Workshops at our farm** in Coimbatore, Tamil Nadu.
+7. **Plans children can read.** The desk got a real engineering drawing that children place pieces from. Reading a plan became one of the skills we teach.
+8. **Chat first.** Parents can start by chatting about their child. A maker guide suggests a make, shapes it to the child, and offers the plan or the kit.
+9. **Make your own DIY kit for your kid.** Families design the make for their child, then gather the kit locally with our free plan, or buy it from us. Ideas are now tracked in the [idea log](idea-log.md).
+10. **An ecosystem, not a hub.** If every family depends on us, it isn't sustainable. The central idea became a learning ecosystem: local carpenters, potters and farmers are the teachers; we design, equip and connect. Families make it locally first, get connected by us second, and order our kit only as a quiet fallback. The long view is many small, strongly bonded communities. [ecosystem.md](ecosystem.md).
 
 ## The philosophy, as it stands now
 
@@ -42,7 +46,11 @@ The idea changed in six steps during the first working session.
 | Explainer poster | Done | Private Claude artifact |
 | Mobile web app prototype | Working; tested end to end | [`index.html`](../index.html) |
 | Business and product proposal | First draft | Private Claude doc; summarised in [business-plan.md](business-plan.md) |
-| Source code on GitHub | Pushed | This repository |
+| Source code on GitHub | Pushed (first version) | This repository |
+| Plan sheet for any desk size, with carpenter cut list | Built | [`index.html` `#plan`](../index.html), [PDF](manual/desk-plan-sheet.pdf) |
+| Shared storage for orders and sign-ups | Built, not yet connected | [backend.md](backend.md) |
+| Chat maker guide | Prototype, tested with a stand-in for Claude | [chat.md](chat.md) |
+| Idea log | Started | [idea-log.md](idea-log.md) |
 
 ### Bugs found and fixed
 

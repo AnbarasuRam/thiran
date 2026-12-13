@@ -45,11 +45,15 @@ The desk has already been designed, built and gifted.
 | Slope | Rise over run, ergonomics, tuning joints | 8" and 10" legs, angle jig, notched joints |
 | Curve | Arcs, braces, linkages | Future kits |
 
-### Build difficulty (chosen in the app)
+### Kit levels (chosen by the parent in the app)
 
-- **Easy:** joints are pre-tuned in our workshop. The child dry-fits, screws and waxes. Suggested for ages 7–8.
-- **Classic:** the full "chirp, fit & screw" sequence. Suggested for ages 9–11.
-- **Maker:** Classic, plus the child traces the legs on the template and marks every part.
+How much of the kit the family makes themselves. The parent decides; nothing is chosen by age.
+
+- **Level 1: we cut, you assemble.** Every piece cut and drilled. The child sands, fits, screws and waxes.
+- **Level 2: we mark, you cut and assemble.** Timber with every cut and hole marked. An adult saws on the lines; the child sands, fits and screws.
+- **Level 3: get the print from us, you cut and fix.** A full-size printed plan. The family gets timber locally; an adult cuts, the child fixes it together.
+
+Cutting is always done by an adult (a parent or a local educator). Kit levels are separate from the learning levels above (Flat → Slope → Curve).
 
 ### Branch-and-merge build
 

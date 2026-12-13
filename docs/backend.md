@@ -1,6 +1,6 @@
 # Shared storage: orders and sign-ups
 
-The app can send orders, Knit and Clay sign-ups and farm interest to a shared database so the team sees them. It uses [Supabase](https://supabase.com), a hosted Postgres database. The app talks to it directly from the browser, so there is still no build step and GitHub Pages hosting still works.
+The app can send kit quote requests, Knit and Clay sign-ups, farm interest, makers who join, and requests to meet a local maker to a shared database so the team sees them. It uses [Supabase](https://supabase.com), a hosted Postgres database. The app talks to it directly from the browser, so there is still no build step and GitHub Pages hosting still works.
 
 Until it is set up, the app behaves as the prototype always has: everything stays on the parent's phone.
 
@@ -8,12 +8,15 @@ Until it is set up, the app behaves as the prototype always has: everything stay
 
 | Parent does | What happens |
 | --- | --- |
-| Places an order | A row is added to `orders`. If the database can't be reached, the parent sees an error and the order is **not** marked as placed, so nothing is lost silently. |
+| Asks us for a kit (a quote request) | A row is added to `orders` with a **suggested** price in `total_inr`. If the database can't be reached, the parent sees an error and the request is **not** marked as sent, so nothing is lost silently. |
 | Joins the Knit or Clay list | A row is added to `signups` with `kind` = `knit` or `clay`. |
 | Registers for the farm | A row is added to `signups` with `kind` = `farm`. |
+| Asks to meet a local maker (Makers screen or chat guide) | A row is added to `signups` with `kind` = `connect`, the craft in `path`, their `pin` code, and `maker_id` if they chose a particular maker. Call them, then make the introduction. Share their number with the maker only after they agree. |
+| Joins as a maker (Makers screen) | A row is added to `makers` with `approved` = false. Nobody can find them yet. |
+| Searches for makers near a PIN code | The `makers_near` search returns **approved** makers in the same postal district (same first three PIN digits), same PIN first. It never returns phone numbers. |
 | Opens **My orders** | The app asks for each order's status. When your team changes `status`, the parent's status bar moves. |
 
-**Order status values:** 0 Placed · 1 Cutting · 2 Shipped · 3 Delivered.
+**Request status values:** 0 Requested · 1 Price agreed · 2 Making · 3 Delivered. Kits are cut to order, so the price the parent sees is a suggestion: call them with the final price, and move the request to 1 only once they've agreed.
 
 ## Who can see what
 
@@ -31,13 +34,15 @@ The rules are in [`supabase/schema.sql`](../supabase/schema.sql).
    - the **Project URL**, like `https://abcdefghijklmnop.supabase.co`
    - the **publishable key** (`sb_publishable_…`), or on older projects the **anon public** key
 4. **Paste them into [`config.js`](../config.js)** and commit. These two values are designed to be public. **Never** put the `secret` or `service_role` key in the app.
-5. **Test it.** Open the app, place an order, and check it appears in **Table Editor → orders**. Change its `status` to `1` and reopen **My orders** in the app: the bar should move to Cutting.
+5. **Test it.** Open the app, place an order, and check it appears in **Table Editor → orders**. Change its `status` to `1` and reopen **My orders** in the app: the bar should move to Price agreed.
 
 ## Day to day
 
-- **New orders:** Table Editor → `orders`, newest first. Call the parent to confirm. Check `total_inr` against the price list: the browser calculates it, so treat it as what the parent saw, not as proof of price.
+- **New kit requests:** Table Editor → `orders`, newest first. `total_inr` is the suggested price the parent saw. Work out the real price, call the parent, and agree it before cutting.
 - **Moving an order along:** edit `status` (0–3). Use `team_notes` for anything internal; parents never see it.
 - **Sign-ups:** Table Editor → `signups`. Filter by `kind`, and tick `contacted` once you've called.
+- **New makers:** Table Editor → `makers`, filter `approved` = false. Call them, visit, see their workshop, check they're happy with the code for teaching children, and take references. Only then set `approved` to true: from that moment, families near them can find them. Keep visit notes in `team_notes`. To take a maker off the list, set `approved` back to false.
+- **Introductions:** for each `connect` sign-up with a `maker_id`, call the family, then the maker, and introduce them only once both agree.
 
 ## Before launch
 

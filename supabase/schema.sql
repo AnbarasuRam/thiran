@@ -27,32 +27,65 @@ create table if not exists public.orders (
 );
 
 comment on column public.orders.status is '0 Placed, 1 Cutting, 2 Shipped, 3 Delivered';
-comment on column public.orders.total_inr is 'Calculated in the browser: check it against the price list before cutting';
+comment on column public.orders.total_inr is 'Suggested price, calculated in the browser. Agree the final price with the family by phone before cutting';
 
--- ── Sign-ups: Knit and Clay waiting lists, farm workshop interest ─────────
+-- ── Sign-ups: Knit and Clay waiting lists, farm workshop interest,
+--    and requests to be connected with a local maker ('connect') ──────────
 create table if not exists public.signups (
   id           bigint generated always as identity primary key,
   created_at   timestamptz not null default now(),
-  kind         text not null check (kind in ('knit', 'clay', 'farm')),
+  kind         text not null check (kind in ('knit', 'clay', 'farm', 'visit', 'connect')),
   parent_name  text not null check (length(parent_name) between 1 and 80),
   phone        text not null check (phone ~ '^[6-9][0-9]{9}$'),
   child_age    text check (child_age in ('7–8 years', '9–11 years')),
   children     smallint check (children between 1 and 3),
+  path         text check (path in ('wood', 'knit', 'clay')),
+  pin          text check (pin ~ '^[1-9][0-9]{5}$'),
   contacted    boolean not null default false
 );
+-- Added after the first version: safe to re-run on an existing database.
+alter table public.signups add column if not exists path text check (path in ('wood', 'knit', 'clay'));
+alter table public.signups add column if not exists pin  text check (pin ~ '^[1-9][0-9]{5}$');
+alter table public.signups drop constraint if exists signups_kind_check;
+alter table public.signups add constraint signups_kind_check check (kind in ('knit', 'clay', 'farm', 'visit', 'connect'));
+
+-- ── Makers: local carpenters, potters, knitters and farmers who teach ─────
+-- A maker adds themselves from the app. Nobody sees them until the team has met
+-- them and set approved = true. Families never see a maker's phone number.
+create table if not exists public.makers (
+  id               bigint generated always as identity primary key,
+  created_at       timestamptz not null default now(),
+  name             text not null check (length(name) between 1 and 80),
+  craft            text not null check (craft in ('wood', 'clay', 'knit', 'farm', 'other')),
+  craft_note       text check (length(craft_note) <= 80),
+  area             text not null check (length(area) between 2 and 80),
+  pin              text not null check (pin ~ '^[1-9][0-9]{5}$'),
+  phone            text not null check (phone ~ '^[6-9][0-9]{9}$'),
+  about            text check (length(about) <= 400),
+  teaches_children boolean not null default true,
+  agreed_code      boolean not null check (agreed_code),
+  approved         boolean not null default false,
+  team_notes       text
+);
+comment on column public.makers.approved is 'Set to true only after the team has met the maker and seen their workshop';
+
+alter table public.signups add column if not exists maker_id bigint references public.makers (id) on delete set null;
 
 -- ── Access rules ──────────────────────────────────────────────────────────
 alter table public.orders  enable row level security;
 alter table public.signups enable row level security;
+alter table public.makers  enable row level security;
 
 -- Supabase grants the public roles everything on new tables by default; take that back.
-revoke all on public.orders, public.signups from anon, authenticated;
+revoke all on public.orders, public.signups, public.makers from anon, authenticated;
 
 -- The app may insert only these columns (so it can never set status or team notes) …
 grant insert (id, parent_name, phone, address, city, pin, child_name, options, total_inr, monthly_inr)
   on public.orders to anon, authenticated;
-grant insert (kind, parent_name, phone, child_age, children)
+grant insert (kind, parent_name, phone, child_age, children, path, pin, maker_id)
   on public.signups to anon, authenticated;
+grant insert (name, craft, craft_note, area, pin, phone, about, teaches_children, agreed_code)
+  on public.makers to anon, authenticated;
 
 -- … and row level security lets those inserts through, nothing else.
 drop policy if exists "app can place orders" on public.orders;
@@ -62,6 +95,10 @@ create policy "app can place orders" on public.orders
 drop policy if exists "app can add sign-ups" on public.signups;
 create policy "app can add sign-ups" on public.signups
   for insert to anon, authenticated with check (contacted = false);
+
+drop policy if exists "makers can join" on public.makers;
+create policy "makers can join" on public.makers
+  for insert to anon, authenticated with check (approved = false and team_notes is null);
 
 -- ── Order status lookup ───────────────────────────────────────────────────
 -- Returns only the status number, and only when the order number and phone match.
@@ -75,3 +112,25 @@ $$;
 
 revoke execute on function public.order_status(text, text) from public, anon, authenticated;
 grant execute on function public.order_status(text, text) to anon, authenticated;
+
+-- ── Makers near a PIN code ────────────────────────────────────────────────
+-- Approved makers whose PIN code shares the first three digits (the same postal
+-- district), same PIN first. Returns no phone numbers: families reach a maker
+-- through a connection request, and the team introduces them.
+create or replace function public.makers_near(p_pin text, p_craft text default null)
+returns table (id bigint, name text, craft text, craft_note text, area text, about text, same_pin boolean)
+language sql stable security definer
+set search_path = ''
+as $$
+  select m.id, m.name, m.craft, m.craft_note, m.area, m.about, m.pin = p_pin
+  from public.makers m
+  where m.approved
+    and p_pin ~ '^[1-9][0-9]{5}$'
+    and left(m.pin, 3) = left(p_pin, 3)
+    and (p_craft is null or m.craft = p_craft)
+  order by (m.pin = p_pin) desc, m.created_at
+  limit 20
+$$;
+
+revoke execute on function public.makers_near(text, text) from public, anon, authenticated;
+grant execute on function public.makers_near(text, text) to anon, authenticated;

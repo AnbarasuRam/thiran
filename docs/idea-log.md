@@ -1,0 +1,84 @@
+# Idea log
+
+Every product and business idea, newest first, with where it stands. When an idea is adopted, it also goes into the [business plan](business-plan.md) or the [roadmap](roadmap.md).
+
+**Status:** **Central** — the idea the product is built around · **Adopted** — decided, shapes the plan · **Built** — exists in the app or docs · **Exploring** — worth working out, not decided · **Parked** — not now · **Superseded** — replaced by a later idea.
+
+## The central idea
+
+> **An ecosystem for learning, rooted in local communities.**
+>
+> Families design a make for their child in the app, then make it with the people around them. The real teachers are local makers: carpenters, potters, farmers and knitters who live nearby. We are not the centre that every family depends on. We provide the designs, plans, learning materials and the guide, and we connect people.
+>
+> How a family makes it, in this order:
+> 1. **Make it yourselves, locally.** Design the kit in the app and gather it from local vendors and makers you find yourselves, using our free plan and learning materials. *This is the option we want most families to take.*
+> 2. **We connect you.** If you can't find the right people, we connect you with a local maker or vendor near you, and give you the plan and all the learning materials.
+> 3. **Get the kit from us.** For families who want it, a ready kit can be ordered. We keep this option quiet: it is there, never pushed.
+>
+> **The long view:** many small, close-knit communities, each with its own makers, families and children making things together. The bonds inside those communities matter as much as what the children make.
+
+Design: [ecosystem.md](ecosystem.md).
+
+## 13 December 2026 (evening)
+
+| Idea | Status | Notes |
+| --- | --- | --- |
+| **The farm as our contact sheet** | Adopted, built | "Make it at the farm" shows we're real people on a real farm, not only an app: a contact sheet (where, call, WhatsApp, email, visiting hours, the people you'll meet, workshops) and a "Visit the farm with my child" request. Details live in config.js (LBM_FARM); empty ones show as "to be added". |
+| **Three kit levels** | Adopted, built | Level 1: we cut, you assemble. Level 2: we mark, you cut and assemble. Level 3: get the print from us, you cut and fix. Replaces Easy / Classic / Maker. The parent chooses; cutting is always for an adult. Suggested prices for levels 2 and 3 are placeholders. |
+| **The three-step flow** | Built | The home page's "How it works" is a flow chart: **1. What do you want to ~~learn~~ do?** → **2. Make the plan with us, and customize it** → **3. Get the kit locally, from your community, and if not, get it from us**, branching into *locally, by your community* (first choice) or *if not, get it from us* with the three kit levels. Each step is tappable. |
+| **"Meet the ~~makers~~ educators"** | Central messaging | Local carpenters, potters, knitters and farmers are called **educators** everywhere families see them. Headlines show "makers" struck through and replaced: *Meet the ~~makers~~ educators.* "Maker" stays only as an internal word (database, code). |
+| **Makers in the system: the teachers the world needs** | Built | Local carpenters, potters, knitters and farmers join from the Makers screen. The team visits and approves each one; families then find them by PIN code and ask to meet them, on the Makers screen or through the chat guide. Phone numbers are never shown; the team makes every introduction. |
+| **Kit prices are quotes** | Adopted, built | A kit can only be priced once we've seen the request, so the app shows a suggested price and families send a quote request. No prices while customizing; no price in the summary bar. |
+| **Maker vetting before listing** | Built | Makers agree to a short code for teaching children; nobody is listed until the team has met them. Background checks still to decide. |
+| **Pick the make first** | Built | The Customize screen opens with "What would you like to make?", a list of makes (the writing desk first) instead of Wood / Knit / Clay tabs. It grows as the catalog grows. |
+| **No age-based choices** | Built | The app no longer asks the child's age or picks the build level from it; the parent decides. The chat guide asks the parent instead of choosing by age. |
+| **No prices in the app** | Built | Prices removed everywhere in the app; the team calls with the price. A rough suggestion is kept for the team, and for the guide only when a parent asks. |
+| **Maker profiles with photos of their work** | Exploring | Photos of a maker's workshop and past makes would make the Makers screen come alive. Needs photo storage and consent. |
+| **Makers suggest their own makes** | Exploring | A potter could add a make they already teach. Grows the catalog from the community, not just from us. |
+
+## 13 December 2026 (later)
+
+| Idea | Status | Notes |
+| --- | --- | --- |
+| **An ecosystem for learning, not a hub** | Central | Replaces "make your own DIY kit" as the framing. If families must come to us for everything, it doesn't scale and it isn't sustainable. Local people do the teaching. |
+| **Local makers are the teachers** | Adopted | Carpenters, potters, farmers and knitters near the family teach and help the child, at their workshop, farm or home. We give them the plans and teaching guides. |
+| **Three ways, in priority order** | Adopted | 1. Make it yourselves locally. 2. We connect you with local makers. 3. Order the kit from us. |
+| **Keep shopping subtle** | Adopted | The app and the guide lead with making and learning, not buying. The kit is offered when asked, or when nothing local works. |
+| **Many small, strong communities** | Adopted | Small local groups of families and makers, close enough to meet. When one grows too big, it splits, so the bonds stay strong. |
+| **Connect families with local makers** | Exploring | First by hand (we match from people we know), later through maker profiles in the app. See the phases in [ecosystem.md](ecosystem.md). |
+| **Home page tells the story in order** | Built | Customize the kit → make it with your community → or order it from us → learn from the educators. The Customize screen follows the same order, with the free plan before the order options. |
+| **Educators** | Adopted | "Educators" covers local makers who teach, and our own educators online where no maker is near. |
+| **Maker onboarding and safety** | Exploring | Makers who teach children need a simple vetting and safety standard before we connect anyone. |
+
+## 13 December 2026
+
+| Idea | Status | Notes |
+| --- | --- | --- |
+| **Make your own DIY kit for your kid** | Superseded | Now part of the ecosystem idea above: designing the kit in the app stays, but local people, not us, are at the centre. |
+| **Gather the kit from local vendors** | Adopted | Now option 1 of the central idea. |
+| **Buy the kit from us** | Adopted | Now option 3, kept subtle. |
+| **Free plans, no pressure to buy** | Adopted | Plans and learning materials are free. |
+| **The engineering drawing is the lesson** | Built | Children place every piece from a real plan sheet: lettered parts, three views, exploded view, hidden lines, dimensions, a joint detail and a "draw your own" grid. Reading a plan is itself a skill we teach. [index.html `#plan`](../index.html), [PDF](manual/desk-plan-sheet.pdf). |
+| **Cut list for a timber shop or carpenter** | Built | A page on the plan sheet with every cut, the joint steps and a screw count. |
+| **Design it for your child** | Built (desk) | Width, height, slope and depth can be changed; the plan sheet redraws itself for any size. |
+| **Chat-first: a maker guide** | Built (prototype) | Parents start by chatting about their child's interests and nature. The guide (LangGraph + Claude) suggests a make and shapes it with them. Now leads with making it locally. [chat.md](chat.md). Needs real-model testing. |
+| **Web app first, phone apps later** | Adopted | An installable web app reaches Android and iPhone from one codebase; wrap it for the stores later if parents ask. |
+| **Shared storage for orders and sign-ups** | Built | Supabase; the team sees orders and sign-ups. [backend.md](backend.md). |
+
+## Exploring
+
+| Idea | Why | Open questions |
+| --- | --- | --- |
+| **Sessions run by local makers** | Makers teach in person, close to home; our live online sessions become the fallback where no maker is near. | How makers are paid; group size; parent present? |
+| **Teaching guides for makers** | A carpenter knows the craft but may not have taught a 7-year-old. A short guide per make: what the child does, what the adult does, how to step back. | Format; whether makers want training days at the farm. |
+| **Community gatherings** | Show-and-tell and repair days hosted by a local maker or at our farm, where the community's bonds form. | How often; who organises; how families find their nearest one. |
+| **Mix-and-match kits** | Only the parts that are hard to cut without power tools come from us; the rest is local. | Does it pull families back to us? Keep it only as a fallback. |
+| **More makes in the catalog** | The guide is only as useful as the ideas it can offer, ideally ones local makers already know: a step stool, a pot, a raised bed. | Which makes next; each needs a plan and learning materials. |
+
+## Parked
+
+| Idea | Why parked |
+| --- | --- |
+| Shopping list as a feature | Not a primary idea. At most, a small helper inside the plan sheet. |
+| Paid plan packs | Conflicts with free learning materials and the ecosystem idea. |
+| Native Android and iPhone apps first | Web-first reaches both; revisit if parents ask for store apps. |

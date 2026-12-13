@@ -7,7 +7,9 @@ A mobile-first web app, built as one self-contained file: [`index.html`](../inde
 | Screen | What it does |
 | --- | --- |
 | **Home** | See the sections below. |
-| **Customize – Wood** | Child's age, desk type (flat, slanted, convertible), build difficulty (Easy, Classic, Maker), finish (beeswax, oil, unfinished), manual (PDF or printed), extras (sibling tool set, extra beeswax), name on the manual cover, one-off or monthly plan, quantity. A live drawing of the desk and a running price update as options change. Live sessions show as included. |
+| **Educators** (`#makers`) | "Meet the ~~makers~~ educators" (makers struck through): families search approved carpenters, potters, knitters and farmers by PIN code and ask to meet one; educators join with a short form ("Become an educator") and agree to how we teach children. The team visits a maker before they can be found. `#makers?join` opens at the join form. |
+| **Ask** (`#chat`) | Chat with the maker guide: it learns about the child, suggests ideas, shapes the desk, and shows cards for the free plan, the kit order form and waiting lists. See [chat.md](chat.md). |
+| **Customize** | Starts with "What would you like to make?", a drop-down of makes: Writing desk (woodwork), Chunky scarf (knitting, coming soon), Pinch-pot pen holder (clay, coming soon). For the desk: desk type (flat, slanted, convertible), kit level (1: we cut, you assemble · 2: we mark, you cut and assemble · 3: get the print from us, you cut and fix), finish (beeswax, oil, unfinished); then the free plan; then kit-only options (manual, extras, name on the cover, one-off or monthly plan, quantity). A live drawing of the desk updates as options change. **No prices are shown** and there's no age choice: the parent decides what suits their child. |
 | **Customize – Knit, Clay** | The draft three-level plan, kit contents, and a "Notify me" sign-up. |
 | **Checkout** | Line-item summary; delivery details with checks for a 10-digit Indian mobile number and a 6-digit PIN code; pay on delivery. |
 | **Order placed** | Confirmation with an order number. |
@@ -17,20 +19,22 @@ A mobile-first web app, built as one self-contained file: [`index.html`](../inde
 
 The Home screen has these sections, in order:
 
-1. Full-screen "Welcome to the future of education" with an animated blueprint drawing.
-2. More than a box: materials, live sessions, the farm.
-3. Make it at the farm, with an interest form.
+1. Full-screen "Welcome to the future of education" with an animated blueprint drawing, and the story in one line: customize a kit, make it with your community, learn from people who make things.
+2. How it works, as a flow chart: 1. What do you want to ~~learn~~ do? → 2. Make the plan with us, and customize it → 3. Get the kit locally, from your community, and if not, get it from us. It branches to "locally, by your community" (first choice) or "if not, get it from us", which lists the three kit levels. Every box links to its screen: the chat, Customize, Educators, Customize.
+3. Make it at the farm: "we're not only an app", a contact sheet (where, call, WhatsApp, email, visiting hours, the people you'll meet, workshops) filled from `LBM_FARM` in config.js, and a form to ask for a visit or hear about workshop dates (sign-up kind `visit` or `farm`).
 4. The ability is already there: the philosophy, and what we add.
 5. Choose a path: the Wood, Knit and Clay comparison.
-6. How it reaches your home.
-7. Maker Circles.
+6. Learn from the educators: makers in your community, our educators online, workshops at our farm.
+7. Knowledge that stays in the neighbourhood: many small local communities.
+
+The **Customize** screen follows the same order: customize the desk, then "Make it with your community" (free plan for the chosen desk, find a maker near you), then the options for ordering a ready kit from us.
 
 ## Behaviour worth knowing
 
-- **Age suggests difficulty.** Picking 7–8 years selects Easy; picking 9–11 selects Classic. Parents can still change it.
+- **The parent chooses the kit level.** Nothing is picked by age. Level 1 is selected until they change it; older saved choices (Easy, Classic, Maker) fall back to Level 1.
 - **Navigation:** routes use the URL hash (`#home`, `#build`, `#checkout`, `#done`, `#orders`, `#progress`), so the browser's back button works.
 - **Theme:** light and dark themes follow the device.
-- **Prices:** all prices live in one `PRICES` object at the top of the script.
+- **Prices:** the app shows none. A rough suggested price is still worked out from the `PRICES` object and saved with each kit request (`total_inr`) for the team, and the chat guide may mention it only if a parent asks. The team calls with the real price.
 
 ## Data storage
 
@@ -43,7 +47,7 @@ Everything is saved in the browser's `localStorage`:
 | `lbm-orders` | Placed orders |
 | `lbm-prog` | Build tracker progress per child |
 | `lbm-interest` | Knit and Clay sign-ups |
-| `lbm-farm` | Farm workshop interest |
+| `lbm-farm` | Farm visit request or workshop interest |
 
 ## Shared storage
 
@@ -61,7 +65,7 @@ When [`config.js`](../config.js) holds a Supabase project URL and publishable ke
 Before each release, the app was tested in a headless browser at phone size (390 × 844):
 
 - path switching
-- every Wood option and the price (for example, convertible + Maker + printed manual + sibling set + beeswax × 2 = ₹7,760)
+- every Wood option, and the suggested price saved with the request (for example, convertible + Maker + printed manual + sibling set + beeswax × 2 = ₹7,760)
 - checkout validation
 - placing an order
 - order listing
