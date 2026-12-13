@@ -243,3 +243,8 @@ def test_kit_levels_price_and_wording():
     assert EASE["cut"].startswith("Level 1: we cut") and EASE["print"].startswith("Level 3")
     html = (pathlib.Path(__file__).parents[2] / "index.html").read_text()
     assert [m for m in re.findall(r"\{id:'(cut|mark|print)'", html)] == ["cut", "mark", "print"]
+
+
+def test_prompt_names_build_kits():
+    from advisor.prompt import SYSTEM_PROMPT as SYSTEM
+    assert '"build kit"' in SYSTEM and '"educators"' in SYSTEM

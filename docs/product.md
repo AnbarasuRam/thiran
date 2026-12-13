@@ -21,7 +21,7 @@ The Home screen has these sections, in order:
 
 1. Full-screen "Welcome to the future of education" with an animated blueprint drawing, and the story in one line: customize a kit, make it with your community, learn from people who make things.
 2. How it works, as a flow chart: 1. What do you want to ~~learn~~ do? → 2. Make the plan with us, and customize it → 3. Get the kit locally, from your community, and if not, get it from us. It branches to "locally, by your community" (first choice) or "if not, get it from us", which lists the three kit levels. Every box links to its screen: the chat, Customize, Educators, Customize.
-3. Make it at the farm: "we're not only an app", a contact sheet (where, call, WhatsApp, email, visiting hours, the people you'll meet, workshops) filled from `LBM_FARM` in config.js, and a form to ask for a visit or hear about workshop dates (sign-up kind `visit` or `farm`).
+3. (Moved to its own **Contact us** page, `#contact`, opened from the "Contact" button in the top bar and a link in "Workshops at our farm".) Make it at the farm: "we're not only an app", a contact sheet (where, call, WhatsApp, email, visiting hours, the people you'll meet, workshops) filled from `LBM_FARM` in config.js, and a form to ask for a visit or hear about workshop dates (sign-up kind `visit` or `farm`).
 4. The ability is already there: the philosophy, and what we add.
 5. Choose a path: the Wood, Knit and Clay comparison.
 6. Learn from the educators: makers in your community, our educators online, workshops at our farm.
@@ -51,7 +51,7 @@ Everything is saved in the browser's `localStorage`:
 
 ## Shared storage
 
-When [`config.js`](../config.js) holds a Supabase project URL and publishable key, orders and sign-ups are also sent to a shared database, and **My orders** shows the status the team sets. See [backend.md](backend.md).
+When [`config.js`](../config.js) holds a Supabase project URL and publishable key, orders and sign-ups are also sent to a shared database, and **Your requests** shows the status the team sets. See [backend.md](backend.md).
 
 ## Prototype limits
 

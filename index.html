@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Learning by Making</title>
-<meta name="claude:search" content="A mobile web app for hands-on learning by making with children: a flow chart from choosing what to do, to customizing a plan, to getting the kit made locally by community educators or from a workshop. Parents customize a writing desk (type, kit level, finish) with a live engineering drawing, find local carpenters, potters and knitters, chat with a guide, request a kit quote and track build milestones. Blueprint-blue workshop look.">
+<meta name="claude:search" content="A mobile web app for hands-on learning by making with children: a flow chart from choosing what to do, to customizing a plan, to getting the build kit made locally by community educators or from a workshop. Parents customize a writing desk (type, build kit level, finish) with a live engineering drawing, find local carpenters, potters and knitters, chat with a guide, request a build kit quote and track build milestones. Blueprint-blue workshop look.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#ffffff,#10161f);--ink:light-dark(#14171c,#eef1f5);--mute:light-dark(#55606e,#a6b1bf);--card:light-dark(#f1f4f8,#1a2330);--line:light-dark(#d5dbe3,#2d3949);--blue:light-dark(#1e5aa8,#2a62ad);--wood:#e2a25a;--woodink:#3b2408}
@@ -27,12 +27,12 @@ button,input,select{font:inherit;color:inherit}
 <div class="app">
 
 <style>
-.top{background:var(--blue);color:#fff;padding:14px 16px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:5}
-.top b{font-family:'Space Grotesk';font-size:19px}
-.cartpill{font-size:14px;background:rgba(255,255,255,.16);border-radius:999px;padding:6px 12px;border:0;color:#fff;min-height:36px;cursor:pointer}
+.top{background:var(--blue);color:#fff;padding:14px 12px 14px 16px;gap:8px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:5}
+.top b{font-family:'Space Grotesk';font-size:clamp(15px,4.4vw,19px);white-space:nowrap}
+.cartpill{font-size:14px;white-space:nowrap;background:rgba(255,255,255,.16);border-radius:999px;padding:6px 10px;border:0;color:#fff;min-height:36px;cursor:pointer}
 .view{display:none}.view.on{display:block}
 </style>
-<header class="top"><b>Learning by Making</b><button class="cartpill" id="toOrders" type="button">My orders · <span id="ocount">0</span></button></header>
+<header class="top"><b>Learning by Making</b><span style="display:flex;gap:6px"><a class="cartpill" href="#contact" style="text-decoration:none;display:inline-flex;align-items:center">Contact</a></span></header>
 
 <!-- HOME -->
 <style>
@@ -67,10 +67,8 @@ button,input,select{font:inherit;color:inherit}
 </style>
 <main class="view" id="v-home">
 <section class="grand">
-<p style="font-weight:600;color:#e2a25a">For children aged 7–11 · Coimbatore &amp; South India</p>
 <h1>Welcome to the future of education.</h1>
-<p class="lead">Children who understand how the physical world works — and have the confidence to build, repair and sustain things for themselves and the people around them.</p>
-<p class="lead" style="color:#fff;font-weight:600">Customize a kit for your child. Make it with the educators in your community: the carpenters, potters and farmers near you.</p>
+<p class="lead">For children who can design and build the future world. Design your build kit here, then <b style="color:#fff">get it made by the educators near you</b>: carpenters, potters, farmers, or us.</p>
 <svg class="draw" viewBox="0 0 360 220" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" role="img" aria-label="Blueprint drawing of a child-sized slanted desk with dimension lines and a compass arc">
 <path d="M40 200H320" stroke-opacity=".5"/>
 <path d="M60 92L300 58"/><path d="M60 106L300 72"/>
@@ -81,7 +79,7 @@ button,input,select{font:inherit;color:inherit}
 <path class="late" d="M330 75V200M324 75H336M324 200H336" stroke="#e2a25a"/>
 <circle class="late" cx="300" cy="40" r="14" stroke="#e2a25a"/><path class="late" d="M300 20V60M280 40H320" stroke="#e2a25a" stroke-opacity=".6"/>
 </svg>
-<div class="cta"><a class="btn" href="#chat">Ask what to make</a><button class="btn ghost" type="button" id="goPaths" style="color:#fff">Customize a kit</button><button class="btn ghost" type="button" id="goWhy" style="color:#fff">Why this matters</button></div>
+<div class="cta"><a class="btn" href="#chat">Ask what to make</a><button class="btn ghost" type="button" id="goPaths" style="color:#fff">Customize a build kit</button><button class="btn ghost" type="button" id="goWhy" style="color:#fff">Why this matters</button></div>
 </section>
 
 <style>
@@ -142,9 +140,9 @@ button,input,select{font:inherit;color:inherit}
 <p>Tell us about your child and what they love. Pick something real to make together, like a writing desk.</p><span class="go">Ask what to make</span></span></a>
 <svg class="flink" viewBox="0 0 24 48" aria-hidden="true"><path class="fl" d="M12 2V38"/><path d="M5 33l7 9 7-9"/></svg>
 <button type="button" class="fnode" data-path="wood" role="listitem"><span class="fnum">2</span><span><h3>Make the plan with us, and customize it.</h3>
-<p>Shape it to your child: size, slope, finish, and how much they do. You get a real engineering plan, free.</p><span class="go">Customize a kit</span></span></button>
+<p>Shape it to your child: size, slope, finish, and how much they do. You get a real engineering plan, free.</p><span class="go">Customize a build kit</span></span></button>
 <svg class="flink" viewBox="0 0 24 48" aria-hidden="true"><path class="fl" d="M12 2V38"/><path d="M5 33l7 9 7-9"/></svg>
-<div class="fnode" role="listitem" style="cursor:default"><span class="fnum">3</span><span><h3>Get the kit locally, from your community.</h3>
+<div class="fnode" role="listitem" style="cursor:default"><span class="fnum">3</span><span><h3>Get the build kit locally, from your community.</h3>
 <p>And if not, get it from us.</p></span></div>
 <svg class="fsplit" viewBox="0 0 300 66" aria-hidden="true">
 <path class="fl" d="M150 2V18Q150 26 140 26H96Q86 26 86 36V54"/><path d="M79 49l7 9 7-9"/>
@@ -158,7 +156,7 @@ button,input,select{font:inherit;color:inherit}
 <button type="button" class="fopt ours" data-path="wood">
 <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7l9-4 9 4v10l-9 4-9-4z"/><path d="M3 7l9 4 9-4M12 11v10"/></svg>
 <h4>If not, get it from us</h4><p>Pick how much you want to do:</p>
-<ol class="flv"><li><b>Level 1</b> We cut, you assemble</li><li><b>Level 2</b> We mark, you cut and assemble</li><li><b>Level 3</b> Get the print from us; you cut and fix</li></ol><span class="go">Ask us for a kit</span></button>
+<ol class="flv"><li><b>Level 1</b> We cut, you assemble</li><li><b>Level 2</b> We mark, you cut and assemble</li><li><b>Level 3</b> Get the print from us; you cut and fix</li></ol><span class="go">Ask us for a build kit</span></button>
 </div>
 </div>
 </section>
@@ -167,24 +165,6 @@ button,input,select{font:inherit;color:inherit}
 <h2 style="color:#fff">Meet the <s class="strike" aria-hidden="true">makers</s> <span class="sr">not just makers, but </span>educators.</h2>
 <p class="lead">The carpenter down the road. The potter at the edge of town. The grandmother who knits. The farmer who grows your food. They make real things with their hands, and they are the teachers the world needs right now. So we call them what they are: educators. We help your family find them, and help them teach.</p>
 <div class="cta"><a class="btn" href="#makers">Find educators near you</a><a class="btn ghost" href="#makers?join" style="color:#fff;border-color:#e2a25a">Become an educator</a></div>
-</section>
-
-<section class="band farm" id="farm">
-<svg class="land" viewBox="0 0 360 170" role="img" aria-label="Illustration of the farm: hills behind, coconut palms, a workshop shed and children's worktables under the open sky">
-<rect width="360" height="170" fill="#f3c98b"/>
-<circle cx="285" cy="48" r="20" fill="#fbe3b5"/>
-<path d="M0 95L50 55L95 82L150 40L210 80L260 58L320 86L360 70V170H0z" fill="#6f8f6a"/>
-<path d="M0 120Q90 100 180 115T360 110V170H0z" fill="#3e7a4a"/>
-<path d="M0 140Q120 128 360 138V170H0z" fill="#2f6b3f"/>
-<g fill="#7a4a1f"><rect x="200" y="96" width="70" height="34"/><path d="M194 98L235 78L276 98z" fill="#5b3414"/><rect x="226" y="108" width="16" height="22" fill="#f3c98b"/></g>
-<g stroke="#5b3414" stroke-width="3" fill="none"><path d="M60 138Q64 104 58 78"/><path d="M110 136Q106 108 112 88"/></g>
-<g fill="#1f5a2e"><path d="M58 78q-22 -4 -30 8q16 -6 30 -8zM58 78q22 -6 32 4q-16 -4 -32 -4zM58 78q-8 -18 -24 -20q14 8 24 20zM58 78q10 -18 26 -18q-14 6 -26 18z"/><path d="M112 88q-20 -4 -28 6q14 -4 28 -6zM112 88q20 -6 30 4q-14 -4 -30 -4zM112 88q-6 -16 -20 -18q12 8 20 18zM112 88q10 -16 24 -16q-12 6 -24 16z"/></g>
-<g fill="#e2a25a"><rect x="140" y="128" width="40" height="5"/><rect x="144" y="133" width="3" height="10"/><rect x="173" y="133" width="3" height="10"/><rect x="290" y="130" width="40" height="5"/><rect x="294" y="135" width="3" height="10"/><rect x="323" y="135" width="3" height="10"/></g>
-</svg>
-<h2>Make it at the farm.</h2>
-<p class="lead">We're not only an app. We're people who make things, on a real farm in Coimbatore: open sky, real tools, and children building side by side. Come and see us before you decide anything.</p>
-<dl class="csheet" id="farmSheet" aria-label="Farm contact sheet"></dl>
-<div id="farmForm"></div>
 </section>
 
 <section class="band" id="why">
@@ -267,14 +247,14 @@ button,input,select{font:inherit;color:inherit}
 <div class="three">
 <div><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21h18M5 21V10l7-5 7 5v11"/><path d="M9 21v-6h6v6"/></svg><div><h3>Educators in your community</h3><p>Carpenters, potters, farmers and knitters near you, teaching in their workshop, yard or farm. We give them the plans and a short teaching guide for each make. A parent always stays with the child.</p></div></div>
 <div><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="13" height="11" rx="2"/><path d="M16 9l5-3v10l-5-3"/><path d="M7 20h5"/></svg><div><h3>Our own team, online</h3><p>Where no local educator is near, our team guides your child in live online sessions, before and after bench time. A real person, not a recorded video.</p></div></div>
-<div><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 20l6-9 4 5 3-4 7 8z"/><circle cx="17" cy="6" r="2.5"/></svg><div><h3>Workshops at our farm</h3><p>Children come to our farm in Coimbatore to make things outdoors, alongside other children.</p></div></div>
+<div><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 20l6-9 4 5 3-4 7 8z"/><circle cx="17" cy="6" r="2.5"/></svg><div><h3>Workshops at our farm</h3><p>Children come to our farm in Coimbatore to make things outdoors, alongside other children. <a href="#contact" style="font-weight:600;color:var(--ink)">Contact us to visit</a></p></div></div>
 </div>
 </section>
 
 <section class="band blueband">
 <h2>Knowledge that stays in the neighbourhood.</h2>
 <p class="lead">Families and educators who live near each other form small communities — showing their work, fixing everyday things together, and keeping practical know-how alive where they live. Many small communities, each one close.</p>
-<div class="cta"><button class="btn" type="button" id="goPaths2">Customize a kit</button><a class="btn ghost" href="#progress" style="color:#fff">Track a build</a></div>
+<div class="cta"><button class="btn" type="button" id="goPaths2">Customize a build kit</button><a class="btn ghost" href="#progress" style="color:#fff">Track a build</a></div>
 </section>
 </main>
 
@@ -325,14 +305,14 @@ input.t{min-height:48px;border-radius:10px;border:1.5px solid var(--line);backgr
 <section class="sec">
 
 <div class="grp"><h3>Desk</h3><div class="opts" id="g-kit"></div></div>
-<div class="grp"><h3>Kit level: how much do you want to do?</h3><p class="small">Cutting is always for an adult: you, or a local educator. Your child marks, fits, fixes and finishes.</p><div class="opts" id="g-ease"></div></div>
+<div class="grp"><h3>Build kit level: how much do you want to do?</h3><p class="small">Cutting is always for an adult: you, or a local educator. Your child marks, fits, fixes and finishes.</p><div class="opts" id="g-ease"></div></div>
 <div class="grp"><h3>Finish</h3><div class="row2" id="g-finish"></div></div>
 <div class="grp mkl"><h3>Make it with your community</h3><p class="small">Take the free plan to a carpenter or timber shop near you: they cut the pieces, your child does the making.</p>
 <div class="cbtns"><a class="btn sm" id="bPlan" href="#plan">Get the free plan</a><a class="btn ghost sm" href="#makers">Find an educator near you</a></div></div>
-<p class="small" style="border-top:1.5px solid var(--line);padding-top:14px;margin:4px 0 0"><b>Or ask us for a ready kit.</b> These options are for the kit. Every kit is cut to order, so we'll call you with the price before anything is made.</p>
+<p class="small" style="border-top:1.5px solid var(--line);padding-top:14px;margin:4px 0 0"><b>Or ask us for a ready build kit.</b> These options are for the build kit. Every build kit is cut to order, so we'll call you with the price before anything is made.</p>
 <div class="grp"><h3>Field manual</h3><div class="opts" id="g-manual"></div></div>
 <div class="grp"><h3>Extras</h3>
-<div class="chk" style="cursor:default"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#c9822f" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg><span>Live online sessions <span class="d">Guided by our team, before and after bench time. Comes with every kit.</span></span><b>Included</b></div>
+<div class="chk" style="cursor:default"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#c9822f" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg><span>Live online sessions <span class="d">Guided by our team, before and after bench time. Comes with every build kit.</span></span><b>Included</b></div>
 <label class="chk"><input type="checkbox" id="x-sib"><span>Sibling tool set <span class="d">A second sanding block and rasp so two kids can work the legs and rails at the same time.</span></span></label>
 <label class="chk"><input type="checkbox" id="x-wax"><span>Extra beeswax coin <span class="d">For re-waxing later, or a small side project.</span></span></label>
 </div>
@@ -340,8 +320,8 @@ input.t{min-height:48px;border-radius:10px;border:1.5px solid var(--line);backgr
 <label class="f">Name on the manual cover (optional)<input class="t" id="x-name" maxlength="20" placeholder="e.g. Meera" autocomplete="off"></label>
 </div>
 <div class="grp"><h3>How to pay</h3><div class="opts" id="g-plan"></div></div>
-<div class="grp"><h3>Quantity</h3><div class="qty"><button type="button" id="qm" aria-label="One fewer">−</button><output id="qv">1</output><button type="button" id="qp" aria-label="One more">+</button><span class="small" style="margin-inline-start:6px">kits (e.g. for siblings)</span></div></div>
-<button class="btn ghost" id="toCheckout" type="button" style="width:100%;margin-top:6px">Or ask us for a kit</button>
+<div class="grp"><h3>Quantity</h3><div class="qty"><button type="button" id="qm" aria-label="One fewer">−</button><output id="qv">1</output><button type="button" id="qp" aria-label="One more">+</button><span class="small" style="margin-inline-start:6px">build kits (e.g. for siblings)</span></div></div>
+<button class="btn ghost" id="toCheckout" type="button" style="width:100%;margin-top:6px">Or ask us for a build kit</button>
 </section>
 </div>
 </main>
@@ -357,8 +337,8 @@ form{display:grid;gap:12px}
 <main class="view" id="v-checkout">
 <section class="sec">
 <a href="#build" class="small" style="color:var(--mute)">← Back to customize</a>
-<h1 style="font-size:32px">Request a kit quote</h1>
-<p class="small">Every kit is cut to order, so we'll call you with the price. Nothing is made or paid until you agree.</p>
+<h1 style="font-size:32px">Request a build kit quote</h1>
+<p class="small">Every build kit is cut to order, so we'll call or WhatsApp you with the price. Nothing is made or paid until you agree.</p>
 <div class="lines" id="lines"></div>
 <form id="cform" novalidate>
 <label class="f">Parent's name<input class="t" id="c-name" autocomplete="name" required></label>
@@ -378,7 +358,7 @@ form{display:grid;gap:12px}
 <svg width="72" height="72" viewBox="0 0 24 24" fill="none" stroke="#e2a25a" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M7.5 12.5l3 3 6-7"/></svg>
 <h1 style="font-size:32px">Request sent</h1>
 <p id="doneTxt" style="color:var(--mute)"></p>
-<div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center"><a class="btn" href="#orders">See my orders</a><a class="btn ghost" href="#progress">Open build tracker</a></div>
+<div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center"><a class="btn" href="#progress">Open build tracker</a><a class="btn ghost" href="#orders">See your requests</a></div>
 </section>
 </main>
 
@@ -393,7 +373,8 @@ form{display:grid;gap:12px}
 </style>
 <main class="view" id="v-orders">
 <section class="sec">
-<h1 style="font-size:32px">My orders</h1>
+<h1 style="font-size:32px">Your requests</h1>
+<p class="small">We follow up on WhatsApp or by phone. This page just keeps a note of what you've asked us for.</p>
 <div id="olist" style="display:grid;gap:12px"></div>
 </section>
 </main>
@@ -531,7 +512,7 @@ textarea.t{min-height:84px;resize:vertical;font:inherit}
 <section class="sec" id="mkFind">
 <h2 style="font-size:26px">Find educators near you</h2>
 <form id="mfind" class="row2" novalidate style="align-items:end">
-<label class="f">Your PIN code<input class="t" name="pin" inputmode="numeric" maxlength="6" autocomplete="postal-code"></label>
+<label class="f">Your PIN code<input class="t" name="pin" inputmode="numeric" maxlength="6" autocomplete="postal-code" placeholder="e.g. 641004"></label>
 <label class="f">Craft<select class="t" name="craft"><option value="">Any craft</option><option value="wood">Woodwork</option><option value="clay">Pottery</option><option value="knit">Knitting</option><option value="farm">Farming</option></select></label>
 <p class="err" role="alert" style="grid-column:1/-1;margin:0"></p>
 <button class="btn" type="submit" style="grid-column:1/-1">Find educators</button>
@@ -546,10 +527,32 @@ textarea.t{min-height:84px;resize:vertical;font:inherit}
 </section>
 </main>
 
+<main class="view" id="v-contact">
+<section class="band farm" id="farm">
+<svg class="land" viewBox="0 0 360 170" role="img" aria-label="Illustration of the farm: hills behind, coconut palms, a workshop shed and children's worktables under the open sky">
+<rect width="360" height="170" fill="#f3c98b"/>
+<circle cx="285" cy="48" r="20" fill="#fbe3b5"/>
+<path d="M0 95L50 55L95 82L150 40L210 80L260 58L320 86L360 70V170H0z" fill="#6f8f6a"/>
+<path d="M0 120Q90 100 180 115T360 110V170H0z" fill="#3e7a4a"/>
+<path d="M0 140Q120 128 360 138V170H0z" fill="#2f6b3f"/>
+<g fill="#7a4a1f"><rect x="200" y="96" width="70" height="34"/><path d="M194 98L235 78L276 98z" fill="#5b3414"/><rect x="226" y="108" width="16" height="22" fill="#f3c98b"/></g>
+<g stroke="#5b3414" stroke-width="3" fill="none"><path d="M60 138Q64 104 58 78"/><path d="M110 136Q106 108 112 88"/></g>
+<g fill="#1f5a2e"><path d="M58 78q-22 -4 -30 8q16 -6 30 -8zM58 78q22 -6 32 4q-16 -4 -32 -4zM58 78q-8 -18 -24 -20q14 8 24 20zM58 78q10 -18 26 -18q-14 6 -26 18z"/><path d="M112 88q-20 -4 -28 6q14 -4 28 -6zM112 88q20 -6 30 4q-14 -4 -30 -4zM112 88q-6 -16 -20 -18q12 8 20 18zM112 88q10 -16 24 -16q-12 6 -24 16z"/></g>
+<g fill="#e2a25a"><rect x="140" y="128" width="40" height="5"/><rect x="144" y="133" width="3" height="10"/><rect x="173" y="133" width="3" height="10"/><rect x="290" y="130" width="40" height="5"/><rect x="294" y="135" width="3" height="10"/><rect x="323" y="135" width="3" height="10"/></g>
+</svg>
+<h1 style="font-size:36px;line-height:1.05">Contact us.</h1>
+<h2 style="margin-top:6px">Make it at the farm.</h2>
+<p class="lead">We're not only an app. We're people who make things, on a real farm in Coimbatore: open sky, real tools, and children building side by side. Come and see us before you decide anything.</p>
+<dl class="csheet" id="farmSheet" aria-label="Farm contact sheet"></dl>
+<div id="farmForm"></div>
+<p style="color:#dcefdc;font-size:14px;margin:0">Asked us for a build kit? <a href="#orders" style="color:#fff;font-weight:600">See your requests</a></p>
+</section>
+</main>
+
 <!-- TABS -->
 <style>
 nav.tabs{position:fixed;left:0;right:0;bottom:0;background:var(--bg);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom);z-index:10}
-nav.tabs div{max-width:560px;margin:0 auto;display:grid;grid-template-columns:repeat(6,minmax(0,1fr))}
+nav.tabs div{max-width:560px;margin:0 auto;display:grid;grid-template-columns:repeat(5,minmax(0,1fr))}
 nav.tabs a{display:grid;justify-items:center;gap:2px;padding:10px 0 8px;font-size:11.5px;color:var(--mute);text-decoration:none;min-height:56px}
 nav.tabs a.on{color:var(--ink);font-weight:600}nav.tabs a.on svg{stroke:#c9822f}
 nav.tabs svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
@@ -560,7 +563,6 @@ nav.tabs svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1
 <a href="#makers" data-t="makers"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="9" cy="7" r="3"/><path d="M3 20c0-3.5 2.7-6 6-6s6 2.5 6 6"/><path d="M15 4l5 5-2 2-5-5zM16.5 10.5L21 15"/></svg>Educators</a>
 <a href="#build" data-t="build"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M14 6l4 4M4 20l3-1 11-11-2-2L5 17z"/></svg>Customize</a>
 <a href="#progress" data-t="progress"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="6" cy="6" r="2"/><circle cx="6" cy="18" r="2"/><circle cx="18" cy="12" r="2"/><path d="M8 6h3l5 5M8 18h3l5-5"/></svg>Build</a>
-<a href="#orders" data-t="orders"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 7l9-4 9 4v10l-9 4-9-4z"/><path d="M3 7l9 4 9-4M12 11v10"/></svg>Orders</a>
 </div></nav>
 </div>
 
@@ -575,7 +577,7 @@ const EASE=[{id:'cut',n:'Level 1 · We cut, you assemble',s:'Level 1',d:'Every p
 const lvl=id=>(EASE.find(e=>e.id===id)||EASE[0]).s;
 const FIN=[{id:'wax',n:'Beeswax',c:'#d9a066'},{id:'oil',n:'Natural oil',c:'#b9783e'},{id:'raw',n:'Unfinished',c:'#ead2a8'}];
 const MAN=[{id:'pdf',n:'Print-at-home PDF',d:'Download instantly from this app. Lowest cost.'},{id:'box',n:'Printed manual in the box',d:'Illustrated, ready at the bench.'}];
-const PLAN=[{id:'once',n:'Buy this kit once',d:'Pay once for this desk.'},{id:'sub',n:'Monthly maker plan',d:'This desk kit now, then each new level as it launches.'}];
+const PLAN=[{id:'once',n:'Buy this build kit once',d:'Pay once for this desk.'},{id:'sub',n:'Monthly maker plan',d:'This desk build kit now, then each new level as it launches.'}];
 const MS=[
  {id:'legs',ph:0,n:'4 legs',s:'Mark & sand',p:'A B'},{id:'rails',ph:0,n:'Side rails',s:'Mark & sand',p:'C'},{id:'planks',ph:0,n:'Top planks',s:'Sand edges',p:'E'},
  {id:'m1',ph:1,n:'Merge 1 · Side frames',s:'Dry-fit, tune, screw left & right frames',req:['legs','rails'],m:1,p:'A B C'},
@@ -662,18 +664,17 @@ $('x-name').oninput=e=>{cfg.name=e.target.value;renderBuild()};
 $('qm').onclick=()=>{cfg.qty=Math.max(1,cfg.qty-1);renderBuild()};
 $('qp').onclick=()=>{cfg.qty=Math.min(5,cfg.qty+1);renderBuild()};
 $('toCheckout').onclick=()=>{location.hash='checkout'};
-$('toOrders').onclick=()=>{location.hash='orders'};
 
 function lines(){
  const t=total(),L=[];
  const k=KIT.find(x=>x.id===cfg.kit);
- L.push(t.once?`${k.n} kit`:`Monthly maker plan, starting with the ${k.n.toLowerCase()}`);
+ L.push(t.once?`${k.n} build kit`:`Monthly maker plan, starting with the ${k.n.toLowerCase()}`);
  L.push((EASE.find(x=>x.id===cfg.ease)||EASE[0]).n,'Live online sessions',`Finish: ${FIN.find(x=>x.id===cfg.finish).n}`,MAN.find(x=>x.id===cfg.manual).n);
  if(cfg.sib)L.push('Sibling tool set');
  if(cfg.wax)L.push('Extra beeswax coin');
  if(cfg.name.trim())L.push(`Name on cover: ${cfg.name.trim()}`);
  if(cfg.qty>1)L.push(`Quantity: ${cfg.qty}`);
- $('lines').innerHTML='<b>Your kit</b>'+L.map(a=>`<div class="ln"><span>${esc(a)}</span></div>`).join('');
+ $('lines').innerHTML='<b>Your build kit</b>'+L.map(a=>`<div class="ln"><span>${esc(a)}</span></div>`).join('');
 }
 // Place an order: send it to the shared database (when set up), then keep it on this phone.
 async function placeOrder(ocfg,totalNow,monthly,c){
@@ -699,7 +700,7 @@ $('cform').addEventListener('submit',async e=>{
  try{o=await placeOrder(cfg,t.once?t.now:t.now+t.monthly,t.monthly,{name:v('c-name'),phone:ph,addr:v('c-addr'),city:v('c-city'),pin:v('c-pin')})}
  catch(err){busy(btn,false);$('cerr').textContent=NET_ERR;return}
  busy(btn,false);
- $('doneTxt').textContent=`Request ${o.id} for ${o.kid}'s ${KIT.find(k=>k.id===o.cfg.kit).n.toLowerCase()}. We'll call you with the final price before we cut anything, and send updates here.`;
+ $('doneTxt').textContent=`Request ${o.id} for ${o.kid}'s ${KIT.find(k=>k.id===o.cfg.kit).n.toLowerCase()}. We'll call or WhatsApp you with the final price before we cut anything.`;
  location.hash='done';
 });
 
@@ -712,12 +713,11 @@ async function refreshStatus(){
  if(changed){save('lbm-orders',orders);renderOrders()}
 }
 function renderOrders(){
- $('ocount').textContent=orders.length;
- if(!orders.length){$('olist').innerHTML=`<div class="empty"><p>No kit requests yet.</p><a class="btn" href="#build">Customize a kit</a></div>`;return}
+ if(!orders.length){$('olist').innerHTML=`<div class="empty"><p>No build kit requests yet.</p><a class="btn" href="#build">Customize a build kit</a></div>`;return}
  $('olist').innerHTML=orders.map(o=>`<div class="ord"><div style="display:flex;justify-content:space-between;gap:10px"><h3>${esc(o.kid)}'s ${esc(KIT.find(k=>k.id===o.cfg.kit).n.toLowerCase())}</h3></div>
  <p class="small">${o.cfg.design?esc(designText(o.cfg.design))+' · ':''}${esc(o.id)} · ${esc(o.date)} · ${esc(lvl(o.cfg.ease))} · ${esc(FIN.find(f=>f.id===o.cfg.finish).n)}${o.cfg.qty>1?' · ×'+o.cfg.qty:''} · to ${esc(o.city)}${o.monthly?' · monthly plan':''}</p>
  <div class="track">${STAT.map((s,i)=>`<div class="${i<=o.status?'ok':''}">${s}</div>`).join('')}</div>
- ${o.cfg.manual==='pdf'?'<p class="small">Your PDF manual will appear here once the kit ships.</p>':''}</div>`).join('');
+ ${o.cfg.manual==='pdf'?'<p class="small">Your PDF manual will appear here once the build kit ships.</p>':''}</div>`).join('');
 }
 
 let kidSel=null;
@@ -889,7 +889,7 @@ function renderPlan(){
   card('Front view',frontView(g),'The front stays open for your legs.'),
   card('Top view',topView(g),'The dashed lines are the rails and legs hiding under the planks. ⊕ marks each brass screw.'),
   card('Detail N · the notched shoulder',detailView(),'Each leg has a seat cut into its top. Rail C sits on the seat and rests against the shoulder. A brass screw goes through the shoulder into the rail.'),
-  card('For a timber shop or carpenter',cutList(g),'Making your own kit? Take this page to a local timber shop or carpenter and ask them to cut the pieces. Leave the fitting, screwing and waxing for your child.'),
+  card('For a timber shop or carpenter',cutList(g),'Making your own build kit? Take this page to a local timber shop or carpenter and ask them to cut the pieces. Leave the fitting, screwing and waxing for your child.'),
   card('Your turn',practiceGrid(),`Maker challenge: draw the side view of your desk on these squares. Use the numbers from the side view: leg A is ${g.F} squares tall.`)
  ].join('');
 }
@@ -919,18 +919,18 @@ async function joinList(kind,name,phone,age,extra={}){
 function renderSoon(){
  const p=SOON[path];const done=interest[path];
  $('soonView').innerHTML=`<h1 style="font-size:32px">${p.n}: coming soon</h1>
- <p>The first make is ${p.first}. Here is the plan so far — tell us you're interested and we'll let you know when kits are ready.</p>
+ <p>The first make is ${p.first}. Here is the plan so far — tell us you're interested and we'll let you know when build kits are ready.</p>
  <div class="draft"><b>Draft steps.</b> These are being reviewed with an expert ${path==='knit'?'knitter':'potter'} and may change.</div>
  <div class="plan">${p.lv.map(l=>`<div class="lv2"><h3>${l.n}</h3><ol>${l.s.map(x=>`<li>${x}</li>`).join('')}</ol></div>`).join('')}</div>
- <div class="lv2"><h3>In the first kit</h3><p style="font-size:15px">${p.kit} Live online sessions with our team are included.</p><p class="small">${p.note}</p></div>
- ${done?`<div class="lv2" role="status"><h3>You're on the list</h3><p style="font-size:15px">We'll contact ${esc(done.name)} at ${esc(done.phone)} when ${p.n.toLowerCase()} kits are ready.</p></div>`:
+ <div class="lv2"><h3>In the first build kit</h3><p style="font-size:15px">${p.kit} Live online sessions with our team are included.</p><p class="small">${p.note}</p></div>
+ ${done?`<div class="lv2" role="status"><h3>You're on the list</h3><p style="font-size:15px">We'll contact ${esc(done.name)} at ${esc(done.phone)} when ${p.n.toLowerCase()} build kits are ready.</p></div>`:
  `<form id="iform" novalidate style="display:grid;gap:12px"><h3 style="font-size:20px">Join the list</h3>
  <label class="f">Parent's name<input class="t" id="i-name" autocomplete="name"></label>
  <label class="f">Mobile number<input class="t" id="i-phone" inputmode="tel" autocomplete="tel"></label>
  <label class="f">Child's age<select class="t" id="i-age"><option>7–8 years</option><option selected>9–11 years</option></select></label>
  <p class="err" id="ierr" role="alert"></p>
  <button class="btn" type="submit">Notify me</button>
- <p class="small">${ONLINE?'We use your number only to tell you about this kit.':'Prototype: saved on this device only, nothing is sent.'}</p></form>`}`;
+ <p class="small">${ONLINE?'We use your number only to tell you about this build kit.':'Prototype: saved on this device only, nothing is sent.'}</p></form>`}`;
  const f=$('iform');
  if(f)f.addEventListener('submit',async e=>{e.preventDefault();const n=$('i-name').value.trim(),ph=phone10($('i-phone').value.trim()),age=$('i-age').value,p=path;
   if(!n){$('ierr').textContent='Please add your name.';return}
@@ -996,9 +996,9 @@ function cardHtml(c,i){
   return `<div class="ccard"><div class="pn"><b>${esc(c.title)}</b><span class="st8 ${ready?'ok8':'soon8'}">${ready?'Ready':'Coming soon'}</span></div><p>${esc(c.why)}</p><p class="small">${esc(c.for)} ${esc(c.time)}</p>
   <div class="cbtns">${ready?`<button type="button" class="btn sm" data-say="Let's go with the ${esc(c.title.toLowerCase())}.">Choose this</button>`:`<button type="button" class="btn ghost sm" data-say="Could we make the ${esc(c.title.toLowerCase())} with someone local?">Make it with a local ${MAKER[c.path]||'maker'}</button>`}</div></div>`}
  if(c.type==='design')return `<div class="ccard"><b>${esc(designText(d))}</b>${sideView(g)}
-  <p class="small">Kit ${esc((EASE.find(x=>x.id===c.kit.ease)||EASE[0]).n)} · ${esc(FIN.find(x=>x.id===c.kit.finish).n)} finish</p>
+  <p class="small">Build kit ${esc((EASE.find(x=>x.id===c.kit.ease)||EASE[0]).n)} · ${esc(FIN.find(x=>x.id===c.kit.finish).n)} finish</p>
   <div class="cbtns"><button type="button" class="chip" data-say="${d.r?'Make it flat.':'Give it a writing slope.'}">${d.r?'Make it flat':'Add a slope'}</button><button type="button" class="chip" data-say="Make it wide enough for two children.">Wider for two</button><button type="button" class="btn sm" data-say="How do we make it locally?">Make it locally</button></div>
-  <p class="small"><button type="button" class="lnk" data-say="I'd rather order a ready kit.">Prefer a ready kit?</button></p></div>`;
+  <p class="small"><button type="button" class="lnk" data-say="I'd rather order a ready build kit.">Prefer a ready build kit?</button></p></div>`;
  if(c.type==='local'){const plan=d?`<p class="small"><b>The plan:</b> engineering drawing, parts and a cut list for whoever cuts the pieces (${c.info.screws} brass screws). Free to print or share.</p>
   <div class="cbtns"><a class="btn sm" href="${planHref(d)}" data-ev="plan">Open the plan</a><a class="btn ghost sm" href="${planHref(d)}&print=1" data-ev="plan">Print or save PDF</a></div>`:`<p class="small">Plans and learning materials for this make are coming soon.</p>`;
   return `<div class="ccard"><b>Make it locally · ${esc(c.title)}</b>
@@ -1020,8 +1020,8 @@ function cardHtml(c,i){
   <p class="small">Engineering drawing, parts list and a cut list for a carpenter (${c.info.screws} brass screws). Free to print or share.</p>
   <div class="cbtns"><a class="btn sm" href="${planHref(d)}" data-ev="plan">Open the plan</a><a class="btn ghost sm" href="${planHref(d)}&print=1" data-ev="plan">Print or save PDF</a></div></div>`;
  if(c.type==='order'){
-  if(c.done)return `<div class="ccard" role="status"><b>Request ${esc(c.done)} sent</b><p class="small">We'll call you with the final price before we cut anything. Track it in <a href="#orders">My orders</a>.</p></div>`;
-  return `<form class="ccard cform2" data-card="${i}" novalidate><b>Ask us for this kit</b><p class="small">${esc(designText(d))} · ${esc(lvl(c.kit.ease))} kit · ${esc(FIN.find(x=>x.id===c.kit.finish).n)} · ${c.manual==='box'?'printed manual':'PDF manual'}. Every kit is cut to order: we'll call you with the price before anything is made.</p>
+  if(c.done)return `<div class="ccard" role="status"><b>Request ${esc(c.done)} sent</b><p class="small">We'll call or WhatsApp you with the final price before we cut anything. <a href="#orders">Your requests</a></p></div>`;
+  return `<form class="ccard cform2" data-card="${i}" novalidate><b>Ask us for this build kit</b><p class="small">${esc(designText(d))} · ${esc(lvl(c.kit.ease))} build kit · ${esc(FIN.find(x=>x.id===c.kit.finish).n)} · ${c.manual==='box'?'printed manual':'PDF manual'}. Every build kit is cut to order: we'll call you with the price before anything is made.</p>
   <label class="f">Child's name (manual cover)<input class="t" name="kid" maxlength="20" value="${esc(c.child_name||'')}"></label>
   <label class="f">Parent's name<input class="t" name="name" autocomplete="name"></label>
   <label class="f">Mobile number<input class="t" name="phone" inputmode="tel" autocomplete="tel"></label>
@@ -1029,7 +1029,7 @@ function cardHtml(c,i){
   <div class="row2"><label class="f">City<input class="t" name="city" autocomplete="address-level2"></label><label class="f">PIN code<input class="t" name="pin" inputmode="numeric" maxlength="6" autocomplete="postal-code"></label></div>
   <p class="err" role="alert"></p><button class="btn" type="submit">Request a quote</button></form>`}
  if(c.type==='waitlist'){
-  if(c.done)return `<div class="ccard" role="status"><b>You're on the ${esc(c.kind)} list</b><p class="small">We'll call when kits are ready.</p></div>`;
+  if(c.done)return `<div class="ccard" role="status"><b>You're on the ${esc(c.kind)} list</b><p class="small">We'll call when build kits are ready.</p></div>`;
   return `<form class="ccard wform" data-card="${i}" novalidate><b>Join the ${esc(c.kind)} waiting list</b>
   <label class="f">Parent's name<input class="t" name="name" autocomplete="name"></label>
   <label class="f">Mobile number<input class="t" name="phone" inputmode="tel" autocomplete="tel"></label>
@@ -1040,7 +1040,7 @@ function cardHtml(c,i){
 function renderChat(){
  const empty=!chatLog.length;
  let h=`<div class="bub bot">Hello! Tell me about your child: how old they are and what they love doing. I'll suggest something to make together, shape it to them, and help you make it with educators near you, like a local carpenter, potter or knitter.</div>`;
- if(!ADVISOR)h+=`<div class="bub bot">The chat guide isn't connected in this version yet. You can still <a href="#build">customize a kit</a> or open the <a href="#plan">plan sheet</a>.</div>`;
+ if(!ADVISOR)h+=`<div class="bub bot">The chat guide isn't connected in this version yet. You can still <a href="#build">customize a build kit</a> or open the <a href="#plan">plan sheet</a>.</div>`;
  chatLog.forEach((m,mi)=>{h+=`<div class="bub ${m.who}">${say(m.text)}</div>`;(m.cards||[]).forEach((c,ci)=>h+=cardHtml(c,mi+':'+ci))});
  if(chatBusy)h+=`<div class="bub bot typing" aria-label="Thinking"><i></i><i></i><i></i></div>`;
  if(empty&&ADVISOR)h+=`<div class="cbtns">${STARTERS.map(s=>`<button type="button" class="chip" data-say="${esc(s)}">${esc(s)}</button>`).join('')}</div>`;
@@ -1095,6 +1095,16 @@ $('cnew').onclick=()=>{thread=crypto.randomUUID();save('lbm-thread',thread);chat
 // ---- Makers: local carpenters, potters, knitters and farmers who teach ----
 const CRAFT={wood:['Woodwork','carpenter'],clay:['Pottery','potter'],knit:['Knitting','knitter'],farm:['Farming','farmer'],other:['Making','maker']};
 let myMaker=load('lbm-maker',null),mfound=[];
+// Sample educators: shown only while no database is connected, to show families what's possible.
+// Made-up people, always labelled "Sample". Same matching as makers_near: first 3 PIN digits, same PIN first.
+const SAMPLE_MAKERS=[
+ {id:'s1',name:'Selvam',craft:'wood',craft_note:'Carpenter, 25 years: furniture and doors',area:'Peelamedu',pin:'641004',about:'Has a workshop with a bench vice and hand saws. Happy to help a child saw, fit and screw a desk together on Saturday mornings.'},
+ {id:'s2',name:'Kavitha',craft:'knit',craft_note:'Knitting and crochet',area:'Peelamedu',pin:'641004',about:'Teaches children in her street to cast on and knit a first scarf, at home in the evenings.'},
+ {id:'s3',name:'Lakshmi',craft:'clay',craft_note:'Potter: wheel and hand-built',area:'Ganapathy',pin:'641006',about:'Makes lamps and pots for festivals. Children try pinch pots and coil pots in her yard.'},
+ {id:'s4',name:'Anwar',craft:'wood',craft_note:'Timber shop',area:'Gandhipuram',pin:'641012',about:'Cuts timber to a plan sheet and marks the holes. Children watch the cutting and learn the woods by smell.'},
+ {id:'s5',name:'Rajan',craft:'farm',craft_note:'Organic vegetables and coconut',area:'Thudiyalur',pin:'641034',about:'Families plant, water and harvest on a small plot, and see how compost is made.'},
+ {id:'s6',name:'Meena',craft:'other',craft_note:'Bamboo and cane weaving',area:'Saibaba Colony',pin:'641011',about:'Weaves baskets and trays. Children make a small cane tray in one afternoon.'}];
+const sampleNear=(pin,craft)=>SAMPLE_MAKERS.filter(m=>m.pin.slice(0,3)===pin.slice(0,3)&&(!craft||m.craft===craft)).map(m=>({...m,same_pin:m.pin===pin,sample:true})).sort((a,b)=>b.same_pin-a.same_pin);
 $('goFind').onclick=e=>{e.preventDefault();$('mkFind').scrollIntoView({behavior:'smooth'})};
 $('goJoin').onclick=e=>{e.preventDefault();$('mkJoin').scrollIntoView({behavior:'smooth'})};
 function meetForm(m,pin,craft){const who=m?esc(m.name):`a local ${CRAFT[craft||'wood'][1]}`;
@@ -1109,13 +1119,15 @@ $('mfind').addEventListener('submit',async e=>{
  const btn=f.querySelector('[type=submit]');let h='';
  if(ONLINE){busy(btn,true,'Looking…');
   try{mfound=await dbPost('rpc/makers_near',{p_pin:pin,p_craft:craft||null})}catch(x){busy(btn,false);err.textContent=NET_ERR;return}
-  busy(btn,false);
-  h=mfound.map(m=>`<div class="mk"><div class="pn"><h3>${esc(m.name)}</h3>${m.same_pin?'<span class="tag">Your PIN code</span>':''}</div>
+  busy(btn,false);}
+ else mfound=sampleNear(pin,craft);
+ {const tryPin=ONLINE?'':`<p class="small">Sample educators are around Coimbatore: try PIN code 641004.</p>`;
+  h=(!ONLINE&&mfound.length?`<p class="small" style="background:var(--card);border:1.5px dashed var(--line);border-radius:12px;padding:10px 12px"><b>These are sample educators</b>, made up to show what's possible. Real educators appear here once they've joined and our team has met them.</p>`:'')+mfound.map(m=>`<div class="mk"><div class="pn"><h3>${esc(m.name)}</h3>${m.sample?'<span class="tag">Sample</span>':''}${m.same_pin?'<span class="tag">Your PIN code</span>':''}</div>
    <p class="small">${esc(m.craft_note||CRAFT[m.craft][0])} · ${esc(m.area)}</p>${m.about?`<p class="small">${esc(m.about)}</p>`:''}
    <div class="cbtns"><button type="button" class="btn sm" data-meet="${m.id}">Ask to meet ${esc(m.name.split(' ')[0])}</button></div><div data-slot="${m.id}"></div></div>`).join('');
-  if(!mfound.length)h=`<p>No educators are listed near ${esc(pin)} yet. We're just starting, and we'd love to find one for you.</p>`+meetForm(null,pin,craft);
+  if(!mfound.length)h=`<p>No educators are listed near ${esc(pin)} yet. We're just starting, and we'd love to find one for you.</p>`+tryPin+meetForm(null,pin,craft);
   else h+=`<p class="small">Don't see the right person? <button type="button" class="lnk" data-meet="">Ask us to find someone</button></p><div data-slot=""></div>`;
- }else h=`<p class="small">The list of educators needs the shared database, which isn't connected in this version. You can still ask us to find someone near you.</p>`+meetForm(null,pin,craft);
+ }
  $('mlist').innerHTML=h;$('mlist').dataset.pin=pin;$('mlist').dataset.craft=craft;
 });
 $('mlist').addEventListener('click',e=>{const b=e.target.closest('[data-meet]');if(!b)return;
@@ -1128,7 +1140,7 @@ $('mlist').addEventListener('submit',async e=>{
  if(!/^[6-9]\d{9}$/.test(ph)){err('Please enter a 10-digit mobile number.');return}
  const btn=f.querySelector('[type=submit]'),craft=f.dataset.craft,path=['wood','knit','clay'].includes(craft)?craft:null;
  busy(btn,true,'Sending…');
- try{await joinList('connect',v('name'),ph,null,{pin:f.dataset.pin,...(path?{path}:{}),...(f.dataset.mid?{maker_id:+f.dataset.mid}:{})})}catch(x){busy(btn,false);err(NET_ERR);return}
+ try{await joinList('connect',v('name'),ph,null,{pin:f.dataset.pin,...(path?{path}:{}),...(/^\d+$/.test(f.dataset.mid||'')?{maker_id:+f.dataset.mid}:{})})}catch(x){busy(btn,false);err(NET_ERR);return}
  f.outerHTML=`<div class="ccard" role="status"><b>Thank you!</b><p class="small">We'll call you soon to arrange it.</p></div>`;
 });
 function renderJoin(){
@@ -1155,7 +1167,7 @@ function renderJoin(){
   myMaker={name:row.name,pin:row.pin};save('lbm-maker',myMaker);renderJoin();
  });
 }
-const VIEWS=['home','chat','makers','build','checkout','done','orders','progress','plan'];
+const VIEWS=['home','chat','makers','build','checkout','done','orders','progress','plan','contact'];
 function route(){
  const [hv,hq]=location.hash.slice(1).split('?');let v=hv;if(!VIEWS.includes(v))v='home';
  if(v==='plan'&&hq){const q=Object.fromEntries(new URLSearchParams(hq));planD=cleanDesign({...DDEF,...q})}
