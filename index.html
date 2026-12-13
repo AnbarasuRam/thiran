@@ -67,6 +67,7 @@ button,input,select{font:inherit;color:inherit}
 </style>
 <main class="view" id="v-home">
 <section class="grand">
+<p class="q" style="color:#e2a25a">Why make things?</p>
 <h1>Welcome to the future of education.</h1>
 <p class="lead">For children who can design and build the future world. Design your build kit here, then <b style="color:#fff">get it made by the educators near you</b>: carpenters, potters, farmers, or us.</p>
 <svg class="draw" viewBox="0 0 360 220" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" role="img" aria-label="Blueprint drawing of a child-sized slanted desk with dimension lines and a compass arc">
@@ -290,8 +291,8 @@ input.t{min-height:48px;border-radius:10px;border:1.5px solid var(--line);backgr
 .lv2 ol{margin:0;padding-inline-start:20px;display:grid;gap:4px;font-size:15px}
 .draft{border:1.5px dashed var(--wood);border-radius:12px;padding:12px 14px;font-size:14px}
 </style>
-<div class="segslot" style="padding:12px 16px 0"></div>
-<label class="f mkpick">What would you like to make?<select class="t" id="pickMake">
+<div style="padding:16px 16px 0;display:grid;gap:10px"><p class="q" style="margin:0">What will you make?</p><div class="segslot"></div></div>
+<label class="f mkpick">Choose a make<select class="t" id="pickMake">
 <option value="wood">Writing desk · woodwork</option>
 <option value="knit">Chunky scarf · knitting (coming soon)</option>
 <option value="clay">Pinch-pot pen holder · clay (coming soon)</option>
@@ -392,6 +393,7 @@ form{display:grid;gap:12px}
 .ms:disabled{opacity:.5;cursor:not-allowed}
 .ms b{font-size:15px}.ms span{font-size:13px}
 .arrow{justify-self:center;color:var(--mute)}
+.q{margin:0 0 -6px;font:700 15px Inter,system-ui,sans-serif;color:light-dark(#b8722a,#e2a25a)}
 .dseg{display:grid;grid-template-columns:1fr 1fr;background:var(--card);border-radius:12px;padding:4px;gap:4px}
 .dseg a{display:flex;align-items:center;justify-content:center;min-height:42px;border-radius:9px;color:var(--mute);text-decoration:none;font-weight:600;font-size:15px}
 .dseg a[aria-current]{background:var(--bg);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
@@ -409,6 +411,7 @@ select.t{min-height:48px;border-radius:10px;border:1.5px solid var(--line);backg
 </style>
 <main class="view" id="v-progress">
 <section class="sec">
+<p class="q">How to build it</p>
 <h1 style="font-size:32px">Build your kit</h1>
 <p class="lead" style="font-size:17px">For families who have their build kit, from a local educator or from us. Tap <b>Watch how</b> on any step to see it done, then put the phone away and build.</p>
 <p class="small">Tick each step when it's done. The first three can be done in any order, even by two children at once; a merge opens when everything above it is done.</p>
@@ -443,6 +446,7 @@ select.t{min-height:48px;border-radius:10px;border:1.5px solid var(--line);backg
 </style>
 <main class="view" id="v-chat">
 <section class="sec">
+<p class="q" style="margin:0">What will you make?</p>
 <div class="segslot"></div>
 <div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><p class="small" style="margin:0">Tell the guide about your child. It suggests something to make and designs it with you; switch to Customize any time.</p><button class="chip" id="cnew" type="button" style="white-space:nowrap;flex:none">New chat</button></div>
 <div id="clog" class="clog" aria-live="polite"></div>
@@ -521,6 +525,7 @@ textarea.t{min-height:84px;resize:vertical;font:inherit}
 <ellipse cx="180" cy="94" rx="40" ry="8"/><path d="M160 94c-6-22 4-40 20-44 16 4 26 22 20 44"/><path d="M172 50c0-6 4-10 8-10s8 4 8 10"/>
 <path d="M262 100l40-70M286 100l-26-70"/><path d="M250 104c12-8 24 6 36 0s24 6 36 0" stroke-opacity=".7"/>
 </svg>
+<p class="q" style="color:#e2a25a">Who teaches</p>
 <h1>Meet the <s class="strike" aria-hidden="true">makers</s> <span class="sr">not just makers, but </span>educators.</h1>
 <p class="lead">Carpenters, potters, knitters and farmers: people who make real things with their hands. They are the teachers the world needs right now, so we call them educators. Many of them live just down the road.</p>
 <div class="cta"><a class="btn" href="#makers" id="goFind">Find educators near you</a><a class="btn ghost" href="#makers" id="goJoin" style="color:#fff;border-color:#e2a25a">Become an educator</a><a class="btn ghost" href="#contact" style="color:#fff;border-color:#e2a25a">Contact us &amp; the farm</a></div>
