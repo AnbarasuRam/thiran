@@ -171,7 +171,7 @@ button,input,select{font:inherit;color:inherit}
 <span class="mkchips"><button type="button" class="mkchip" data-path="wood"><b>Writing desk</b>Ready</button><button type="button" class="mkchip soon" data-path="knit"><b>Chunky scarf</b>Coming soon</button><button type="button" class="mkchip soon" data-path="clay"><b>Clay pen holder</b>Coming soon</button></span></span></div>
 <svg class="flink" viewBox="0 0 24 48" aria-hidden="true"><path class="fl" d="M12 2V38"/><path d="M5 33l7 9 7-9"/></svg>
 <a class="fnode" href="#design" role="listitem"><span class="fnum">2</span><span><h3>Make the plan with us, and customize it.</h3>
-<p>Talk it through with our guide, or choose the options yourself: size, slope, finish. You get a real engineering plan, free.</p><span class="go">Design a build kit</span></span></a>
+<p>Talk it through with our guide, choose the options yourself, or build it board by board in the 3D simulator and stress-test it. You get a real engineering plan, free.</p><span class="go">Design a build kit</span></span></a>
 <svg class="flink" viewBox="0 0 24 48" aria-hidden="true"><path class="fl" d="M12 2V38"/><path d="M5 33l7 9 7-9"/></svg>
 <div class="fnode" role="listitem" style="cursor:default"><span class="fnum">3</span><span><h3>Get the build kit locally, from your community.</h3>
 <p>And if not, get it from us.</p></span></div>
@@ -345,7 +345,7 @@ form{display:grid;gap:12px}
 .ms b{font-size:15px}.ms span{font-size:13px}
 .arrow{justify-self:center;color:var(--mute)}
 .q{margin:0 0 -6px;font:700 15px Inter,system-ui,sans-serif;color:light-dark(#b8722a,#e2a25a)}
-.dseg{display:grid;grid-template-columns:1fr 1fr;background:var(--card);border-radius:12px;padding:4px;gap:4px}
+.dseg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));background:var(--card);border-radius:12px;padding:4px;gap:4px}
 .dseg a{display:flex;align-items:center;justify-content:center;min-height:42px;border-radius:9px;color:var(--mute);text-decoration:none;font-weight:600;font-size:15px}
 .dseg a[aria-current]{background:var(--bg);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
 .mkjump{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
@@ -416,6 +416,47 @@ select.t{min-height:48px;border-radius:10px;border:1.5px solid var(--line);backg
 .kspec details{border-top:1px solid var(--line);padding-top:6px}.kspec summary{cursor:pointer;font-weight:600;font-size:14.5px;min-height:32px}
 .kspec ul,.kspec ol{margin:4px 0;padding-inline-start:18px;display:grid;gap:4px}.kcopy{width:100%;font:13px/1.4 ui-monospace,monospace}
 .kprog{color:var(--mute);font-size:14px}.chip[disabled]{opacity:.55;cursor:default}
+</style>
+
+<main class="view" id="v-sim">
+<section class="sec">
+<p class="q" style="margin:0">What will you make?</p>
+<div class="segslot"></div>
+<p class="small" style="margin:0">Build it board by board, in millimetres: cut, drill, join, then load it and see what holds. Cutting and drilling are always done by an adult.</p>
+<div id="simroot"></div>
+</section>
+</main>
+
+<style>
+.sim{display:grid;gap:10px}
+.simbar{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;gap:6px;align-items:center}
+.simbar .t{min-height:42px;padding:6px 10px;font-size:15px}.simtpl{max-width:9.5rem}
+.simstage{position:relative;border:1.5px solid var(--line);border-radius:14px;overflow:hidden;background:light-dark(#fbf8f1,#141c26)}
+.simstage canvas{display:block;width:100%;height:min(56vh,440px);touch-action:none;cursor:grab}
+.simviews{position:absolute;top:8px;right:8px;display:flex;gap:4px}.simviews .chip{min-height:32px;padding:4px 9px;font-size:13px;background:var(--bg)}
+.simdims{position:absolute;left:10px;bottom:8px;background:var(--bg);border-radius:8px;padding:2px 8px;opacity:.9}
+.simflash{position:absolute;left:8px;right:8px;top:48px;background:var(--ink);color:var(--bg);border-radius:10px;padding:8px 12px;font-size:14px}
+.simtools{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px;scrollbar-width:none}.simtools .chip{white-space:nowrap;flex:none}
+.simtools .chip[aria-pressed=true],.simseg .chip[aria-pressed=true]{background:var(--wood);border-color:var(--wood);color:var(--woodink)}
+.sim .chip[disabled]{opacity:.45}
+.simpanel{display:grid;gap:10px;border:1.5px solid var(--line);border-radius:14px;padding:12px;background:var(--card)}
+.simpanel h3{margin:0;font-size:18px}.simpanel .cbtns{display:flex;flex-wrap:wrap;gap:8px}
+.simf{display:grid;gap:4px;font-weight:600;font-size:14px}.simf .t{min-height:40px}
+.simrow2{display:grid;grid-template-columns:1fr 1fr;gap:8px;align-items:end}.simrow3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.sst{display:grid;grid-template-columns:44px minmax(0,1fr) 44px auto;gap:6px;align-items:center}.sst .chip{min-height:40px;padding:0;justify-content:center;font-size:18px}.sst .t{text-align:center;min-width:0}
+.simrow2 .sst{grid-template-columns:36px minmax(0,1fr) 36px}.simrow2 .sst .small{display:none}
+.simseg{display:flex;flex-wrap:wrap;gap:6px}.simseg.six .chip{flex:1 1 30%}
+.simhead{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}.simname{font-weight:700;font-size:16px}
+.simsub{margin:4px 0 0;font-weight:700;font-size:15px;display:flex;justify-content:space-between;align-items:center}.simstep{font:inherit;font-weight:400;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+.simops,.simparts,.simissues{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.simops li{display:flex;justify-content:space-between;gap:10px;font-size:14px;border-bottom:1px solid var(--line);padding-bottom:6px}
+.simparts button{width:100%;display:grid;gap:2px;text-align:left;background:var(--bg);border:1.5px solid var(--line);border-radius:10px;padding:8px 10px;color:inherit;font:inherit;cursor:pointer}
+.simlist{margin:0;padding-inline-start:20px;display:grid;gap:6px;font-size:14px}.simlist ul{margin:4px 0 0;padding-inline-start:16px;color:var(--mute)}
+.simres{display:grid;gap:6px;border-radius:12px;padding:10px;border:1.5px solid}
+.simres.ok{border-color:light-dark(#2f7a3a,#8fd39a)}.simres.warn{border-color:light-dark(#a06a10,#f0c060)}.simres.bad{border-color:light-dark(#b3261e,#ff9a8f)}
+.simissues li button{text-align:left;font-size:14px}.simissues li.fail button{color:light-dark(#b3261e,#ff9a8f)}
+.simkg{font-weight:700;font-size:15px}.simchk{display:flex;gap:8px;align-items:center;font-size:14px}.simcopy{width:100%;font:13px/1.4 ui-monospace,monospace}
+.simf input[type=range]{width:100%}
 </style>
 
 <!-- PLAN SHEET: the engineering drawing the child builds from -->
@@ -551,6 +592,8 @@ nav.tabs svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1
 
 <script src="config.js"></script>
 <script src="kit-agent.js"></script>
+<script src="sim-engine.js"></script>
+<script src="sim-ui.js"></script>
 <script>
 {
 // ---- Sample prices (₹). Edit these. ----
@@ -1063,7 +1106,8 @@ function cardHtml(c,i){
  if(c.type==='kdesign'){const t=c.state.test||{};
   return `<div class="ccard"><b>${esc(c.state.brief.object||'Your design')} · side view</b>${KA.svg(c.state)}<p class="ktest k-${esc(t.status||'empty')}">${esc(t.headline||'')}</p>
   ${(t.issues||[]).slice(0,3).map(x=>`<p class="small">${x.level==='fail'?'✗':'!'} ${esc(x.text)}</p>`).join('')}
-  <p class="small kkey"><span class="ksw kok"></span>strong<span class="ksw kwarn"></span>working hard<span class="ksw kbad"></span>breaks · ■ internal joint · ● screw</p></div>`}
+  <p class="small kkey"><span class="ksw kok"></span>strong<span class="ksw kwarn"></span>working hard<span class="ksw kbad"></span>breaks · ■ internal joint · ● screw</p>
+  ${window.SimEngine&&c.state.pieces.length?`<div class="cbtns"><button type="button" class="chip" data-sim="${i}">Open in the 3D simulator</button></div>`:''}</div>`}
  if(c.type==='kspec'){const k=c.spec,mm=v=>Math.round(v);
   return `<div class="ccard kspec"><b>Build kit spec · ${esc(k.title)}</b><p class="small">${esc(k.test.headline)}</p>
   <details open><summary>Cut list</summary><ul class="small">${k.cut.map(x=>`<li><b>${esc(x.name)}${x.qty>1?' ×'+x.qty:''}</b>: ${mm(x.length)} long, ${mm(x.width)} × ${mm(x.thickness)} mm; ${esc(x.ends)}</li>`).join('')}</ul></details>
@@ -1161,6 +1205,7 @@ const cardAt=k=>{const[m,c]=k.split(':').map(Number);return chatLog[m]&&chatLog[
 $('clog').addEventListener('click',e=>{
  if(e.target.closest('#kstop')){kitCtl&&kitCtl.abort();return}
  const cp=e.target.closest('[data-copy]');if(cp){shareSpec(cp);return}
+ const sm=e.target.closest('[data-sim]');if(sm){const c=cardAt(sm.dataset.sim);if(c&&window.SimUI){location.hash='sim';setTimeout(()=>SimUI.open(SimEngine.fromKit(c.state)),0)}return}
  const b=e.target.closest('[data-say]');if(b&&!b.disabled){sendChat(b.dataset.say);return}
  if(e.target.closest('[data-ev=plan]')){chatEvents.push({type:'plan_opened'});saveChat()}
 });
@@ -1265,22 +1310,23 @@ function renderJoin(){
   myMaker={name:row.name,pin:row.pin};save('lbm-maker',myMaker);renderJoin();
  });
 }
-const VIEWS=['home','chat','makers','build','checkout','done','orders','progress','plan'];
+const VIEWS=['home','chat','makers','build','sim','checkout','done','orders','progress','plan'];
 // Design = the guide (chat) and Customize in one tab. Without a connected guide, Design opens on Customize; the guide side says it isn't live yet.
 let designSeg=load('lbm-design','chat');
-function renderSeg(v){document.querySelectorAll('.segslot').forEach(el=>{el.innerHTML=`<nav class="dseg" aria-label="Design">${[['chat','Ask the guide'],['build','Customize']].map(([k,n])=>`<a href="#${k}" ${k===v?'aria-current="page"':''}>${n}</a>`).join('')}</nav>`})}
+function renderSeg(v){document.querySelectorAll('.segslot').forEach(el=>{el.innerHTML=`<nav class="dseg" aria-label="Design">${[['chat','Ask the guide'],['build','Customize'],['sim','Simulator']].map(([k,n])=>`<a href="#${k}" ${k===v?'aria-current="page"':''}>${n}</a>`).join('')}</nav>`})}
+let simOn=0;
 function route(){
  const [hv,hq]=location.hash.slice(1).split('?');let v=hv;
  if(v==='design')v=designSeg;
  const toFarm=v==='contact';if(toFarm)v='makers';
  if(!VIEWS.includes(v))v='home';
- if(v==='chat'||v==='build'){designSeg=v;save('lbm-design',v);renderSeg(v)}
+ if(v==='chat'||v==='build'||v==='sim'){designSeg=v;save('lbm-design',v);renderSeg(v)}
  if(v==='plan'&&hq){const q=Object.fromEntries(new URLSearchParams(hq));planD=cleanDesign({...DDEF,...q})}
  if(v==='done'&&!orders.length)v='home';
  VIEWS.forEach(x=>$('v-'+x).classList.toggle('on',x===v));
- const tab=['chat','build','checkout','done'].includes(v)?'design':v==='plan'?'progress':v;
+ const tab=['chat','build','sim','checkout','done'].includes(v)?'design':v==='plan'?'progress':v;
  document.querySelectorAll('nav.tabs a').forEach(a=>{a.classList.toggle('on',a.dataset.t===tab);a.toggleAttribute('aria-current',a.dataset.t===tab)});
- if(v==='build')renderPath();if(v==='checkout')lines();if(v==='orders'){renderOrders();refreshStatus()}if(v==='progress')renderProg();if(v==='plan'){renderPlan();if(/(^|&)print=1/.test(hq||''))setTimeout(print,400)}if(v==='chat')renderChat();if(v==='makers'){renderJoin();if(hq==='join')setTimeout(()=>$('mkJoin').scrollIntoView(),0);if(toFarm)setTimeout(()=>$('farm').scrollIntoView(),0)}
+ if(v==='build')renderPath();if(v==='checkout')lines();if(v==='orders'){renderOrders();refreshStatus()}if(v==='progress')renderProg();if(v==='plan'){renderPlan();if(/(^|&)print=1/.test(hq||''))setTimeout(print,400)}if(v==='chat')renderChat();if(v==='sim'&&window.SimUI){if(!simOn){SimUI.mount($('simroot'));simOn=1}SimUI.refresh()}if(v==='makers'){renderJoin();if(hq==='join')setTimeout(()=>$('mkJoin').scrollIntoView(),0);if(toFarm)setTimeout(()=>$('farm').scrollIntoView(),0)}
  renderOrders();if(!(v==='makers'&&(hq||toFarm)))window.scrollTo(0,0);
 }
 addEventListener('hashchange',route);route();
