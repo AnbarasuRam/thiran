@@ -21,6 +21,8 @@
 | [Learning design](docs/learning-design.md) | The three paths in detail: levels, steps, kits, the desk build |
 | [Product: the web app](docs/product.md) | Screens, behaviour, data storage, testing, next steps |
 | [Roadmap](docs/roadmap.md) | What comes next and the decisions along the way |
+| [Proposal](docs/proposal/learning-by-making-proposal.md) ([PDF](docs/proposal/learning-by-making-proposal.pdf)) | The business and product proposal, as written in Claude Docs |
+| [Explainer poster](docs/poster/learning-by-making-poster.png) ([HTML](docs/poster/learning-by-making-poster.html)) | The first one-page visual of the idea (early version: wood-only, before the three paths) |
 | [Original blueprint](docs/original-blueprint.md) | The venture blueprint we started from |
 
 ## The app
