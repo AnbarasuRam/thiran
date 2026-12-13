@@ -12,7 +12,8 @@ A mobile-first web app, built as one self-contained file: [`index.html`](../inde
 | **Checkout** | Line-item summary; delivery details with checks for a 10-digit Indian mobile number and a 6-digit PIN code; pay on delivery. |
 | **Order placed** | Confirmation with an order number. |
 | **Orders** | Each order with its options and a status bar: Placed → Cutting → Shipped → Delivered. |
-| **Build tracker** | A branch-and-merge checklist per child. A merge unlocks only when its inputs are done. Unticking a step also unticks what depends on it. Shows a progress bar. |
+| **Build tracker** | A branch-and-merge checklist per child. A merge unlocks only when its inputs are done. Unticking a step also unticks what depends on it. Shows a progress bar. Each step names the lettered parts it uses. |
+| **Plan sheet** (`#plan`) | An engineering drawing of the flat or slanted desk for the child to build from: title block, key to lines and symbols, lettered parts list (A–E), an exploded "where each piece goes" view, side, front and top views with dimensions and hidden lines, a notched-shoulder detail, and a squared grid for drawing their own side view. Prints to A4 for the bench. |
 
 The Home screen has these sections, in order:
 
@@ -44,11 +45,15 @@ Everything is saved in the browser's `localStorage`:
 | `lbm-interest` | Knit and Clay sign-ups |
 | `lbm-farm` | Farm workshop interest |
 
+## Shared storage
+
+When [`config.js`](../config.js) holds a Supabase project URL and publishable key, orders and sign-ups are also sent to a shared database, and **My orders** shows the status the team sets. See [backend.md](backend.md).
+
 ## Prototype limits
 
-- Orders and sign-ups stay on the phone that made them; nothing reaches the team.
+- Without `config.js` filled in, orders and sign-ups stay on the phone that made them.
 - No payment is taken.
-- Order status never moves past "Placed".
+- The team updates order status in the Supabase dashboard; there is no admin screen yet.
 - Prices are samples.
 
 ## Testing
@@ -66,7 +71,7 @@ Before each release, the app was tested in a headless browser at phone size (390
 
 ## Next steps for the app
 
-- [ ] Shared storage for orders and sign-ups that the team can see
+- [x] Shared storage for orders and sign-ups that the team can see
 - [ ] Online payment (UPI and cards) alongside pay on delivery
 - [ ] Admin view to move orders through workshop stages
 - [ ] Booking for live online sessions

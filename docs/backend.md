@@ -1,0 +1,55 @@
+# Shared storage: orders and sign-ups
+
+The app can send orders, Knit and Clay sign-ups and farm interest to a shared database so the team sees them. It uses [Supabase](https://supabase.com), a hosted Postgres database. The app talks to it directly from the browser, so there is still no build step and GitHub Pages hosting still works.
+
+Until it is set up, the app behaves as the prototype always has: everything stays on the parent's phone.
+
+## What it does
+
+| Parent does | What happens |
+| --- | --- |
+| Places an order | A row is added to `orders`. If the database can't be reached, the parent sees an error and the order is **not** marked as placed, so nothing is lost silently. |
+| Joins the Knit or Clay list | A row is added to `signups` with `kind` = `knit` or `clay`. |
+| Registers for the farm | A row is added to `signups` with `kind` = `farm`. |
+| Opens **My orders** | The app asks for each order's status. When your team changes `status`, the parent's status bar moves. |
+
+**Order status values:** 0 Placed · 1 Cutting · 2 Shipped · 3 Delivered.
+
+## Who can see what
+
+The rules are in [`supabase/schema.sql`](../supabase/schema.sql).
+
+- **The app** can only *add* orders and sign-ups. It cannot read, change or delete any row, so one parent can never see another parent's details.
+- **Order status:** the app can look up one order's status, and only with both the order number and the phone number used to place it. It gets back the status number and nothing else.
+- **Your team** sees and edits everything through the Supabase dashboard.
+
+## Set it up (about 15 minutes)
+
+1. **Create a project.** Sign up at supabase.com, then create a new project. Choose the **Mumbai** region so data stays close to your customers. Keep the database password in your password manager; the app doesn't need it.
+2. **Create the tables.** Open **SQL Editor**, start a new query, paste all of [`supabase/schema.sql`](../supabase/schema.sql) and click **Run**. You should see "Success. No rows returned".
+3. **Copy two values.** Click **Connect** (or open **Project Settings → API Keys**):
+   - the **Project URL**, like `https://abcdefghijklmnop.supabase.co`
+   - the **publishable key** (`sb_publishable_…`), or on older projects the **anon public** key
+4. **Paste them into [`config.js`](../config.js)** and commit. These two values are designed to be public. **Never** put the `secret` or `service_role` key in the app.
+5. **Test it.** Open the app, place an order, and check it appears in **Table Editor → orders**. Change its `status` to `1` and reopen **My orders** in the app: the bar should move to Cutting.
+
+## Day to day
+
+- **New orders:** Table Editor → `orders`, newest first. Call the parent to confirm. Check `total_inr` against the price list: the browser calculates it, so treat it as what the parent saw, not as proof of price.
+- **Moving an order along:** edit `status` (0–3). Use `team_notes` for anything internal; parents never see it.
+- **Sign-ups:** Table Editor → `signups`. Filter by `kind`, and tick `contacted` once you've called.
+
+## Before launch
+
+- **Free projects pause after a week with no activity.** While paused, orders fail with the "couldn't send" message. Move to a paid plan before real customers use it, or make sure someone uses the dashboard regularly during the pilot.
+- **Privacy:** you are now storing parents' names, phone numbers and addresses. Add a short privacy note to the app saying what you collect and why. India's DPDP Act applies.
+- **Spam:** anyone with the app can add rows. That is fine for a pilot. If spam appears, add a CAPTCHA or move order intake behind a small server function.
+- **Prices:** when online payment arrives, prices must be checked on the server, not taken from the browser.
+
+## Checking changes to the rules
+
+[`supabase/test/check.sh`](../supabase/test/check.sh) runs the schema in a local Postgres + PostgREST (the API layer Supabase uses) and checks every rule above: 13 checks. It needs Docker.
+
+```bash
+supabase/test/check.sh
+```

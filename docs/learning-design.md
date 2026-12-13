@@ -66,6 +66,18 @@ The manual and the app show the build as a flowchart, not a list. Parts that can
 4. **Merge 3 – deck lock:** fasten the planks flush (needs the chassis and the planks).
 5. **Finish:** smooth the edges, then apply wax or oil.
 
+### Reading a plan (a skill in itself)
+
+Children place every piece from an engineering drawing, the plan sheet, not from step-by-step photos. Each piece carries a letter sticker (A short legs, B tall legs, C side rails, D back stretcher, E top planks) that matches the drawing. Along the way they learn:
+
+- the three views (side, front, top) and the exploded view
+- visible and hidden (dashed) lines
+- dimension lines and reading inches
+- a joint detail drawn larger than the rest
+- drawing their own side view on squared paper (Maker level)
+
+The 8" and 10" legs and 1½" stock are from the design. The 20" width, 15" rails and 5" planks on the sheet are samples until the cut list is final.
+
 ## Knit (coming soon — draft, pending expert review)
 
 **First make:** a chunky scarf the child designed and can wear.

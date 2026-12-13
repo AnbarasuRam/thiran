@@ -300,7 +300,7 @@ form{display:grid;gap:12px}
 <label class="f">Mobile number<input class="t" id="c-phone" inputmode="tel" autocomplete="tel" required></label>
 <label class="f">Delivery address<input class="t" id="c-addr" autocomplete="street-address" required></label>
 <div class="row2"><label class="f">City<input class="t" id="c-city" autocomplete="address-level2" required></label><label class="f">PIN code<input class="t" id="c-pin" inputmode="numeric" maxlength="6" autocomplete="postal-code" required></label></div>
-<div class="chk" style="cursor:default"><span>Payment: pay on delivery <span class="d">Online payment can be connected later. This prototype sends no real order and takes no payment.</span></span></div>
+<div class="chk" style="cursor:default"><span>Payment: pay on delivery <span class="d" id="paynote">Online payment can be connected later. This prototype sends no real order and takes no payment.</span></span></div>
 <p class="err" id="cerr" role="alert"></p>
 <button class="btn" type="submit" style="width:100%">Place order</button>
 </form>
@@ -354,7 +354,56 @@ select.t{min-height:48px;border-radius:10px;border:1.5px solid var(--line);backg
 <label class="f">Tracking for<select class="t" id="pkid"></select></label>
 <div style="display:grid;gap:6px"><div style="display:flex;justify-content:space-between;font-weight:600"><span id="ptxt"></span><span id="ppct"></span></div><div class="bar"><i id="pbar"></i></div></div>
 <div id="dag" style="display:grid;gap:10px"></div>
+<a class="btn" href="#plan">Open the plan sheet</a>
 <button class="btn ghost" id="preset" type="button">Reset this build</button>
+</section>
+</main>
+
+<!-- PLAN SHEET: the engineering drawing the child builds from -->
+<style>
+:root{--paper:light-dark(#fbf8f1,#141c26);--grid:light-dark(rgba(30,90,168,.07),rgba(140,180,230,.07));--mv:light-dark(#1e5aa8,#7fb0ef)}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.segb{min-height:44px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);cursor:pointer;font-weight:600;font-size:14px}
+.segb[aria-pressed=true]{background:var(--wood);border-color:var(--wood);color:var(--woodink)}
+.plangrid{display:grid;gap:14px}
+.paper{background-color:var(--paper);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:12px 12px;border:1.5px solid var(--line);border-radius:14px;padding:14px;display:grid;gap:10px}
+.paper h2{font-size:18px}.paper .cap{font-size:14px;color:var(--mute)}
+.paper ol{margin:0;padding-inline-start:20px;display:grid;gap:4px;font-size:15px}
+.dw{width:100%;height:auto;display:block;color:var(--ink);font-family:Inter,sans-serif;overflow:visible}
+.dw .pt{stroke:#2d2218;stroke-width:1.4;stroke-linejoin:round}
+.dw .hid{fill:none;stroke:#2d2218;stroke-width:1.1;stroke-dasharray:5 3}
+.dw .hid2{fill:none;stroke:currentColor;stroke-width:1.3;stroke-dasharray:6 4}
+.dw .vis{stroke:currentColor;stroke-width:2.4}
+.dw .dim{fill:none;stroke:currentColor;stroke-width:.9}
+.dw .dt{font-size:12px;font-weight:700;fill:currentColor;paint-order:stroke;stroke:var(--paper);stroke-width:5px;stroke-linejoin:round}
+.dw .lbl{font-size:11px;font-weight:600;letter-spacing:.08em;fill:currentColor}
+.dw .lt{font-size:13px;fill:currentColor}
+.dw .mvg{color:var(--mv)}.dw .mv{fill:none;stroke:currentColor;stroke-width:2.2;stroke-dasharray:6 4}
+.dw .gridl path{stroke:var(--mv);stroke-opacity:.35;stroke-width:.8}
+.tb{width:100%;border-collapse:collapse;font-size:15px}
+.tb td{border:1.5px solid currentColor;padding:6px 8px}
+.tb td:first-child{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--mute);width:34%}
+.prow{display:grid;grid-template-columns:auto 1fr;gap:10px;align-items:center}
+.prow .pn{display:flex;justify-content:space-between;gap:8px}
+.ms .pl{font-size:12px;font-weight:600;color:var(--mute)}.ms[aria-pressed=true] .pl{color:inherit}
+@media print{
+ :root{color-scheme:light}
+ .top,nav.tabs,.noprint{display:none!important}
+ .app{max-width:none;padding:0}
+ #v-plan .sec{padding:0}
+ .plangrid{grid-template-columns:1fr 1fr}
+ .paper{break-inside:avoid;background-image:none;border-color:#999}
+}
+</style>
+<main class="view" id="v-plan">
+<section class="sec">
+<a class="small noprint" href="#progress">← Build tracker</a>
+<h1 style="font-size:32px">Plan sheet</h1>
+<p class="small">An engineering drawing of the desk. Your child reads it to place every piece, the way a real maker works from plans. Print it for the bench so the build stays screen-free.</p>
+<div class="seg noprint" id="plv" role="group" aria-label="Which desk"></div>
+<div class="plangrid" id="plan"></div>
+<button class="btn noprint" id="pprint" type="button">Print the plan sheet</button>
+<p class="small noprint">Leg lengths (8" and 10") and the 1½" stock come from the desk design. The 20" width, 15" rails and 5" planks are sample sizes until the cut list is final.</p>
 </section>
 </main>
 
@@ -374,6 +423,7 @@ nav.tabs svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1
 </div></nav>
 </div>
 
+<script src="config.js"></script>
 <script>
 {
 // ---- Sample prices (₹). Edit these. ----
@@ -385,10 +435,10 @@ const FIN=[{id:'wax',n:'Beeswax',c:'#d9a066'},{id:'oil',n:'Natural oil',c:'#b978
 const MAN=[{id:'pdf',n:'Print-at-home PDF',d:'Download instantly from this app. Lowest cost.'},{id:'box',n:'Printed manual in the box',d:'Illustrated, ready at the bench.'}];
 const PLAN=[{id:'once',n:'Buy this kit once',d:'Pay once for this desk.'},{id:'sub',n:'Monthly maker plan',d:'This desk kit now, then each new level as it launches. Extras charged once.'}];
 const MS=[
- {id:'legs',ph:0,n:'4 legs',s:'Mark & sand'},{id:'rails',ph:0,n:'Side rails',s:'Mark & sand'},{id:'planks',ph:0,n:'Top planks',s:'Sand edges'},
- {id:'m1',ph:1,n:'Merge 1 · Side frames',s:'Dry-fit, tune, screw left & right frames',req:['legs','rails'],m:1},
- {id:'m2',ph:2,n:'Merge 2 · 3D chassis',s:'Add rear stretcher; wobble & square check',req:['m1'],m:1},
- {id:'m3',ph:3,n:'Merge 3 · Deck lock',s:'Fasten planks flush across the rails',req:['m2','planks'],m:1},
+ {id:'legs',ph:0,n:'4 legs',s:'Mark & sand',p:'A B'},{id:'rails',ph:0,n:'Side rails',s:'Mark & sand',p:'C'},{id:'planks',ph:0,n:'Top planks',s:'Sand edges',p:'E'},
+ {id:'m1',ph:1,n:'Merge 1 · Side frames',s:'Dry-fit, tune, screw left & right frames',req:['legs','rails'],m:1,p:'A B C'},
+ {id:'m2',ph:2,n:'Merge 2 · 3D chassis',s:'Add rear stretcher; wobble & square check',req:['m1'],m:1,p:'D'},
+ {id:'m3',ph:3,n:'Merge 3 · Deck lock',s:'Fasten planks flush across the rails',req:['m2','planks'],m:1,p:'E'},
  {id:'fin',ph:4,n:'Finish',s:'Smooth edges, rub in wax or oil',req:['m3'],m:1}];
 const PH=['Parallel branches','Merge','Merge','Merge','Last step'];
 
@@ -397,6 +447,21 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const inr=n=>'₹'+n.toLocaleString('en-IN');
 const load=(k,d)=>{try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}};
 const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const phone10=s=>s.replace(/[\s+-]/g,'').replace(/^91(?=\d{10}$)/,'');
+
+// ---- Shared database (Supabase, see docs/backend.md). Set up in config.js; empty = this device only. ----
+const DB=Object.assign({url:'',key:''},window.LBM_DB);
+const ONLINE=!!(DB.url&&DB.key);
+async function dbPost(path,body){
+ const h={apikey:DB.key,'Content-Type':'application/json',Prefer:'return=minimal'};
+ if(DB.key.startsWith('eyJ'))h.Authorization='Bearer '+DB.key; // legacy anon keys are JWTs
+ const r=await fetch(DB.url.replace(/\/+$/,'')+'/rest/v1/'+path,{method:'POST',headers:h,body:JSON.stringify(body)});
+ if(!r.ok){const e=new Error('Database said '+r.status);e.status=r.status;throw e}
+ const t=await r.text();return t?JSON.parse(t):null;
+}
+const NET_ERR="We couldn't send that. Check your internet connection and try again.";
+const newId=()=>{const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',b=crypto.getRandomValues(new Uint8Array(6));return 'LBM-'+[...b].map(x=>A[x%A.length]).join('')};
+const busy=(btn,on,txt)=>{btn.disabled=on;if(on){btn.dataset.t=btn.textContent;btn.textContent=txt}else if(btn.dataset.t)btn.textContent=btn.dataset.t};
 
 let cfg=Object.assign({age:'9-11',kit:'slope',ease:'classic',finish:'wax',manual:'pdf',sib:false,wax:false,name:'',plan:'once',qty:1},load('lbm-cfg',{}));
 let orders=load('lbm-orders',[]);
@@ -475,21 +540,36 @@ function lines(){
  if(!t.once)h+=`<p class="small">Then ${inr(t.monthly)} each month.</p>`;
  $('lines').innerHTML=h;
 }
-$('cform').addEventListener('submit',e=>{
+$('cform').addEventListener('submit',async e=>{
  e.preventDefault();
  const v=id=>$(id).value.trim();
  if(!v('c-name')||!v('c-addr')||!v('c-city')){$('cerr').textContent='Please fill in your name, address and city.';return}
- if(!/^[6-9]\d{9}$/.test(v('c-phone').replace(/[\s+-]/g,'').replace(/^91(?=\d{10}$)/,''))){$('cerr').textContent='Please enter a 10-digit mobile number.';return}
+ const ph=phone10(v('c-phone'));
+ if(!/^[6-9]\d{9}$/.test(ph)){$('cerr').textContent='Please enter a 10-digit mobile number.';return}
  if(!/^\d{6}$/.test(v('c-pin'))){$('cerr').textContent='PIN code should be 6 digits.';return}
  $('cerr').textContent='';
  const t=total();const d=new Date();
- const o={id:'LBM-'+String(Date.now()).slice(-6),date:d.toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'}),cfg:{...cfg},kid:cfg.name.trim()||'My child',total:t.once?t.now:t.now+t.monthly,monthly:t.monthly,city:v('c-city'),status:0};
+ const o={id:newId(),date:d.toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'}),cfg:{...cfg},kid:cfg.name.trim()||'My child',total:t.once?t.now:t.now+t.monthly,monthly:t.monthly,city:v('c-city'),phone:ph,status:0};
+ if(ONLINE){
+  const btn=e.submitter||$('cform').querySelector('[type=submit]');busy(btn,true,'Placing order…');
+  const row=()=>({id:o.id,parent_name:v('c-name'),phone:ph,address:v('c-addr'),city:o.city,pin:v('c-pin'),child_name:o.kid,options:o.cfg,total_inr:o.total,monthly_inr:o.monthly});
+  try{try{await dbPost('orders',row())}catch(err){if(err.status!==409)throw err;o.id=newId();await dbPost('orders',row())}}
+  catch(err){busy(btn,false);$('cerr').textContent=NET_ERR;return}
+  busy(btn,false);o.synced=true;
+ }
  orders.unshift(o);save('lbm-orders',orders);
  $('doneTxt').textContent=`Order ${o.id} for ${o.kid}'s ${KIT.find(k=>k.id===o.cfg.kit).n.toLowerCase()}. We'll start cutting in the workshop and send updates here.`;
  location.hash='done';
 });
 
 const STAT=['Placed','Cutting','Shipped','Delivered'];
+// Ask the database for the latest status of this phone's orders (the team moves them along).
+async function refreshStatus(){
+ const mine=orders.filter(o=>o.synced&&o.phone);if(!ONLINE||!mine.length)return;
+ const got=await Promise.all(mine.map(o=>dbPost('rpc/order_status',{p_id:o.id,p_phone:o.phone}).catch(()=>null)));
+ let changed=false;mine.forEach((o,i)=>{if(Number.isInteger(got[i])&&got[i]!==o.status){o.status=got[i];changed=true}});
+ if(changed){save('lbm-orders',orders);renderOrders()}
+}
 function renderOrders(){
  $('ocount').textContent=orders.length;
  if(!orders.length){$('olist').innerHTML=`<div class="empty"><p>No orders yet.</p><a class="btn" href="#build">Customize a kit</a></div>`;return}
@@ -510,7 +590,7 @@ function renderProg(){
  for(let p=0;p<PH.length;p++){
   const ms=MS.filter(m=>m.ph===p);
   if(p>0)h+='<svg class="arrow" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 4v15M6 13l6 6 6-6"/></svg>';
-  h+=`<div class="phase"><h3>${PH[p]}</h3><div class="${p===0?'par':''}" style="display:grid;gap:8px">${ms.map(m=>`<button type="button" class="ms ${m.m?'merge':''}" data-ms="${m.id}" aria-pressed="${!!done[m.id]}" ${ok(m)?'':'disabled'}><b>${m.n}</b><span>${m.s}</span></button>`).join('')}</div></div>`;
+  h+=`<div class="phase"><h3>${PH[p]}</h3><div class="${p===0?'par':''}" style="display:grid;gap:8px">${ms.map(m=>`<button type="button" class="ms ${m.m?'merge':''}" data-ms="${m.id}" aria-pressed="${!!done[m.id]}" ${ok(m)?'':'disabled'}><b>${m.n}</b><span>${m.s}</span>${m.p?`<span class="pl">Parts ${m.p}</span>`:''}</button>`).join('')}</div></div>`;
  }
  $('dag').innerHTML=h;
  const n=MS.filter(m=>done[m.id]).length;
@@ -522,6 +602,144 @@ $('dag').addEventListener('click',e=>{const b=e.target.closest('[data-ms]');if(!
  if(d[id]){const un=x=>{delete d[x];MS.filter(m=>m.req&&m.req.includes(x)).forEach(m=>un(m.id))};un(id)}else d[id]=1;save('lbm-prog',prog);renderProg()});
 $('pkid').onchange=e=>{kidSel=e.target.value;renderProg()};
 $('preset').onclick=()=>{prog[kidSel]={};save('lbm-prog',prog);renderProg()};
+
+// ---- Plan sheet: an engineering drawing the child places pieces from ----
+// Model in inches: x = left→right (0–20), y = back→front (0–15), z = up.
+const PC={A:'#f4c983',B:'#e3a45e',C:'#9fd3cb',D:'#c6b6ea',E:'#bcdc9f'},PK='#2d2218';
+let planLv=cfg.kit==='flat'?'flat':'slope';
+const legH=lv=>lv==='flat'?10:8;
+function parts(lv){const f=lv==='flat';return[
+ {k:'A',n:f?'Front legs':'Short legs (front)',q:2,len:legH(lv),sz:`1½ × 1½ × ${legH(lv)}"`},
+ {k:'B',n:f?'Back legs':'Tall legs (back)',q:2,len:10,sz:'1½ × 1½ × 10"'},
+ {k:'C',n:'Side rails',q:2,len:15,sz:'1½ × 1½ × 15"'},
+ {k:'D',n:'Back stretcher',q:1,len:17,sz:'1½ × 1½ × 17"'},
+ {k:'E',n:'Top planks',q:3,len:20,w:1,sz:'¾ × 5 × 20"'}]}
+const f1=n=>(+n).toFixed(1);
+const shade=(h,f)=>'#'+[1,3,5].map(i=>Math.round(parseInt(h.slice(i,i+2),16)*(1-f)).toString(16).padStart(2,'0')).join('');
+const tag=(x,y,k,r=9)=>`<g><circle cx="${f1(x)}" cy="${f1(y)}" r="${r}" fill="#fff" stroke="${PK}" stroke-width="1.4"/><text x="${f1(x)}" y="${f1(y+4.2)}" text-anchor="middle" fill="${PK}" font-weight="700" font-size="12">${k}</text></g>`;
+const scr=(x,y)=>`<g stroke="${PK}" stroke-width="1.2"><circle cx="${f1(x)}" cy="${f1(y)}" r="4.5" fill="#fff"/><path d="M${f1(x-4.5)} ${f1(y)}H${f1(x+4.5)}M${f1(x)} ${f1(y-4.5)}V${f1(y+4.5)}"/></g>`;
+const ah=(x,y,dx,dy)=>{const a=Math.atan2(dy,dx),c=Math.cos(a),s=Math.sin(a);return`<polygon points="${f1(x)},${f1(y)} ${f1(x-7*c+2.6*s)},${f1(y-7*s-2.6*c)} ${f1(x-7*c-2.6*s)},${f1(y-7*s+2.6*c)}" fill="currentColor"/>`};
+const dt=(x,y,t)=>`<text class="dt" x="${f1(x)}" y="${f1(y)}" text-anchor="middle">${t}</text>`;
+function hdim(x1,x2,y,t,y0){const e=y0==null?'':`<path class="dim" d="M${x1} ${y0}V${y+(y>y0?4:-4)}M${x2} ${y0}V${y+(y>y0?4:-4)}"/>`;
+ return e+`<path class="dim" d="M${x1} ${y}H${x2}"/>`+ah(x1,y,-1,0)+ah(x2,y,1,0)+dt((x1+x2)/2,y+4,t)}
+function vdim(y1,y2,x,t,x0){const e=x0==null?'':`<path class="dim" d="M${x0} ${y1}H${x+(x>x0?4:-4)}M${x0} ${y2}H${x+(x>x0?4:-4)}"/>`;
+ return e+`<path class="dim" d="M${x} ${y1}V${y2}"/>`+ah(x,y1,0,-1)+ah(x,y2,0,1)+dt(x,(y1+y2)/2+4,t)}
+const svg=(vb,body,label)=>`<svg class="dw" viewBox="${vb}" role="img" aria-label="${label}">${body}</svg>`;
+
+// Isometric drawing of boxes. p.b=[x,y,z,dx,dy,dz]; p.s shears z by y (a slope); p.o pulls the piece out (exploded).
+function iso(P,sc){
+ const c=Math.cos(Math.PI/6),pr=([x,y,z])=>[(x-y)*c*sc,((x+y)/2-z)*sc];
+ const cor=(p,i,j,l,off)=>{const[x,y,z,dx,dy,dz]=p.b,o=(off&&p.o)||[0,0,0],Y=y+j*dy;return[x+i*dx+o[0],Y+o[1],z+l*dz+(p.s||0)*Y+o[2]]};
+ const mid=(p,off)=>{const a=cor(p,0,0,0,off),b=cor(p,1,1,1,off);return a.map((v,i)=>(v+b[i])/2)};
+ const sum=v=>v[0]+v[1]+v[2],pp=a=>a.map(f1).join(',');
+ const pts=[];let h='',mv='',tg='';
+ const faces=[[[0,0,1],[1,0,1],[1,1,1],[0,1,1]],[[0,1,0],[1,1,0],[1,1,1],[0,1,1]],[[1,0,0],[1,1,0],[1,1,1],[1,0,1]]];
+ [...P].sort((a,b)=>sum(mid(a,1))-sum(mid(b,1))).forEach(p=>faces.forEach((f,n)=>{
+  const q=f.map(v=>pr(cor(p,...v,1)));pts.push(...q);
+  h+=`<polygon class="pt" points="${q.map(pp).join(' ')}" fill="${shade(PC[p.k],[0,.1,.22][n])}"/>`}));
+ P.forEach(p=>{
+  if(p.arrow){const d=p.o.map(Math.sign),hx=p.b.slice(3),A=pr(mid(p,1).map((v,i)=>v-d[i]*hx[i]/2)),B=pr(mid(p,0).map((v,i)=>v+d[i]*hx[i]/2));
+   mv+=`<path class="mv" d="M${pp(A)}L${pp(B)}"/>`+ah(B[0],B[1],B[0]-A[0],B[1]-A[1])}
+  if(p.t){const m=pr(mid(p,1));tg+=tag(m[0],m[1],p.k)}});
+ return{h:h+`<g class="mvg">${mv}</g>`+tg,pr,pts};
+}
+function isoSvg(r,extra,label){const xs=r.pts.map(p=>p[0]),ys=r.pts.map(p=>p[1]),x0=Math.min(...xs)-16,y0=Math.min(...ys)-16;
+ return svg(`${f1(x0)} ${f1(y0)} ${f1(Math.max(...xs)-x0+16)} ${f1(Math.max(...ys)-y0+16)}`,r.h+(extra||''),label)}
+
+function explodedView(lv){
+ const fh=legH(lv),rh=10,s=(fh-rh)/15,P=[];
+ // each leg: a body, then the outer "shoulder" that rises beside the rail
+ const leg=(k,x,y,h,left,t)=>P.push({k,b:[x,y,0,1.5,1.5,h-1.5],t},{k,b:[left?x:x+.75,y,h-1.5,.75,1.5,1.5]});
+ leg('B',0,0,rh,1);leg('B',18.5,0,rh,0,1);leg('A',0,13.5,fh,1,1);leg('A',18.5,13.5,fh,0);
+ P.push({k:'D',b:[1.5,0,4,17,1.5,1.5],o:[0,6,0],arrow:1,t:1});
+ P.push({k:'C',b:[.75,0,rh-1.5,1.5,15,1.5],s,o:[0,0,4],arrow:1},{k:'C',b:[17.75,0,rh-1.5,1.5,15,1.5],s,o:[0,0,4],arrow:1,t:1});
+ for(let i=0;i<3;i++)P.push({k:'E',b:[0,5*i,rh,20,5,.75],s,o:[0,0,13],arrow:i===1,t:i===2});
+ const r=iso(P,10),f=r.pr([10,18.5,0]);r.pts.push([f[0],f[1]+6]);
+ return isoSvg(r,`<text class="lbl" x="${f1(f[0])}" y="${f1(f[1])}" text-anchor="middle">FRONT · YOU SIT HERE</text>`,'Exploded view: each lettered piece pulled away from the desk, with a dashed arrow showing where it goes');
+}
+function sideView(lv){
+ const fh=legH(lv),rh=10,s=(fh-rh)/15,k=12,ox=70,oy=172,X=y=>ox+(15-y)*k,Z=z=>oy-z*k,Hb=y=>rh+s*y;
+ const q=(P,f,c='pt')=>`<polygon class="${c}" points="${P.map(([y,z])=>f1(X(y))+','+f1(Z(z))).join(' ')}" fill="${f}"/>`;
+ const box=(y1,y2,z1,z2,f,c)=>q([[y1,z1],[y2,z1],[y2,z2],[y1,z2]],f,c);
+ let h=`<path class="dim" d="M34 ${oy}H306"/>`;
+ h+=q([[0,Hb(0)-1.5],[15,Hb(15)-1.5],[15,Hb(15)],[0,Hb(0)]],PC.C);
+ for(let i=0;i<3;i++){const a=5*i,b=a+5;h+=q([[a,Hb(a)],[b,Hb(b)],[b,Hb(b)+.75],[a,Hb(a)+.75]],PC.E)}
+ h+=box(13.5,15,0,fh,PC.A)+box(0,1.5,0,rh,PC.B);
+ h+=`<path class="hid" d="M${f1(X(15))} ${f1(Z(Hb(15)-1.5))}L${f1(X(13.5))} ${f1(Z(Hb(13.5)-1.5))}M${f1(X(1.5))} ${f1(Z(Hb(1.5)-1.5))}L${f1(X(0))} ${f1(Z(Hb(0)-1.5))}"/>`;
+ h+=box(0,1.5,4,5.5,'none','hid');
+ h+=tag(X(14.25),Z(fh/2-1),'A')+tag(X(.75),Z(3),'B')+tag(X(7.5),Z(Hb(7.5)-.75),'C');
+ h+=`<path class="dim" d="M${X(3.6)} ${Z(4.75)}H${X(.75)}"/>`+tag(X(3.6)-9,Z(4.75),'D');
+ h+=`<path class="dim" d="M${f1(X(11))} ${f1(Z(Hb(11)+.6))}V${f1(Z(Hb(11)+.75)-10)}"/>`+tag(X(11),Z(Hb(11)+.75)-19,'E');
+ h+=vdim(Z(fh),Z(0),X(15)-24,fh+'"',X(15))+vdim(Z(rh),Z(0),X(0)+24,'10"',X(0))+hdim(X(15),X(0),oy+20,'15"',oy);
+ h+=`<text class="lbl" x="${X(14.25)}" y="${oy+40}" text-anchor="middle">FRONT</text><text class="lbl" x="${X(.75)}" y="${oy+40}" text-anchor="middle">BACK</text>`;
+ if(s)h+=`<text class="lbl" x="${X(5)}" y="16" text-anchor="middle">TOP SLOPES DOWN ${rh-fh}" TOWARD YOU</text>`;
+ return svg('0 0 340 218',h,`Side view from the right: front leg ${fh} inches, back leg 10 inches, 15 inches deep`);
+}
+function frontView(lv){
+ const fh=legH(lv),rh=10,s=(fh-rh)/15,k=14,ox=30,oy=182,X=x=>ox+x*k,Z=z=>oy-z*k;
+ const box=(x1,x2,z1,z2,f,c='pt',ex='')=>`<rect class="${c}" x="${f1(X(x1))}" y="${f1(Z(z2))}" width="${f1((x2-x1)*k)}" height="${f1((z2-z1)*k)}" fill="${f}" ${ex}/>`;
+ let h=`<path class="dim" d="M14 ${oy}H326"/>`;
+ h+=box(1.5,18.5,4,5.5,PC.D);
+ if(s){h+=box(0,20,fh+.75,rh+.75,PC.E,'pt','fill-opacity=".6"');[10,5].forEach(y=>h+=`<path class="pt" d="M${X(0)} ${f1(Z(rh+s*y+.75))}H${X(20)}"/>`)}
+ h+=box(0,20,fh,fh+.75,PC.E);
+ h+=box(.75,2.25,fh-1.5,fh,PC.C)+box(17.75,19.25,fh-1.5,fh,PC.C);
+ h+=box(0,1.5,0,fh-1.5,PC.A)+box(0,.75,fh-1.5,fh,PC.A)+box(18.5,20,0,fh-1.5,PC.A)+box(19.25,20,fh-1.5,fh,PC.A);
+ h+=tag(X(.75),Z(fh/2+1),'A')+tag(X(19.25),Z(fh/2+1),'A')+tag(X(10),Z(4.75),'D')+tag(X(1.5),Z(fh-.75),'C',8)+tag(X(18.5),Z(fh-.75),'C',8);
+ h+=s?tag(X(10),Z((fh+rh)/2+.75),'E'):tag(X(10),Z(fh+.75)-14,'E');
+ h+=hdim(X(1.5),X(18.5),Z(2),'17"')+hdim(X(0),X(20),oy+20,'20"',oy);
+ h+=`<text class="lbl" x="170" y="${oy+42}" text-anchor="middle">B IS HIDDEN RIGHT BEHIND A</text>`;
+ return svg('0 0 340 232',h,'Front view: two A legs, the D stretcher between them, rail ends C and the E planks on top, 20 inches wide');
+}
+function topView(){
+ const k=13,ox=40,oy=28,X=x=>ox+x*k,Y=y=>oy+y*k;
+ const box=(x1,x2,y1,y2,f,c='pt')=>`<rect class="${c}" x="${f1(X(x1))}" y="${f1(Y(y1))}" width="${f1((x2-x1)*k)}" height="${f1((y2-y1)*k)}" fill="${f}"/>`;
+ let h='';
+ for(let i=0;i<3;i++)h+=box(0,20,5*i,5*i+5,PC.E);
+ [[0,1.5,0,1.5],[18.5,20,0,1.5],[0,1.5,13.5,15],[18.5,20,13.5,15],[.75,2.25,0,15],[17.75,19.25,0,15],[1.5,18.5,0,1.5]].forEach(b=>h+=box(...b,'none','hid'));
+ for(let i=0;i<3;i++)[1.5,18.5].forEach(x=>h+=scr(X(x),Y(5*i+2.5)));
+ h+=tag(X(10),Y(7.5),'E');
+ h+=`<text class="lbl" x="${X(10)}" y="${oy-10}" text-anchor="middle">BACK</text>`;
+ h+=hdim(X(0),X(20),Y(15)+20,'20"',Y(15))+vdim(Y(0),Y(15),X(0)-20,'15"',X(0))+vdim(Y(0),Y(5),X(20)+18,'5"',X(20));
+ h+=`<text class="lbl" x="${X(10)}" y="${Y(15)+42}" text-anchor="middle">FRONT · YOU SIT HERE</text>`;
+ return svg('0 0 340 280',h,'Top view: three E planks, 20 by 15 inches, with six screw marks over the rails');
+}
+function detailView(){
+ const P=[{k:'A',b:[0,0,0,1.5,1.5,2],t:1},{k:'A',b:[0,0,2,.75,1.5,1.5]},{k:'C',b:[.75,-2,2,1.5,3.5,1.5],o:[0,0,3],arrow:1,t:1}];
+ const r=iso(P,40),lab=(p,dx,dy,t,end)=>{const a=r.pr(p),x=a[0]+dx,y=a[1]+dy;r.pts.push([x+(end?-t.length*7.5:t.length*7.5),y]);
+  return`<path class="dim" d="M${f1(a[0])} ${f1(a[1])}L${f1(x)} ${f1(y)}"/><text class="lt" x="${f1(x+(end?-4:4))}" y="${f1(y+4)}" text-anchor="${end?'end':'start'}">${t}</text>`};
+ return isoSvg(r,lab([.375,1.5,3],-34,-6,'Shoulder',1)+lab([1.15,1,2],52,14,'Seat',0),'Detail of a notched shoulder joint: rail C drops onto the seat at the top of leg A, against its shoulder');
+}
+function legend(){
+ const row=(y,g,t)=>g+`<text class="lt" x="96" y="${y+4}">${t}</text>`;
+ return svg('0 0 340 168',
+  row(18,'<path class="vis" d="M14 18H80"/>','Edge you can see')+
+  row(50,'<path class="hid2" d="M14 50H80"/>','Hidden edge: behind or under')+
+  row(82,'<path class="dim" d="M14 82H80"/>'+ah(14,82,-1,0)+ah(80,82,1,0)+dt(47,86,'8"'),'How long, in inches')+
+  row(114,scr(47,114),'A brass screw goes here')+
+  row(146,tag(47,146,'A'),'Part letter, on the sticker'),'Key to the lines and symbols');
+}
+function practiceGrid(){let g='';for(let i=0;i<=20;i++)g+=`<path d="M${50+i*12} 8V188"/>`;for(let j=0;j<=15;j++)g+=`<path d="M50 ${8+j*12}H290"/>`;
+ return svg('0 0 340 210',`<g class="gridl">${g}</g><text class="lbl" x="170" y="206" text-anchor="middle">1 SQUARE = 1 INCH</text>`,'Squared grid for drawing your own side view')}
+
+function renderPlan(){
+ const f=planLv==='flat',who=(kidSel&&kidSel!=='Demo build'?kidSel:cfg.name.trim())||'';
+ $('plv').innerHTML=[['flat','Flat desk · Level 1'],['slope','Slanted desk · Level 2']].map(([v,n])=>`<button type="button" class="segb" data-lv="${v}" aria-pressed="${planLv===v}">${n}</button>`).join('');
+ const card=(t,b,cap)=>`<div class="paper"><h2>${t}</h2>${b}${cap?`<p class="cap">${cap}</p>`:''}</div>`;
+ const pl=parts(planLv).map(p=>`<div class="prow"><svg viewBox="0 0 22 22" width="28" height="28" aria-hidden="true">${tag(11,11,p.k,9.5)}</svg><div><div class="pn"><b>${p.n}</b><b>× ${p.q}</b></div><span class="small">${p.sz}</span><svg class="dw" viewBox="0 0 244 20" aria-hidden="true"><rect class="pt" x="1" y="${p.w?5.5:1}" width="${p.len*12}" height="${p.w?9:18}" fill="${PC[p.k]}"/></svg></div></div>`).join('');
+ $('plan').innerHTML=[
+  card('Writing desk · plan sheet',`<table class="tb"><tr><td>Drawing</td><td>${f?'Flat desk · Level 1':'Slanted writing desk · Level 2'}</td></tr><tr><td>Drawn for</td><td>${who?esc(who):'&nbsp;'}</td></tr><tr><td>Units</td><td>inches (")</td></tr><tr><td>Scale</td><td>Not to scale. Trust the numbers.</td></tr><tr><td>Checked by</td><td>&nbsp;</td></tr></table>`,'Sign "Checked by" when every piece matches the drawing.'),
+  card('How to read this drawing',`<ol><li>Lay out your pieces. Match each letter sticker to the parts list.</li><li>Find the piece in "Where each piece goes". The dashed arrow shows where it slides in.</li><li>Check the side, front and top views to see it from every direction.</li><li>Measure. The numbers say how long things are.</li></ol>`+legend()),
+  card('Parts list',`<div style="display:grid;gap:12px">${pl}</div>`,'Every bar is drawn to the same scale: the longest bar is the longest piece.'),
+  card('Where each piece goes',explodedView(planLv),'An exploded view: the pieces are pulled apart so you can see each one. Follow the dashed arrows: rails C drop onto the legs, stretcher D slides in between the back legs B, and planks E go on top.'),
+  card('Side view · from the right',sideView(planLv),f?'All four legs are the same height, so the top is level.':'The short legs A go at the front and the tall legs B at the back. That makes the slope. Stretcher D is hidden behind leg B, so it is dashed.'),
+  card('Front view',frontView(planLv),'The front stays open for your legs.'),
+  card('Top view',topView(),'The dashed lines are the rails and legs hiding under the planks. ⊕ marks each brass screw.'),
+  card('Detail N · the notched shoulder',detailView(),'Each leg has a seat cut into its top. Rail C sits on the seat and rests against the shoulder. A brass screw goes through the shoulder into the rail.'),
+  card('Your turn',practiceGrid(),`Maker challenge: draw the side view of your desk on these squares. Use the numbers from the side view: leg A is ${legH(planLv)} squares tall.`)
+ ].join('');
+}
+$('plv').onclick=e=>{const b=e.target.closest('[data-lv]');if(b){planLv=b.dataset.lv;renderPlan()}};
+$('pprint').onclick=()=>print();
 
 const SOON={
  knit:{n:'Knit',first:'a chunky scarf they designed and can wear',
@@ -553,12 +771,14 @@ function renderSoon(){
  <label class="f">Child's age<select class="t" id="i-age"><option>7–8 years</option><option selected>9–11 years</option></select></label>
  <p class="err" id="ierr" role="alert"></p>
  <button class="btn" type="submit">Notify me</button>
- <p class="small">Prototype: saved on this device only, nothing is sent.</p></form>`}`;
+ <p class="small">${ONLINE?'We use your number only to tell you about this kit.':'Prototype: saved on this device only, nothing is sent.'}</p></form>`}`;
  const f=$('iform');
- if(f)f.addEventListener('submit',e=>{e.preventDefault();const n=$('i-name').value.trim(),ph=$('i-phone').value.trim();
+ if(f)f.addEventListener('submit',async e=>{e.preventDefault();const n=$('i-name').value.trim(),ph=phone10($('i-phone').value.trim()),age=$('i-age').value,p=path;
   if(!n){$('ierr').textContent='Please add your name.';return}
-  if(!/^[6-9]\d{9}$/.test(ph.replace(/[\s+-]/g,'').replace(/^91(?=\d{10}$)/,''))){$('ierr').textContent='Please enter a 10-digit mobile number.';return}
-  interest[path]={name:n,phone:ph,age:$('i-age').value};save('lbm-interest',interest);renderSoon()});
+  if(!/^[6-9]\d{9}$/.test(ph)){$('ierr').textContent='Please enter a 10-digit mobile number.';return}
+  if(ONLINE){const btn=f.querySelector('[type=submit]');busy(btn,true,'Sending…');
+   try{await dbPost('signups',{kind:p,parent_name:n,phone:ph,child_age:age})}catch(err){busy(btn,false);$('ierr').textContent=NET_ERR;return}}
+  interest[p]={name:n,phone:ph,age};save('lbm-interest',interest);renderSoon()});
 }
 function renderPath(){
  document.querySelectorAll('[data-pt]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.pt===path));
@@ -580,21 +800,24 @@ function renderFarm(){
  <label class="f">Children coming<select class="t" id="f-n"><option>1</option><option>2</option><option>3</option></select></label>
  <p id="ferr" role="alert" style="min-height:1em;color:#ffd5cc;font-size:14px"></p>
  <button class="btn" type="submit">Tell me when dates open</button>
- <p style="font-size:13px;color:#dcefdc">Prototype: saved on this device only, nothing is sent.</p></form>`;
- $('fform').addEventListener('submit',e=>{e.preventDefault();const n=$('f-name').value.trim(),ph=$('f-phone').value.trim();
+ <p style="font-size:13px;color:#dcefdc">${ONLINE?'We use your number only to tell you about farm dates.':'Prototype: saved on this device only, nothing is sent.'}</p></form>`;
+ $('fform').addEventListener('submit',async e=>{e.preventDefault();const n=$('f-name').value.trim(),ph=phone10($('f-phone').value.trim()),kids=$('f-n').value;
   if(!n){$('ferr').textContent='Please add your name.';return}
-  if(!/^[6-9]\d{9}$/.test(ph.replace(/[\s+-]/g,'').replace(/^91(?=\d{10}$)/,''))){$('ferr').textContent='Please enter a 10-digit mobile number.';return}
-  farm={name:n,phone:ph,kids:$('f-n').value};save('lbm-farm',farm);renderFarm()});
+  if(!/^[6-9]\d{9}$/.test(ph)){$('ferr').textContent='Please enter a 10-digit mobile number.';return}
+  if(ONLINE){const btn=$('fform').querySelector('[type=submit]');busy(btn,true,'Sending…');
+   try{await dbPost('signups',{kind:'farm',parent_name:n,phone:ph,children:+kids})}catch(err){busy(btn,false);$('ferr').textContent=NET_ERR;return}}
+  farm={name:n,phone:ph,kids};save('lbm-farm',farm);renderFarm()});
 }
 renderFarm();
-const VIEWS=['home','build','checkout','done','orders','progress'];
+if(ONLINE)$('paynote').textContent="We'll call to confirm your order before we start cutting.";
+const VIEWS=['home','build','checkout','done','orders','progress','plan'];
 function route(){
  let v=location.hash.slice(1);if(!VIEWS.includes(v))v='home';
  if(v==='done'&&!orders.length)v='home';
  VIEWS.forEach(x=>$('v-'+x).classList.toggle('on',x===v));
- const tab=v==='checkout'||v==='done'?'build':v;
+ const tab=v==='checkout'||v==='done'?'build':v==='plan'?'progress':v;
  document.querySelectorAll('nav.tabs a').forEach(a=>{a.classList.toggle('on',a.dataset.t===tab);a.toggleAttribute('aria-current',a.dataset.t===tab)});
- if(v==='build')renderPath();if(v==='checkout')lines();if(v==='orders')renderOrders();if(v==='progress')renderProg();
+ if(v==='build')renderPath();if(v==='checkout')lines();if(v==='orders'){renderOrders();refreshStatus()}if(v==='progress')renderProg();if(v==='plan')renderPlan();
  renderOrders();window.scrollTo(0,0);
 }
 addEventListener('hashchange',route);route();
