@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Learning by Making</title>
+<meta name="claude:search" content="A mobile web app for a hands-on learning venture for children aged 7 to 11, opening with a full-screen welcome to the future of education and a comparison of three paths: wood, knitting and clay, live online sessions, and an illustrated section for farm workshops in Coimbatore with an interest form. Parents customize a writing desk kit (flat or slanted, how much the child does, finish, manual, add-ons), see a live drawing of the desk, place an order and track it, then tick off build milestones on a branch-and-merge checklist. Blueprint-blue workshop look, like a shop and companion tracker app.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#10161f);--ink:light-dark(#14171c,#eef1f5);--mute:light-dark(#55606e,#a6b1bf);--card:light-dark(#f1f4f8,#1a2330);--line:light-dark(#d5dbe3,#2d3949);--blue:light-dark(#1e5aa8,#2a62ad);--wood:#e2a25a;--woodink:#3b2408}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:'Space Grotesk',sans-serif;line-height:1.1;margin:0}p{margin:0}
+button,input,select{font:inherit;color:inherit}
+[hidden]{display:none!important}
+:focus-visible{outline:3px solid var(--wood);outline-offset:2px}
+.app{max-width:520px;margin:0 auto;padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 20px;border-radius:12px;border:0;background:var(--wood);color:var(--woodink);font-weight:600;cursor:pointer;text-decoration:none}
+.btn.ghost{background:transparent;border:1.5px solid currentColor;color:inherit}
+.sec{padding:24px 16px;display:grid;gap:14px}
+.small{font-size:13px;color:var(--mute)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="app">
+
+<style>
+.top{background:var(--blue);color:#fff;padding:14px 16px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:5}
+.top b{font-family:'Space Grotesk';font-size:19px}
+.cartpill{font-size:14px;background:rgba(255,255,255,.16);border-radius:999px;padding:6px 12px;border:0;color:#fff;min-height:36px;cursor:pointer}
+.view{display:none}.view.on{display:block}
+</style>
+<header class="top"><b>Learning by Making</b><button class="cartpill" id="toOrders" type="button">My orders · <span id="ocount">0</span></button></header>
+
+<!-- HOME -->
+<style>
+.grand{background:var(--blue);color:#fff;min-height:calc(100svh - 148px);display:grid;align-content:center;gap:18px;padding:20px 20px 28px;background-image:linear-gradient(rgba(255,255,255,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.07) 1px,transparent 1px);background-size:28px 28px}
+.grand h1{font-size:clamp(44px,12.5vw,62px);line-height:1.02;letter-spacing:-.02em}
+.grand .lead{font-size:18px;color:#dce7f6;max-width:36ch}
+.grand svg{width:100%;height:auto;max-height:170px}
+.draw *{stroke-dasharray:900;stroke-dashoffset:900;animation:dr 2.6s ease forwards}
+.draw .late{animation-delay:1.2s}
+@keyframes dr{to{stroke-dashoffset:0}}
+.cta{display:flex;gap:10px;flex-wrap:wrap}
+.band{padding:44px 20px;display:grid;gap:18px}
+.band h2{font-size:clamp(32px,9vw,44px);letter-spacing:-.015em}
+.band .lead{font-size:18px;color:var(--mute)}
+.skills{display:grid;gap:0;border-top:1.5px solid var(--line)}
+.skills div{display:grid;grid-template-columns:minmax(0,11ch) 1fr;gap:14px;padding:14px 0;border-bottom:1.5px solid var(--line);align-items:baseline}
+.skills b{font-family:'Space Grotesk';font-size:19px}
+.skills span{color:var(--mute);font-size:15px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips span{border:1.5px solid var(--ink);border-radius:999px;padding:6px 14px;font-size:15px;font-weight:500}
+.woodband{background:var(--wood);color:var(--woodink)}
+.woodband .lead{color:#4a2f0e}
+.path{display:grid;gap:10px}
+.pstep{display:grid;grid-template-columns:76px 1fr;gap:14px;align-items:center;background:rgba(255,255,255,.35);border-radius:14px;padding:14px}
+.pstep svg{width:76px;height:44px}
+.pstep h3{font-size:20px}.pstep p{font-size:15px;color:#4a2f0e}
+.steps{display:grid;gap:14px}
+.st{display:grid;grid-template-columns:40px 1fr;gap:14px;align-items:start}
+.st i{font-style:normal;width:40px;height:40px;border-radius:50%;background:var(--wood);color:var(--woodink);display:grid;place-items:center;font-weight:700;font-family:'Space Grotesk';font-size:18px}
+.blueband{background:var(--blue);color:#fff}
+.blueband .lead{color:#dce7f6}
+</style>
+<main class="view" id="v-home">
+<section class="grand">
+<p style="font-weight:600;color:#e2a25a">For children aged 7–11 · Coimbatore &amp; South India</p>
+<h1>Welcome to the future of education.</h1>
+<p class="lead">Children who understand how the physical world works — and have the confidence to build, repair and sustain things for themselves and the people around them.</p>
+<svg class="draw" viewBox="0 0 360 220" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" role="img" aria-label="Blueprint drawing of a child-sized slanted desk with dimension lines and a compass arc">
+<path d="M40 200H320" stroke-opacity=".5"/>
+<path d="M60 92L300 58"/><path d="M60 106L300 72"/>
+<path d="M88 104V200M108 101V200"/><path d="M254 78V200M274 75V200"/>
+<path d="M108 150H254" stroke-opacity=".8"/>
+<path class="late" d="M70 200A110 110 0 0 1 180 90" stroke="#e2a25a" stroke-dasharray="4 6"/>
+<path class="late" d="M30 106V200M24 106H36M24 200H36" stroke="#e2a25a"/>
+<path class="late" d="M330 75V200M324 75H336M324 200H336" stroke="#e2a25a"/>
+<circle class="late" cx="300" cy="40" r="14" stroke="#e2a25a"/><path class="late" d="M300 20V60M280 40H320" stroke="#e2a25a" stroke-opacity=".6"/>
+</svg>
+<div class="cta"><button class="btn" type="button" id="goPaths">Choose a path</button><button class="btn ghost" type="button" id="goWhy" style="color:#fff">Why this matters</button></div>
+</section>
+
+<style>
+.three{display:grid;gap:0;border-top:1.5px solid var(--line)}
+.three div{display:grid;grid-template-columns:48px 1fr;gap:14px;padding:16px 0;border-bottom:1.5px solid var(--line)}
+.three svg{width:40px;height:40px;fill:none;stroke:#c9822f;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.three h3{font-size:21px;margin-bottom:4px}.three p{color:var(--mute);font-size:15px}
+.farm{background:light-dark(#2f6b3f,#24532f);color:#fff}
+.farm .lead{color:#dcefdc}
+.farm svg.land{width:100%;height:auto;border-radius:14px}
+.facts{display:grid;gap:8px}
+.facts div{display:grid;grid-template-columns:5em 1fr;gap:10px;font-size:16px}.facts dt{color:#bfe0c3}
+.farm .t{color:var(--ink)}
+</style>
+<section class="band">
+<h2>More than a box.</h2>
+<p class="lead">Anyone can ship materials. What your child gets with us is a person and a place.</p>
+<div class="three">
+<div><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7l9-4 9 4v10l-9 4-9-4z"/><path d="M3 7l9 4 9-4M12 11v10"/></svg><div><h3>Real materials, prepared</h3><p>Timber, yarn or clay, with the hard and unsafe parts already done — the starting point, not the whole thing.</p></div></div>
+<div><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="13" height="11" rx="2"/><path d="M16 9l5-3v10l-5-3"/><path d="M7 20h5"/></svg><div><h3>Live sessions with the maker</h3><p>Every kit comes with live online sessions where we guide your child through the project and answer their questions. A real person, not a recorded video — and the making itself stays screen-free.</p></div></div>
+<div><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 20l6-9 4 5 3-4 7 8z"/><circle cx="17" cy="6" r="2.5"/></svg><div><h3>Workshops at our farm</h3><p>Children come to our farm in Coimbatore to make things outdoors, alongside other children.</p></div></div>
+</div>
+</section>
+
+<section class="band farm" id="farm">
+<svg class="land" viewBox="0 0 360 170" role="img" aria-label="Illustration of the farm: hills behind, coconut palms, a workshop shed and children's worktables under the open sky">
+<rect width="360" height="170" fill="#f3c98b"/>
+<circle cx="285" cy="48" r="20" fill="#fbe3b5"/>
+<path d="M0 95L50 55L95 82L150 40L210 80L260 58L320 86L360 70V170H0z" fill="#6f8f6a"/>
+<path d="M0 120Q90 100 180 115T360 110V170H0z" fill="#3e7a4a"/>
+<path d="M0 140Q120 128 360 138V170H0z" fill="#2f6b3f"/>
+<g fill="#7a4a1f"><rect x="200" y="96" width="70" height="34"/><path d="M194 98L235 78L276 98z" fill="#5b3414"/><rect x="226" y="108" width="16" height="22" fill="#f3c98b"/></g>
+<g stroke="#5b3414" stroke-width="3" fill="none"><path d="M60 138Q64 104 58 78"/><path d="M110 136Q106 108 112 88"/></g>
+<g fill="#1f5a2e"><path d="M58 78q-22 -4 -30 8q16 -6 30 -8zM58 78q22 -6 32 4q-16 -4 -32 -4zM58 78q-8 -18 -24 -20q14 8 24 20zM58 78q10 -18 26 -18q-14 6 -26 18z"/><path d="M112 88q-20 -4 -28 6q14 -4 28 -6zM112 88q20 -6 30 4q-14 -4 -30 -4zM112 88q-6 -16 -20 -18q12 8 20 18zM112 88q10 -16 24 -16q-12 6 -24 16z"/></g>
+<g fill="#e2a25a"><rect x="140" y="128" width="40" height="5"/><rect x="144" y="133" width="3" height="10"/><rect x="173" y="133" width="3" height="10"/><rect x="290" y="130" width="40" height="5"/><rect x="294" y="135" width="3" height="10"/><rect x="323" y="135" width="3" height="10"/></g>
+</svg>
+<h2>Make it at the farm.</h2>
+<p class="lead">Our farm in Coimbatore, Tamil Nadu, is where making leaves the table: open sky, real tools, and other children building beside yours.</p>
+<dl class="facts" style="margin:0">
+<div><dt>Where</dt><dd style="margin:0">Our farm, Coimbatore, Tamil Nadu</dd></div>
+<div><dt>Who</dt><dd style="margin:0">Children aged 7–11, from any path</dd></div>
+<div><dt>When</dt><dd style="margin:0">First dates to be announced</dd></div>
+</dl>
+<div id="farmForm"></div>
+</section>
+
+<section class="band" id="why">
+<h2>The ability is already there.</h2>
+<p class="lead">Every child already carries an instinct for how things fit, hold and move. We don't need to put it there. A parent's job — and ours — is to give them the tools, the materials and the space to act on it.</p>
+<p style="font-weight:600">Already in them</p>
+<div class="skills">
+<div><b>Spatial reasoning</b><span>Seeing how parts meet before they touch.</span></div>
+<div><b>How things hold</b><span>Sensing how a joint, a knot or a fixing keeps things together.</span></div>
+<div><b>Materials</b><span>Feeling how wood, yarn and clay push back.</span></div>
+<div><b>Making for people</b><span>Shaping things around the body that will use or wear them.</span></div>
+<div><b>Trying again</b><span>Undoing, adjusting and fixing instead of giving up.</span></div>
+</div>
+<p style="font-weight:600">What we add</p>
+<div class="steps">
+<div class="st"><i>1</i><p><b>Tools and real materials,</b> prepared so they're safe to use.</p></div>
+<div class="st"><i>2</i><p><b>An environment to act in</b> — a bench at home, a session online, a day at the farm.</p></div>
+<div class="st"><i>3</i><p><b>Light guidance.</b> We help with the basics — a first desk, a first scarf, a first pot — and keep it simple, never overloading them with complex projects. Then we step back. What they make next is up to them.</p></div>
+</div>
+</section>
+
+<style>
+.pcards{display:grid;gap:14px}
+.pc{background:var(--bg);color:var(--ink);border-radius:18px;padding:18px;display:grid;gap:12px}
+.pc header{display:grid;grid-template-columns:64px 1fr;gap:14px;align-items:center}
+.pc header svg{width:64px;height:64px}
+.pc h3{font-size:24px}
+.pc .st8{font-size:13px;font-weight:600}
+.pc dl{margin:0;display:grid;gap:0}
+.pc dl div{display:grid;grid-template-columns:minmax(0,7.5em) 1fr;gap:10px;padding:8px 0;border-top:1px solid var(--line);font-size:15px}
+.pc dt{color:var(--mute)}.pc dd{margin:0}
+.lvls{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.lvls span{background:var(--card);border-radius:8px;padding:2px 8px;font-weight:600;font-size:14px}
+.ok8{color:light-dark(#1d6b3a,#7fd49b)}.soon8{color:light-dark(#8a4b0f,#f0b46a)}
+</style>
+<section class="band woodband" id="paths">
+<h2>Choose a path.</h2>
+<p class="lead">Three ways in. Each one starts with something your child will use or wear every day — and each grows in three levels, from simple to shaped.</p>
+<div class="pcards">
+
+<article class="pc">
+<header><svg viewBox="0 0 64 64" fill="none" stroke="#c9822f" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M8 26L56 16M8 32L56 22M14 31v25M50 23v33"/></svg><div><h3>Wood</h3><p class="st8 ok8">Ready to order</p></div></header>
+<dl>
+<div><dt>First make</dt><dd>A writing desk for study, drawing and reading</dd></div>
+<div><dt>Levels</dt><dd class="lvls"><span>Flat</span>→<span>Slope</span>→<span>Curve</span></dd></div>
+<div><dt>They practise</dt><dd>Angles, balance, fitting joints until they sit flush</dd></div>
+<div><dt>Setup</dt><dd>A table or floor space; a little sanding dust</dd></div>
+</dl>
+<button class="btn" type="button" data-path="wood">Customize a desk kit</button>
+</article>
+
+<article class="pc">
+<header><svg viewBox="0 0 64 64" fill="none" stroke="#c9822f" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M16 50L44 10M48 50L20 10"/><path d="M8 54c8-6 16 6 24 0s16 6 24 0" /></svg><div><h3>Knit</h3><p class="st8 soon8">Coming soon · join the list</p></div></header>
+<dl>
+<div><dt>First make</dt><dd>A chunky scarf they designed and can wear</dd></div>
+<div><dt>Levels</dt><dd class="lvls"><span>Flat</span>→<span>Tube</span>→<span>Shape</span></dd></div>
+<div><dt>They practise</dt><dd>Rhythm, counting, tension, measuring a body, picking colours</dd></div>
+<div><dt>Setup</dt><dd>Anywhere — sofa, car, park. No mess</dd></div>
+</dl>
+<button class="btn ghost" type="button" data-path="knit">See the plan &amp; join</button>
+</article>
+
+<article class="pc">
+<header><svg viewBox="0 0 64 64" fill="none" stroke="#c9822f" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M14 18h36l-4 36H18z"/><path d="M15 28h34M16 38h32M17 47h30" stroke-opacity=".5"/></svg><div><h3>Clay</h3><p class="st8 soon8">Coming soon · join the list</p></div></header>
+<dl>
+<div><dt>First make</dt><dd>A pinch-pot pen holder for their desk</dd></div>
+<div><dt>Levels</dt><dd class="lvls"><span>Pinch</span>→<span>Coil</span>→<span>Slab</span></dd></div>
+<div><dt>They practise</dt><dd>Symmetry, wall thickness, joining pieces, how drying changes a material</dd></div>
+<div><dt>Setup</dt><dd>A wipeable table; messy hands. Air-dry clay, no kiln</dd></div>
+</dl>
+<button class="btn ghost" type="button" data-path="clay">See the plan &amp; join</button>
+</article>
+
+</div>
+</section>
+
+<section class="band">
+<h2>How it reaches your home</h2>
+<div class="steps">
+<div class="st"><i>1</i><p><b>Choose a path and customize the kit</b> to your child's age and how much you want them to do.</p></div>
+<div class="st"><i>2</i><p><b>We prepare the materials</b> — timber cut and pre-drilled, yarn and tools sorted, clay portioned — so the hard or unsafe parts are done.</p></div>
+<div class="st"><i>3</i><p><b>Your child makes it, screen-free,</b> from an illustrated field manual. We guide; they figure it out.</p></div>
+<div class="st"><i>4</i><p><b>Log each milestone in this app</b> — before and after bench time, never during.</p></div>
+</div>
+</section>
+
+<section class="band blueband">
+<h2>Knowledge that stays in the neighbourhood.</h2>
+<p class="lead">Children who finish their makes meet in small local Maker Circles — showing their work, fixing everyday things together, and keeping practical know-how alive where they live.</p>
+<div class="cta"><button class="btn" type="button" id="goPaths2">Choose a path</button><a class="btn ghost" href="#progress" style="color:#fff">Track a build</a></div>
+</section>
+</main>
+
+<!-- BUILD -->
+<style>
+.prev{background:var(--blue);color:#fff;padding:12px 16px 16px;position:sticky;top:64px;z-index:4;display:grid;gap:6px}
+.prev svg{width:100%;height:118px}
+.prev .sum{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:15px;color:#dce7f6}
+.prev .sum b{font-family:'Space Grotesk';font-size:24px;color:#fff}
+.grp{display:grid;gap:8px}
+.grp h3{font-size:18px}
+.opts{display:grid;gap:8px}
+.opt{display:grid;grid-template-columns:1fr auto;gap:2px 10px;text-align:start;background:var(--card);border:2px solid transparent;border-radius:12px;padding:12px 14px;cursor:pointer;min-height:56px}
+.opt[aria-pressed=true]{border-color:var(--wood);background:color-mix(in srgb,var(--wood) 14%,var(--card))}
+.opt b{font-weight:600}.opt .pr{font-weight:600;white-space:nowrap}.opt .d{grid-column:1/-1;font-size:14px;color:var(--mute)}
+.tag{display:inline-block;font-size:12px;font-weight:600;background:var(--wood);color:var(--woodink);border-radius:999px;padding:1px 8px;margin-inline-start:6px;vertical-align:2px}
+.row2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.row2 .opt{grid-template-columns:1fr}
+label.f{display:grid;gap:6px;font-size:14px;font-weight:600}
+input.t{min-height:48px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);padding:0 12px;font-size:16px;font-weight:400}
+.chk{display:flex;gap:12px;align-items:center;background:var(--card);border-radius:12px;padding:12px 14px;min-height:56px;cursor:pointer}
+.chk input{width:22px;height:22px;accent-color:#c9822f;flex:none}
+.chk span{flex:1}.chk .d{display:block;font-size:14px;color:var(--mute)}
+.qty{display:flex;align-items:center;gap:6px}.qty button{width:44px;height:44px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);font-size:20px;cursor:pointer}.qty output{min-width:28px;text-align:center;font-weight:600}
+</style>
+<main class="view" id="v-build">
+<style>
+.ptabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:10px 16px;background:var(--bg);border-bottom:1px solid var(--line)}
+.ptabs button{min-height:44px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);font-weight:600;cursor:pointer}
+.ptabs button[aria-pressed=true]{background:var(--wood);border-color:var(--wood);color:var(--woodink)}
+.plan{display:grid;gap:12px}
+.lv2{background:var(--card);border-radius:14px;padding:14px;display:grid;gap:6px}
+.lv2 h3{font-size:19px}
+.lv2 ol{margin:0;padding-inline-start:20px;display:grid;gap:4px;font-size:15px}
+.draft{border:1.5px dashed var(--wood);border-radius:12px;padding:12px 14px;font-size:14px}
+</style>
+<div class="ptabs" role="group" aria-label="Path"><button type="button" data-pt="wood">Wood</button><button type="button" data-pt="knit">Knit</button><button type="button" data-pt="clay">Clay</button></div>
+<div id="soonView" class="sec" hidden></div>
+<div id="woodView">
+<div class="prev">
+
+<svg id="buildDesk" viewBox="0 0 360 160" role="img" aria-label="Live preview of your desk"></svg>
+<div class="sum"><span id="sumTxt"></span><b id="sumPrice"></b></div>
+</div>
+<section class="sec">
+<p class="small">Sample prices for this prototype — set your real prices in the PRICES list in the code.</p>
+
+<div class="grp"><h3>Child's age</h3><div class="row2" id="g-age"></div></div>
+<div class="grp"><h3>Desk</h3><div class="opts" id="g-kit"></div></div>
+<div class="grp"><h3>How much does your child do?</h3><div class="opts" id="g-ease"></div></div>
+<div class="grp"><h3>Finish</h3><div class="row2" id="g-finish"></div></div>
+<div class="grp"><h3>Field manual</h3><div class="opts" id="g-manual"></div></div>
+<div class="grp"><h3>Extras</h3>
+<div class="chk" style="cursor:default"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#c9822f" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg><span>Live online sessions <span class="d">Guided by the maker, before and after bench time. Comes with every kit.</span></span><b>Included</b></div>
+<label class="chk"><input type="checkbox" id="x-sib"><span>Sibling tool set <span class="d">A second sanding block and rasp so two kids can work the legs and rails at the same time.</span></span><b id="p-sib"></b></label>
+<label class="chk"><input type="checkbox" id="x-wax"><span>Extra beeswax coin <span class="d">For re-waxing later, or a small side project.</span></span><b id="p-wax"></b></label>
+</div>
+<div class="grp"><h3>Personalize</h3>
+<label class="f">Name on the manual cover (optional)<input class="t" id="x-name" maxlength="20" placeholder="e.g. Meera" autocomplete="off"></label>
+</div>
+<div class="grp"><h3>How to buy</h3><div class="opts" id="g-plan"></div></div>
+<div class="grp"><h3>Quantity</h3><div class="qty"><button type="button" id="qm" aria-label="One fewer">−</button><output id="qv">1</output><button type="button" id="qp" aria-label="One more">+</button><span class="small" style="margin-inline-start:6px">kits (e.g. for siblings)</span></div></div>
+<button class="btn" id="toCheckout" type="button" style="width:100%;margin-top:6px">Review order · <span id="sumPrice2"></span></button>
+</section>
+</div>
+</main>
+
+<!-- CHECKOUT -->
+<style>
+.lines{display:grid;gap:6px;background:var(--card);border-radius:14px;padding:16px}
+.ln{display:flex;justify-content:space-between;gap:12px;font-size:15px}
+.ln.tot{border-top:1.5px solid var(--line);padding-top:10px;margin-top:4px;font-weight:700;font-size:18px}
+form{display:grid;gap:12px}
+.err{color:light-dark(#b42318,#ff8a80);font-size:14px;min-height:1em}
+</style>
+<main class="view" id="v-checkout">
+<section class="sec">
+<a href="#build" class="small" style="color:var(--mute)">← Back to customize</a>
+<h1 style="font-size:32px">Review &amp; place order</h1>
+<div class="lines" id="lines"></div>
+<form id="cform" novalidate>
+<label class="f">Parent's name<input class="t" id="c-name" autocomplete="name" required></label>
+<label class="f">Mobile number<input class="t" id="c-phone" inputmode="tel" autocomplete="tel" required></label>
+<label class="f">Delivery address<input class="t" id="c-addr" autocomplete="street-address" required></label>
+<div class="row2"><label class="f">City<input class="t" id="c-city" autocomplete="address-level2" required></label><label class="f">PIN code<input class="t" id="c-pin" inputmode="numeric" maxlength="6" autocomplete="postal-code" required></label></div>
+<div class="chk" style="cursor:default"><span>Payment: pay on delivery <span class="d">Online payment can be connected later. This prototype sends no real order and takes no payment.</span></span></div>
+<p class="err" id="cerr" role="alert"></p>
+<button class="btn" type="submit" style="width:100%">Place order</button>
+</form>
+</section>
+</main>
+
+<!-- DONE -->
+<main class="view" id="v-done">
+<section class="sec" style="text-align:center;justify-items:center;padding-top:40px">
+<svg width="72" height="72" viewBox="0 0 24 24" fill="none" stroke="#e2a25a" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M7.5 12.5l3 3 6-7"/></svg>
+<h1 style="font-size:32px">Order placed</h1>
+<p id="doneTxt" style="color:var(--mute)"></p>
+<div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center"><a class="btn" href="#orders">See my orders</a><a class="btn ghost" href="#progress">Open build tracker</a></div>
+</section>
+</main>
+
+<!-- ORDERS -->
+<style>
+.ord{background:var(--card);border-radius:14px;padding:16px;display:grid;gap:10px}
+.ord h3{font-size:19px}
+.track{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
+.track div{font-size:12px;color:var(--mute);border-top:4px solid var(--line);padding-top:6px}
+.track div.ok{border-color:var(--wood);color:var(--ink);font-weight:600}
+.empty{background:var(--card);border-radius:14px;padding:24px;text-align:center;display:grid;gap:12px;justify-items:center}
+</style>
+<main class="view" id="v-orders">
+<section class="sec">
+<h1 style="font-size:32px">My orders</h1>
+<div id="olist" style="display:grid;gap:12px"></div>
+</section>
+</main>
+
+<!-- PROGRESS -->
+<style>
+.bar{height:12px;border-radius:999px;background:var(--card);overflow:hidden}.bar i{display:block;height:100%;background:var(--wood);transition:width .3s}
+.phase{display:grid;gap:8px}
+.phase h3{font-size:15px;color:var(--mute);font-family:Inter;font-weight:600}
+.par{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.ms{display:grid;gap:4px;text-align:start;background:var(--card);border:2px dashed var(--line);border-radius:12px;padding:12px;cursor:pointer;min-height:72px}
+.ms.merge{border-style:solid}
+.ms[aria-pressed=true]{background:var(--wood);border-color:var(--wood);color:var(--woodink)}
+.ms:disabled{opacity:.5;cursor:not-allowed}
+.ms b{font-size:15px}.ms span{font-size:13px}
+.arrow{justify-self:center;color:var(--mute)}
+select.t{min-height:48px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);padding:0 10px;font-size:16px}
+</style>
+<main class="view" id="v-progress">
+<section class="sec">
+<h1 style="font-size:32px">Build tracker</h1>
+<p class="small">Use before and after bench time — the build itself stays screen-free. Branches can be done in any order, even by two kids at once; a merge unlocks when everything above it is done.</p>
+<label class="f">Tracking for<select class="t" id="pkid"></select></label>
+<div style="display:grid;gap:6px"><div style="display:flex;justify-content:space-between;font-weight:600"><span id="ptxt"></span><span id="ppct"></span></div><div class="bar"><i id="pbar"></i></div></div>
+<div id="dag" style="display:grid;gap:10px"></div>
+<button class="btn ghost" id="preset" type="button">Reset this build</button>
+</section>
+</main>
+
+<!-- TABS -->
+<style>
+nav.tabs{position:fixed;left:0;right:0;bottom:0;background:var(--bg);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom);z-index:10}
+nav.tabs div{max-width:520px;margin:0 auto;display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+nav.tabs a{display:grid;justify-items:center;gap:2px;padding:10px 0 8px;font-size:12px;color:var(--mute);text-decoration:none;min-height:56px}
+nav.tabs a.on{color:var(--ink);font-weight:600}nav.tabs a.on svg{stroke:#c9822f}
+nav.tabs svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+</style>
+<nav class="tabs" aria-label="Main"><div>
+<a href="#home" data-t="home"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 11l9-7 9 7M5 10v10h14V10"/></svg>Home</a>
+<a href="#build" data-t="build"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M14 6l4 4M4 20l3-1 11-11-2-2L5 17z"/></svg>Customize</a>
+<a href="#progress" data-t="progress"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="6" cy="6" r="2"/><circle cx="6" cy="18" r="2"/><circle cx="18" cy="12" r="2"/><path d="M8 6h3l5 5M8 18h3l5-5"/></svg>Build</a>
+<a href="#orders" data-t="orders"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 7l9-4 9 4v10l-9 4-9-4z"/><path d="M3 7l9 4 9-4M12 11v10"/></svg>Orders</a>
+</div></nav>
+</div>
+
+<script>
+{
+// ---- Sample prices (₹). Edit these. ----
+const PRICES={kit:{flat:2400,slope:2900,both:3400},ease:{easy:300,classic:0,maker:0},manual:{pdf:0,box:150},sib:250,wax:80,sub:1000};
+const AGE=[{id:'7-8',n:'7–8 years'},{id:'9-11',n:'9–11 years'}];
+const KIT=[{id:'flat',n:'Flat desk',d:'Level 1 · equal legs, level top. The simplest build.'},{id:'slope',n:'Slanted writing desk',d:'Level 2 · 8" front and 10" rear legs, notched shoulder joints.'},{id:'both',n:'Flat + Slope (convertible)',d:'Both leg sets: build it flat first, convert to slanted later.'}];
+const EASE=[{id:'easy',n:'Easy',d:'Joints pre-tuned in our workshop. Your child dry-fits, screws and waxes.'},{id:'classic',n:'Classic',d:'The full "chirp, fit & screw": your child sands tight joints until they sit flush.'},{id:'maker',n:'Maker',d:'Also traces legs on the cardboard angle template and marks every part.'}];
+const FIN=[{id:'wax',n:'Beeswax',c:'#d9a066'},{id:'oil',n:'Natural oil',c:'#b9783e'},{id:'raw',n:'Unfinished',c:'#ead2a8'}];
+const MAN=[{id:'pdf',n:'Print-at-home PDF',d:'Download instantly from this app. Lowest cost.'},{id:'box',n:'Printed manual in the box',d:'Illustrated, ready at the bench.'}];
+const PLAN=[{id:'once',n:'Buy this kit once',d:'Pay once for this desk.'},{id:'sub',n:'Monthly maker plan',d:'This desk kit now, then each new level as it launches. Extras charged once.'}];
+const MS=[
+ {id:'legs',ph:0,n:'4 legs',s:'Mark & sand'},{id:'rails',ph:0,n:'Side rails',s:'Mark & sand'},{id:'planks',ph:0,n:'Top planks',s:'Sand edges'},
+ {id:'m1',ph:1,n:'Merge 1 · Side frames',s:'Dry-fit, tune, screw left & right frames',req:['legs','rails'],m:1},
+ {id:'m2',ph:2,n:'Merge 2 · 3D chassis',s:'Add rear stretcher; wobble & square check',req:['m1'],m:1},
+ {id:'m3',ph:3,n:'Merge 3 · Deck lock',s:'Fasten planks flush across the rails',req:['m2','planks'],m:1},
+ {id:'fin',ph:4,n:'Finish',s:'Smooth edges, rub in wax or oil',req:['m3'],m:1}];
+const PH=['Parallel branches','Merge','Merge','Merge','Last step'];
+
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const inr=n=>'₹'+n.toLocaleString('en-IN');
+const load=(k,d)=>{try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}};
+const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+
+let cfg=Object.assign({age:'9-11',kit:'slope',ease:'classic',finish:'wax',manual:'pdf',sib:false,wax:false,name:'',plan:'once',qty:1},load('lbm-cfg',{}));
+let orders=load('lbm-orders',[]);
+let prog=load('lbm-prog',{});
+
+function desk(level,color,name,big){
+ const fl=level==='flat';
+ const fy=fl?52:72, ry=52; // top of front & rear legs
+ const g=170;
+ let s=`<line x1="10" y1="${g}" x2="350" y2="${g}" stroke="currentColor" stroke-opacity=".35" stroke-dasharray="5 5"/>`;
+ if(level==='both')s+=`<path d="M70 56 L290 56" stroke="currentColor" stroke-opacity=".45" stroke-dasharray="4 4" fill="none"/>`;
+ s+=`<rect x="76" y="${fy}" width="22" height="${g-fy}" fill="${color}" stroke="#2b1a07" stroke-width="1.5"/>`;
+ s+=`<rect x="262" y="${ry}" width="22" height="${g-ry}" fill="${color}" stroke="#2b1a07" stroke-width="1.5"/>`;
+ s+=`<line x1="98" y1="130" x2="262" y2="130" stroke="${color}" stroke-width="10"/>`;
+ s+=`<polygon points="56,${fy-4} 304,${ry-4} 304,${ry-18} 56,${fy-18}" fill="${color}" stroke="#2b1a07" stroke-width="1.5"/>`;
+ if(name)s+=`<text x="180" y="${(fy+ry)/2-24}" text-anchor="middle" font-size="12" font-family="Inter" fill="currentColor">${esc(name)}'s desk</text>`;
+ s+=`<g font-family="Inter" font-size="12" fill="currentColor" fill-opacity=".85"><text x="40" y="${(fy+g)/2+4}">${fl?'10"':'8"'}</text><text x="292" y="${(ry+g)/2+4}">10"</text></g>`;
+ return s;
+}
+['goPaths','goPaths2'].forEach(i=>$(i).onclick=()=>$('paths').scrollIntoView({behavior:'smooth'}));
+$('goWhy').onclick=()=>$('why').scrollIntoView({behavior:'smooth'});
+$('buildDesk').setAttribute('viewBox','0 0 360 180');
+
+function opt(list,key,price){
+ return list.map(o=>{const p=price?price(o):'';const rec=(key==='ease'&&o.id===(cfg.age==='7-8'?'easy':'classic'))?'<span class="tag">Suggested</span>':'';
+ return `<button type="button" class="opt" aria-pressed="${cfg[key]===o.id}" data-k="${key}" data-v="${o.id}"><b>${o.n}${rec}</b><span class="pr">${p}</span>${o.d?`<span class="d">${o.d}</span>`:''}</button>`}).join('');
+}
+function total(){
+ const once=cfg.plan==='once';
+ const base=once?PRICES.kit[cfg.kit]+PRICES.ease[cfg.ease]+PRICES.manual[cfg.manual]:0;
+ const extras=(cfg.sib?PRICES.sib:0)+(cfg.wax?PRICES.wax:0)+(once?0:PRICES.ease[cfg.ease]+PRICES.manual[cfg.manual]);
+ return {once,perKit:base+extras,now:(base+extras)*cfg.qty,monthly:once?0:PRICES.sub*cfg.qty};
+}
+function plus(n){return n?'+'+inr(n):'Included'}
+function renderBuild(){
+ $('g-age').innerHTML=opt(AGE,'age');
+ $('g-kit').innerHTML=opt(KIT,'kit',o=>cfg.plan==='sub'?'':inr(PRICES.kit[o.id]));
+ $('g-ease').innerHTML=opt(EASE,'ease',o=>plus(PRICES.ease[o.id]));
+ $('g-finish').innerHTML=opt(FIN,'finish');
+ $('g-manual').innerHTML=opt(MAN,'manual',o=>plus(PRICES.manual[o.id]));
+ $('g-plan').innerHTML=opt(PLAN,'plan',o=>o.id==='sub'?inr(PRICES.sub)+'/mo':'');
+ $('x-sib').checked=cfg.sib;$('x-wax').checked=cfg.wax;$('p-sib').textContent='+'+inr(PRICES.sib);$('p-wax').textContent='+'+inr(PRICES.wax);
+ if(document.activeElement!==$('x-name'))$('x-name').value=cfg.name;
+ $('qv').textContent=cfg.qty;
+ const f=FIN.find(x=>x.id===cfg.finish);
+ $('buildDesk').innerHTML=desk(cfg.kit,f.c,cfg.name.trim());
+ const t=total();
+ const price=t.once?inr(t.now):inr(t.monthly)+'/mo';
+ $('sumPrice').textContent=price;$('sumPrice2').textContent=price;
+ $('sumTxt').textContent=`${KIT.find(k=>k.id===cfg.kit).n} · ${EASE.find(e=>e.id===cfg.ease).n}${cfg.qty>1?' · ×'+cfg.qty:''}`;
+ save('lbm-cfg',cfg);
+}
+document.addEventListener('click',e=>{const b=e.target.closest('.opt');if(!b)return;cfg[b.dataset.k]=b.dataset.v;if(b.dataset.k==='age')cfg.ease=b.dataset.v==='7-8'?'easy':cfg.ease==='easy'?'classic':cfg.ease;renderBuild()});
+$('x-sib').onchange=e=>{cfg.sib=e.target.checked;renderBuild()};
+$('x-wax').onchange=e=>{cfg.wax=e.target.checked;renderBuild()};
+$('x-name').oninput=e=>{cfg.name=e.target.value;renderBuild()};
+$('qm').onclick=()=>{cfg.qty=Math.max(1,cfg.qty-1);renderBuild()};
+$('qp').onclick=()=>{cfg.qty=Math.min(5,cfg.qty+1);renderBuild()};
+$('toCheckout').onclick=()=>{location.hash='checkout'};
+$('toOrders').onclick=()=>{location.hash='orders'};
+
+function lines(){
+ const t=total(),L=[];
+ const k=KIT.find(x=>x.id===cfg.kit);
+ if(t.once)L.push([`${k.n} kit`,inr(PRICES.kit[cfg.kit])]);else L.push([`Monthly maker plan (starts with ${k.n})`,inr(PRICES.sub)+'/mo']);
+ L.push([`${EASE.find(x=>x.id===cfg.ease).n} build`,plus(PRICES.ease[cfg.ease])]);
+ L.push(['Live online sessions','Included']);
+ L.push([`Finish: ${FIN.find(x=>x.id===cfg.finish).n}`,'Included']);
+ L.push([MAN.find(x=>x.id===cfg.manual).n,plus(PRICES.manual[cfg.manual])]);
+ if(cfg.sib)L.push(['Sibling tool set','+'+inr(PRICES.sib)]);
+ if(cfg.wax)L.push(['Extra beeswax coin','+'+inr(PRICES.wax)]);
+ if(cfg.name.trim())L.push([`Name on cover: ${cfg.name.trim()}`,'Free']);
+ if(cfg.qty>1)L.push(['Quantity','×'+cfg.qty]);
+ let h=L.map(([a,b])=>`<div class="ln"><span>${esc(a)}</span><span>${esc(b)}</span></div>`).join('');
+ h+=`<div class="ln tot"><span>${t.once?'Total':'Due now'}</span><span>${inr(t.once?t.now:t.now+t.monthly)}</span></div>`;
+ if(!t.once)h+=`<p class="small">Then ${inr(t.monthly)} each month.</p>`;
+ $('lines').innerHTML=h;
+}
+$('cform').addEventListener('submit',e=>{
+ e.preventDefault();
+ const v=id=>$(id).value.trim();
+ if(!v('c-name')||!v('c-addr')||!v('c-city')){$('cerr').textContent='Please fill in your name, address and city.';return}
+ if(!/^[6-9]\d{9}$/.test(v('c-phone').replace(/[\s+-]/g,'').replace(/^91(?=\d{10}$)/,''))){$('cerr').textContent='Please enter a 10-digit mobile number.';return}
+ if(!/^\d{6}$/.test(v('c-pin'))){$('cerr').textContent='PIN code should be 6 digits.';return}
+ $('cerr').textContent='';
+ const t=total();const d=new Date();
+ const o={id:'LBM-'+String(Date.now()).slice(-6),date:d.toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'}),cfg:{...cfg},kid:cfg.name.trim()||'My child',total:t.once?t.now:t.now+t.monthly,monthly:t.monthly,city:v('c-city'),status:0};
+ orders.unshift(o);save('lbm-orders',orders);
+ $('doneTxt').textContent=`Order ${o.id} for ${o.kid}'s ${KIT.find(k=>k.id===o.cfg.kit).n.toLowerCase()}. We'll start cutting in the workshop and send updates here.`;
+ location.hash='done';
+});
+
+const STAT=['Placed','Cutting','Shipped','Delivered'];
+function renderOrders(){
+ $('ocount').textContent=orders.length;
+ if(!orders.length){$('olist').innerHTML=`<div class="empty"><p>No orders yet.</p><a class="btn" href="#build">Customize a kit</a></div>`;return}
+ $('olist').innerHTML=orders.map(o=>`<div class="ord"><div style="display:flex;justify-content:space-between;gap:10px"><h3>${esc(o.kid)}'s ${esc(KIT.find(k=>k.id===o.cfg.kit).n.toLowerCase())}</h3><b>${inr(o.total)}</b></div>
+ <p class="small">${esc(o.id)} · ${esc(o.date)} · ${esc(EASE.find(e=>e.id===o.cfg.ease).n)} build · ${esc(FIN.find(f=>f.id===o.cfg.finish).n)}${o.cfg.qty>1?' · ×'+o.cfg.qty:''} · to ${esc(o.city)}${o.monthly?' · '+inr(o.monthly)+'/mo':''}</p>
+ <div class="track">${STAT.map((s,i)=>`<div class="${i<=o.status?'ok':''}">${s}</div>`).join('')}</div>
+ ${o.cfg.manual==='pdf'?'<p class="small">Your PDF manual will appear here once the kit ships.</p>':''}</div>`).join('');
+}
+
+let kidSel=null;
+function kids(){const k=[...new Set(orders.map(o=>o.kid))];return k.length?k:['Demo build']}
+function renderProg(){
+ const ks=kids();if(!ks.includes(kidSel))kidSel=ks[0];
+ $('pkid').innerHTML=ks.map(k=>`<option ${k===kidSel?'selected':''}>${esc(k)}</option>`).join('');
+ const done=prog[kidSel]||{};
+ const ok=m=>!m.req||m.req.every(r=>done[r]);
+ let h='';
+ for(let p=0;p<PH.length;p++){
+  const ms=MS.filter(m=>m.ph===p);
+  if(p>0)h+='<svg class="arrow" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 4v15M6 13l6 6 6-6"/></svg>';
+  h+=`<div class="phase"><h3>${PH[p]}</h3><div class="${p===0?'par':''}" style="display:grid;gap:8px">${ms.map(m=>`<button type="button" class="ms ${m.m?'merge':''}" data-ms="${m.id}" aria-pressed="${!!done[m.id]}" ${ok(m)?'':'disabled'}><b>${m.n}</b><span>${m.s}</span></button>`).join('')}</div></div>`;
+ }
+ $('dag').innerHTML=h;
+ const n=MS.filter(m=>done[m.id]).length;
+ $('ptxt').textContent=n===MS.length?'Desk complete!':`${n} of ${MS.length} milestones`;
+ $('ppct').textContent=Math.round(n/MS.length*100)+'%';
+ $('pbar').style.width=(n/MS.length*100)+'%';
+}
+$('dag').addEventListener('click',e=>{const b=e.target.closest('[data-ms]');if(!b||b.disabled)return;const d=prog[kidSel]=prog[kidSel]||{};const id=b.dataset.ms;
+ if(d[id]){const un=x=>{delete d[x];MS.filter(m=>m.req&&m.req.includes(x)).forEach(m=>un(m.id))};un(id)}else d[id]=1;save('lbm-prog',prog);renderProg()});
+$('pkid').onchange=e=>{kidSel=e.target.value;renderProg()};
+$('preset').onclick=()=>{prog[kidSel]={};save('lbm-prog',prog);renderProg()};
+
+const SOON={
+ knit:{n:'Knit',first:'a chunky scarf they designed and can wear',
+  kit:'Chunky wool yarn in colours your child picks, bamboo needles, a round loom (Level 2), a large blunt needle, a tape measure and the illustrated manual.',
+  note:'Younger children (7–8) can start with finger knitting before needles.',
+  lv:[{n:'Level 1 · Flat — a striped scarf',s:['Make a slip knot and cast on','Learn the knit stitch; knit every row','Count stitches at the end of each row','Change colour to make the stripes planned on paper','Bind off','Weave in the ends and add tassels']},
+      {n:'Level 2 · Tube — a beanie on a round loom',s:['Measure around the head','Wrap the pegs and knit over','Make a folded brim','Knit the body to the measured length','Gather the crown and close it','Add a pom-pom']},
+      {n:'Level 3 · Shape — design something to wear',s:['Measure and sketch the design','Learn purl and ribbing','Increase and decrease to shape','Knit a test swatch and check the fit','Knit the pieces (mittens or a vest)','Sew the seams']}]},
+ clay:{n:'Clay',first:'a pinch-pot pen holder for their desk',
+  kit:'Air-dry clay, wooden modelling tools, a sponge, a rolling pin with thickness guides, a canvas mat, paper templates and the illustrated manual.',
+  note:'Air-dry clay is not for food or drink and won’t hold water — makes are holders, pots and boxes.',
+  lv:[{n:'Level 1 · Pinch — a pen holder',s:['Roll a ball about the size of an orange','Press a thumb hole and pinch the walls, turning as you go','Check the walls are an even thickness','Flatten the base so it stands','Smooth it with a damp sponge','Let it dry slowly, then sand and paint']},
+      {n:'Level 2 · Coil — a bowl',s:['Roll coils of even thickness','Score and add slip where coils join','Stack and blend the coils together','Shape the wall outward or inward','Smooth the inside and outside','Dry, sand and paint']},
+      {n:'Level 3 · Slab — a box with a lid',s:['Roll a slab with the thickness guides','Cut the pieces from paper templates','Score, slip and join the walls','Make a lid that fits','Add a handle or texture','Dry slowly so it doesn’t warp']}]}
+};
+let path=load('lbm-path','wood');
+let interest=load('lbm-interest',{});
+function renderSoon(){
+ const p=SOON[path];const done=interest[path];
+ $('soonView').innerHTML=`<h1 style="font-size:32px">${p.n}: coming soon</h1>
+ <p>The first make is ${p.first}. Here is the plan so far — tell us you're interested and we'll let you know when kits are ready.</p>
+ <div class="draft"><b>Draft steps.</b> These are being reviewed with an expert ${path==='knit'?'knitter':'potter'} and may change.</div>
+ <div class="plan">${p.lv.map(l=>`<div class="lv2"><h3>${l.n}</h3><ol>${l.s.map(x=>`<li>${x}</li>`).join('')}</ol></div>`).join('')}</div>
+ <div class="lv2"><h3>In the first kit</h3><p style="font-size:15px">${p.kit} Live online sessions with the maker are included.</p><p class="small">${p.note}</p></div>
+ ${done?`<div class="lv2" role="status"><h3>You're on the list</h3><p style="font-size:15px">We'll contact ${esc(done.name)} at ${esc(done.phone)} when ${p.n.toLowerCase()} kits are ready.</p></div>`:
+ `<form id="iform" novalidate style="display:grid;gap:12px"><h3 style="font-size:20px">Join the list</h3>
+ <label class="f">Parent's name<input class="t" id="i-name" autocomplete="name"></label>
+ <label class="f">Mobile number<input class="t" id="i-phone" inputmode="tel" autocomplete="tel"></label>
+ <label class="f">Child's age<select class="t" id="i-age"><option>7–8 years</option><option selected>9–11 years</option></select></label>
+ <p class="err" id="ierr" role="alert"></p>
+ <button class="btn" type="submit">Notify me</button>
+ <p class="small">Prototype: saved on this device only, nothing is sent.</p></form>`}`;
+ const f=$('iform');
+ if(f)f.addEventListener('submit',e=>{e.preventDefault();const n=$('i-name').value.trim(),ph=$('i-phone').value.trim();
+  if(!n){$('ierr').textContent='Please add your name.';return}
+  if(!/^[6-9]\d{9}$/.test(ph.replace(/[\s+-]/g,'').replace(/^91(?=\d{10}$)/,''))){$('ierr').textContent='Please enter a 10-digit mobile number.';return}
+  interest[path]={name:n,phone:ph,age:$('i-age').value};save('lbm-interest',interest);renderSoon()});
+}
+function renderPath(){
+ document.querySelectorAll('[data-pt]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.pt===path));
+ $('woodView').hidden=path!=='wood';$('soonView').hidden=path==='wood';
+ if(path==='wood')renderBuild();else renderSoon();
+ save('lbm-path',path);
+}
+document.querySelectorAll('[data-pt]').forEach(b=>b.onclick=()=>{path=b.dataset.pt;renderPath();window.scrollTo(0,0)});
+document.querySelectorAll('[data-path]').forEach(b=>b.onclick=()=>{path=b.dataset.path;save('lbm-path',path);location.hash='build'});
+
+let farm=load('lbm-farm',null);
+function renderFarm(){
+ const h=$('farmForm');
+ if(farm){h.innerHTML=`<div role="status" style="background:rgba(255,255,255,.14);border-radius:14px;padding:16px"><b>You're on the farm list.</b><p style="color:#dcefdc;font-size:15px">We'll contact ${esc(farm.name)} at ${esc(farm.phone)} when dates are set.</p></div>`;return}
+ h.innerHTML=`<form id="fform" novalidate style="display:grid;gap:12px;background:rgba(255,255,255,.12);border-radius:14px;padding:16px">
+ <h3 style="font-size:20px">Register interest</h3>
+ <label class="f">Parent's name<input class="t" id="f-name" autocomplete="name"></label>
+ <label class="f">Mobile number<input class="t" id="f-phone" inputmode="tel" autocomplete="tel"></label>
+ <label class="f">Children coming<select class="t" id="f-n"><option>1</option><option>2</option><option>3</option></select></label>
+ <p id="ferr" role="alert" style="min-height:1em;color:#ffd5cc;font-size:14px"></p>
+ <button class="btn" type="submit">Tell me when dates open</button>
+ <p style="font-size:13px;color:#dcefdc">Prototype: saved on this device only, nothing is sent.</p></form>`;
+ $('fform').addEventListener('submit',e=>{e.preventDefault();const n=$('f-name').value.trim(),ph=$('f-phone').value.trim();
+  if(!n){$('ferr').textContent='Please add your name.';return}
+  if(!/^[6-9]\d{9}$/.test(ph.replace(/[\s+-]/g,'').replace(/^91(?=\d{10}$)/,''))){$('ferr').textContent='Please enter a 10-digit mobile number.';return}
+  farm={name:n,phone:ph,kids:$('f-n').value};save('lbm-farm',farm);renderFarm()});
+}
+renderFarm();
+const VIEWS=['home','build','checkout','done','orders','progress'];
+function route(){
+ let v=location.hash.slice(1);if(!VIEWS.includes(v))v='home';
+ if(v==='done'&&!orders.length)v='home';
+ VIEWS.forEach(x=>$('v-'+x).classList.toggle('on',x===v));
+ const tab=v==='checkout'||v==='done'?'build':v;
+ document.querySelectorAll('nav.tabs a').forEach(a=>{a.classList.toggle('on',a.dataset.t===tab);a.toggleAttribute('aria-current',a.dataset.t===tab)});
+ if(v==='build')renderPath();if(v==='checkout')lines();if(v==='orders')renderOrders();if(v==='progress')renderProg();
+ renderOrders();window.scrollTo(0,0);
+}
+addEventListener('hashchange',route);route();
+}
+</script>
+</body>
+</html>
