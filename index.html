@@ -399,11 +399,24 @@ select.t{min-height:48px;border-radius:10px;border:1.5px solid var(--line);backg
 <section class="sec">
 <p class="q" style="margin:0">What will you make?</p>
 <div class="segslot"></div>
-<div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><p class="small" style="margin:0">Tell the guide about your child. It suggests something to make and designs it with you; switch to Customize any time.</p><button class="chip" id="cnew" type="button" style="white-space:nowrap;flex:none">New chat</button></div>
+<div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><p class="small" id="cintro" style="margin:0">Tell the guide about your child. It suggests something to make and designs it with you; switch to Customize any time.</p><button class="chip" id="cnew" type="button" style="white-space:nowrap;flex:none">New chat</button></div>
 <div id="clog" class="clog" aria-live="polite"></div>
 <form id="cbox" class="cbox"><label class="f" style="display:contents"><span hidden>Message</span><textarea id="cin" rows="1" placeholder="Tell me about your child…"></textarea></label><button class="btn" id="csend" type="submit">Send</button></form>
 </section>
 </main>
+
+<style>
+.ksvg{width:100%;height:auto;display:block;background:light-dark(#fbf8f1,#141c26);border:1.5px solid var(--line);border-radius:10px;margin:6px 0}
+.ksvg polygon{stroke-width:1}.ksvg .kwood{fill:light-dark(#ecd6b0,#6b4f2e);stroke:light-dark(#7a5428,#d9b27c)}
+.ksvg .kok{fill:light-dark(#cfe8cf,#2f5a35);stroke:light-dark(#2f7a3a,#8fd39a)}.ksvg .kwarn{fill:light-dark(#f8e1b0,#6b5320);stroke:light-dark(#a06a10,#f0c060)}.ksvg .kbad{fill:light-dark(#f5c6c0,#6e2a24);stroke:light-dark(#b3261e,#ff9a8f)}
+.ksvg .kmove{stroke-dasharray:4 2}.kground{stroke:var(--mute);stroke-width:2;stroke-dasharray:6 4}.kjoint{fill:var(--ink)}.kdim{font:11px Inter,system-ui,sans-serif;fill:var(--mute)}
+.ktest{font-weight:700;margin:0}.k-holds{color:light-dark(#2f7a3a,#8fd39a)}.k-wobbles{color:light-dark(#a06a10,#f0c060)}.k-falls,.k-breaks{color:light-dark(#b3261e,#ff9a8f)}
+.kkey{color:var(--mute)}.ksw{display:inline-block;width:10px;height:10px;border-radius:2px;vertical-align:-1px;margin:0 3px 0 6px;border:1px solid}
+.ksw.kok{background:light-dark(#cfe8cf,#2f5a35)}.ksw.kwarn{background:light-dark(#f8e1b0,#6b5320)}.ksw.kbad{background:light-dark(#f5c6c0,#6e2a24)}
+.kspec details{border-top:1px solid var(--line);padding-top:6px}.kspec summary{cursor:pointer;font-weight:600;font-size:14.5px;min-height:32px}
+.kspec ul,.kspec ol{margin:4px 0;padding-inline-start:18px;display:grid;gap:4px}.kcopy{width:100%;font:13px/1.4 ui-monospace,monospace}
+.kprog{color:var(--mute);font-size:14px}.chip[disabled]{opacity:.55;cursor:default}
+</style>
 
 <!-- PLAN SHEET: the engineering drawing the child builds from -->
 <style>
@@ -537,6 +550,7 @@ nav.tabs svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1
 </div>
 
 <script src="config.js"></script>
+<script src="kit-agent.js"></script>
 <script>
 {
 // ---- Sample prices (₹). Edit these. ----
@@ -1045,24 +1059,93 @@ function cardHtml(c,i){
   <label class="f">Mobile number<input class="t" name="phone" inputmode="tel" autocomplete="tel"></label>
   <label class="f">Child's age<select class="t" name="age"><option>7–8 years</option><option selected>9–11 years</option></select></label>
   <p class="err" role="alert"></p><button class="btn" type="submit">Notify me</button></form>`}
+ if(c.type==='ask')return `<div class="ccard"><b>${esc(c.question)}</b><div class="cbtns">${c.options.map(o=>`<button type="button" class="chip" data-say="${esc(o)}"${c.old?' disabled':''}>${esc(o)}</button>`).join('')}</div></div>`;
+ if(c.type==='kdesign'){const t=c.state.test||{};
+  return `<div class="ccard"><b>${esc(c.state.brief.object||'Your design')} · side view</b>${KA.svg(c.state)}<p class="ktest k-${esc(t.status||'empty')}">${esc(t.headline||'')}</p>
+  ${(t.issues||[]).slice(0,3).map(x=>`<p class="small">${x.level==='fail'?'✗':'!'} ${esc(x.text)}</p>`).join('')}
+  <p class="small kkey"><span class="ksw kok"></span>strong<span class="ksw kwarn"></span>working hard<span class="ksw kbad"></span>breaks · ■ internal joint · ● screw</p></div>`}
+ if(c.type==='kspec'){const k=c.spec,mm=v=>Math.round(v);
+  return `<div class="ccard kspec"><b>Build kit spec · ${esc(k.title)}</b><p class="small">${esc(k.test.headline)}</p>
+  <details open><summary>Cut list</summary><ul class="small">${k.cut.map(x=>`<li><b>${esc(x.name)}${x.qty>1?' ×'+x.qty:''}</b>: ${mm(x.length)} long, ${mm(x.width)} × ${mm(x.thickness)} mm; ${esc(x.ends)}</li>`).join('')}</ul></details>
+  <details><summary>Joints (${k.joints.length})</summary><ul class="small">${k.joints.map(j=>`<li>${esc(j.a)} → ${esc(j.b)}: ${esc(j.how)}</li>`).join('')}${(k.angles||[]).map(a=>`<li>${esc(a.piece)}: ${esc(a.legs[0])} receives it at ${a.receive[0]}°, ${esc(a.legs[1])} at ${a.receive[1]}° (they add to 180°)</li>`).join('')}</ul></details>
+  <details><summary>Build order</summary><ol class="small">${k.steps.map(x=>`<li>${esc(x)}</li>`).join('')}</ol></details>
+  <p class="small">Take it to a carpenter near you first: they're your educators. If not, ask us. ${k.levels.map(esc).join(' · ')}.</p>
+  <div class="cbtns"><button type="button" class="btn sm" data-copy="${i}">Share or copy</button><a class="btn ghost sm" href="#makers">Find educators near you</a><a class="btn ghost sm" href="#contact">Ask us for this build kit</a></div>
+  <textarea class="t kcopy" hidden readonly rows="8" aria-label="Build kit spec as text"></textarea></div>`}
  return '';
 }
 function renderChat(){
  const empty=!chatLog.length;
- let h=`<div class="bub bot">Hello! Tell me about your child: how old they are and what they love doing. I'll suggest something to make together, shape it to them, and help you make it with educators near you, like a local carpenter, potter or knitter.</div>`;
- if(!ADVISOR)h+=`<p class="small" style="justify-self:center;margin:4px 0 0">Example conversation</p>
+ const live=LIVE();
+ $('cintro').textContent=live==='kit'?'Design it together, one piece at a time. The guide tests its strength as you go and writes a build kit spec for a carpenter near you.':'Tell the guide about your child. It suggests something to make and designs it with you; switch to Customize any time.';
+ $('cin').placeholder=live==='kit'?'What would you like to build?':'Tell me about your child…';
+ let h=live==='kit'?`<div class="bub bot">Hello! What would you like to build? We'll design it together, piece by piece: what it stands on, what steadies it, how the pieces join. I'll test its strength as we go, and at the end you'll have a build kit spec that a carpenter near you, or our team, can make.</div>`
+ :`<div class="bub bot">Hello! Tell me about your child: how old they are and what they love doing. I'll suggest something to make together, shape it to them, and help you make it with educators near you, like a local carpenter, potter or knitter.</div>`;
+ if(!live)h+=`<p class="small" style="justify-self:center;margin:4px 0 0">Example conversation</p>
  <div class="bub me" style="opacity:.85">My 9-year-old loves drawing. We live in Peelamedu, 641004.</div>
  <div class="bub bot" style="opacity:.85">A slanted writing desk would suit her: a sloped top is lovely for drawing. I've sized it to her: 20" wide, legs 8" and 10". There's a carpenter near you in Peelamedu who could make it with her on a Saturday. Shall I ask them to meet you? Or I can show you the plan sheet first.</div>
  <div class="bub bot">The guide isn't live in this version yet, so you can't chat with it here. Meanwhile, <a href="#build">customize a build kit</a> yourself, or <a href="#makers">find educators near you</a>.</div>`;
- chatLog.forEach((m,mi)=>{h+=`<div class="bub ${m.who}">${say(m.text)}</div>`;(m.cards||[]).forEach((c,ci)=>h+=cardHtml(c,mi+':'+ci))});
- if(chatBusy)h+=`<div class="bub bot typing" aria-label="Thinking"><i></i><i></i><i></i></div>`;
- if(empty&&ADVISOR)h+=`<div class="cbtns">${STARTERS.map(s=>`<button type="button" class="chip" data-say="${esc(s)}">${esc(s)}</button>`).join('')}</div>`;
- $('clog').innerHTML=h;$('cin').disabled=!ADVISOR||chatBusy;$('csend').disabled=!ADVISOR||chatBusy;
+ chatLog.forEach((m,mi)=>{if(m.text)h+=`<div class="bub ${m.who}">${say(m.text)}</div>`;(m.cards||[]).forEach((c,ci)=>h+=cardHtml(c.type==='ask'&&(mi<chatLog.length-1||chatBusy)?{...c,old:1}:c,mi+':'+ci))});
+ if(chatBusy&&live==='kit')h+=`<div class="bub bot"><span class="kprog" id="kprog">${esc(kitProgress||'Thinking…')}</span> <span id="kstream">${esc(kitStream)}</span> <button type="button" class="lnk" id="kstop">Stop</button></div>`;
+ else if(chatBusy)h+=`<div class="bub bot typing" aria-label="Thinking"><i></i><i></i><i></i></div>`;
+ if(empty&&live)h+=`<div class="cbtns">${(live==='kit'?KIT_STARTERS:STARTERS).map(s=>`<button type="button" class="chip" data-say="${esc(s)}">${esc(s)}</button>`).join('')}</div>`;
+ $('clog').innerHTML=h;$('cin').disabled=!live||chatBusy;$('csend').disabled=!live||chatBusy;
  $('clog').lastElementChild?.scrollIntoView({block:'end'});
 }
 const saveChat=()=>{save('lbm-chat',chatLog.slice(-60));save('lbm-chat-events',chatEvents)};
+// ---- Build kit designer (kit-agent.js): on claude.ai the page asks Claude on the viewer's own account ----
+const KA=window.KitAgent;let SAMPLE=null,kitCtl=null,kitStream='',kitProgress='';
+let kitState=load('lbm-kitd',null)||(KA?KA.newState():null);
+const LIVE=()=>ADVISOR?'server':SAMPLE?'kit':null;
+const KIT_STARTERS=['A writing desk','A book stand','A small stool','Something else'];
+(async()=>{try{
+ if(ADVISOR||!KA||!window.claude)return;
+ const s=await window.claude.use('sample');if(!s)return;
+ const lim=await s.limits().catch(()=>null);if(!lim||!lim.tools)return;
+ SAMPLE=s;renderChat();
+}catch(e){}})();
+async function sendKit(text){
+ chatLog.push({who:'me',text});chatBusy=true;kitStream='';kitProgress='';saveChat();renderChat();
+ let work=kitState;const cards=[];
+ const T=n=>{const t=KA.TOOLS.find(x=>x.name===n);return{name:t.name,description:t.description,inputSchema:t.inputSchema}};
+ const progress=t=>{kitProgress=t;const el=$('kprog');if(el)el.textContent=t};
+ const showDesign=()=>{const c={type:'kdesign',state:work},i=cards.findIndex(x=>x.type==='kdesign');if(i>=0)cards[i]=c;else cards.unshift(c)};
+ const tools=[
+  {...T('ask_user'),execute:i=>{const q=String(i.question||'').slice(0,200),o=(Array.isArray(i.options)?i.options:[]).map(x=>String(x).slice(0,60)).filter(Boolean).slice(0,4);
+   if(!q||o.length<2)throw new Error('Give one question and 2 to 4 options.');cards.push({type:'ask',question:q,options:o});return 'Shown to the parent. Now end your turn with a short message.'}},
+  {...T('update_design'),execute:i=>{progress('Placing the pieces…');const r=KA.updateDesign(work,i);work=r.state;showDesign();return KA.summary(r)}},
+  {...T('test_strength'),execute:i=>{progress('Testing its strength…');const t=KA.testStrength(work,{load_kg:i.load_kg,on:Array.isArray(i.on)?i.on.map(String):[]});work={...work,test:t};showDesign();return{status:t.status,headline:t.headline,issues:t.issues.map(x=>x.level+': '+x.text)}}},
+  {...T('finish_kit_spec'),execute:i=>{progress('Writing the build kit spec…');const k=KA.kitSpec(work,{title:i.title,notes:i.notes});cards.push({type:'kspec',spec:k});return{title:k.title,pieces:k.cut.length,joints:k.joints.length,steps:k.steps.length,test:k.test.headline}}},
+ ];
+ const hist=chatLog.slice(0,-1).filter(m=>m.who==='me'||m.who==='bot').slice(-16).map(m=>({role:m.who==='me'?'user':'assistant',
+  content:((m.text||'')+(m.cards||[]).filter(c=>c.type==='ask').map(c=>`\n[Asked: ${c.question} Options: ${c.options.join(' / ')}]`).join('')).trim()||'(showed the design)'}));
+ const turns=[{role:'user',content:KA.RULES},...hist,{role:'user',content:`Current design: ${KA.stateForPrompt(work)}\n\nThe parent says: ${text}`}];
+ kitCtl=new AbortController();
+ const keep=()=>{kitState=work;save('lbm-kitd',kitState)};  // tools that ran have run
+ try{
+  const r=await SAMPLE(turns,{tools,signal:kitCtl.signal,onText:({text})=>{kitStream=text;const el=$('kstream');if(el)el.textContent=text}});
+  keep();chatLog.push({who:'bot',text:r.text.trim()+(r.truncated?' …':''),cards});
+ }catch(e){
+  keep();
+  const gone=['not_granted','sampling_disabled','not_declared','capability_disabled','capability_removed','tools_unavailable'];
+  if(gone.includes(e.code))SAMPLE=null;
+  const why={not_granted:"This page wasn't allowed to use Claude, so the designer can't answer here.",sampling_disabled:"Claude isn't available on this account, so the designer can't answer here.",
+   rate_limited:'The designer is busy just now. Please try again in a minute.',session_expired:'Please sign in to Claude again, then send your message.',
+   refused:"Sorry, I can't help with that here. Let's design something to make together."}[e.code];
+  if(e.code==='cancelled')chatLog.push({who:'bot',text:((e.text||'')+' (stopped)').trim(),cards});
+  else{chatLog.push({who:'bot err',text:(e.text&&e.code!=='refused'?e.text+'\n\n':'')+(why||'Something went wrong. Tap send to try again.'),cards});if(!gone.includes(e.code))$('cin').value=text}
+ }
+ kitCtl=null;chatBusy=false;saveChat();renderChat();
+}
+async function shareSpec(btn){
+ const c=cardAt(btn.dataset.copy);if(!c)return;const text=KA.specText(c.spec);
+ try{if(navigator.share){await navigator.share({title:'Build kit spec',text});return}}catch(e){if(e&&e.name==='AbortError')return}
+ try{await navigator.clipboard.writeText(text);btn.textContent='Copied';return}catch(e){}
+ const ta=btn.closest('.kspec').querySelector('.kcopy');ta.hidden=false;ta.value=text;ta.focus();ta.select();btn.textContent='Copy the text below';
+}
 async function sendChat(text){
- text=text.trim();if(!text||chatBusy||!ADVISOR)return;
+ text=text.trim();if(!text||chatBusy||!LIVE())return;
+ if(LIVE()==='kit')return sendKit(text);
  chatLog.push({who:'me',text});chatBusy=true;saveChat();renderChat();
  const events=chatEvents.slice(0,5);
  try{
@@ -1076,7 +1159,9 @@ async function sendChat(text){
 }
 const cardAt=k=>{const[m,c]=k.split(':').map(Number);return chatLog[m]&&chatLog[m].cards[c]};
 $('clog').addEventListener('click',e=>{
- const b=e.target.closest('[data-say]');if(b){sendChat(b.dataset.say);return}
+ if(e.target.closest('#kstop')){kitCtl&&kitCtl.abort();return}
+ const cp=e.target.closest('[data-copy]');if(cp){shareSpec(cp);return}
+ const b=e.target.closest('[data-say]');if(b&&!b.disabled){sendChat(b.dataset.say);return}
  if(e.target.closest('[data-ev=plan]')){chatEvents.push({type:'plan_opened'});saveChat()}
 });
 $('clog').addEventListener('submit',async e=>{
@@ -1104,7 +1189,7 @@ $('clog').addEventListener('submit',async e=>{
 });
 $('cbox').addEventListener('submit',e=>{e.preventDefault();const t=$('cin').value;$('cin').value='';sendChat(t)});
 $('cin').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();$('cbox').requestSubmit()}});
-$('cnew').onclick=()=>{thread=crypto.randomUUID();save('lbm-thread',thread);chatLog=[];chatEvents=[];saveChat();renderChat()};
+$('cnew').onclick=()=>{if(chatBusy)return;thread=crypto.randomUUID();save('lbm-thread',thread);chatLog=[];chatEvents=[];if(KA){kitState=KA.newState();save('lbm-kitd',kitState)}saveChat();renderChat()};
 // ---- Makers: local carpenters, potters, knitters and farmers who teach ----
 const CRAFT={wood:['Woodwork','carpenter'],clay:['Pottery','potter'],knit:['Knitting','knitter'],farm:['Farming','farmer'],other:['Making','maker']};
 let myMaker=load('lbm-maker',null),mfound=[];
@@ -1182,11 +1267,11 @@ function renderJoin(){
 }
 const VIEWS=['home','chat','makers','build','checkout','done','orders','progress','plan'];
 // Design = the guide (chat) and Customize in one tab. Without a connected guide, Design opens on Customize; the guide side says it isn't live yet.
-let designSeg=load('lbm-design',ADVISOR?'chat':'build');
+let designSeg=load('lbm-design','chat');
 function renderSeg(v){document.querySelectorAll('.segslot').forEach(el=>{el.innerHTML=`<nav class="dseg" aria-label="Design">${[['chat','Ask the guide'],['build','Customize']].map(([k,n])=>`<a href="#${k}" ${k===v?'aria-current="page"':''}>${n}</a>`).join('')}</nav>`})}
 function route(){
  const [hv,hq]=location.hash.slice(1).split('?');let v=hv;
- if(v==='design')v=ADVISOR?designSeg:'build';
+ if(v==='design')v=designSeg;
  const toFarm=v==='contact';if(toFarm)v='makers';
  if(!VIEWS.includes(v))v='home';
  if(v==='chat'||v==='build'){designSeg=v;save('lbm-design',v);renderSeg(v)}

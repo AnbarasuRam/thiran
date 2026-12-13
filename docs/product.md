@@ -25,6 +25,8 @@ The Home screen has these sections, in order (why → what and how → who):
 4. **Meet the ~~makers~~ educators:** near you, our team online, our farm; buttons to find educators, become one, or contact us.
 5. **Knowledge that stays in the neighbourhood:** small, close communities; Design a build kit.
 
+The **Ask the guide** side of Design is the build kit designer ([kit-designer.md](kit-designer.md)) on the claude.ai link: tap-to-answer questions, a side-view drawing coloured by strength after each change, and a build kit spec to share. Where Claude isn't available it shows an example conversation.
+
 The **Customize** screen follows the same order: customize the desk, then "Make it with your community" (free plan for the chosen desk, find a maker near you), then the options for ordering a ready kit from us.
 
 ## Behaviour worth knowing
