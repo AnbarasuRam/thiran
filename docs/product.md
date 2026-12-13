@@ -32,7 +32,7 @@ The **Customize** screen follows the same order: customize the desk, then "Make 
 ## Behaviour worth knowing
 
 - **The parent chooses the kit level.** Nothing is picked by age. Level 1 is selected until they change it; older saved choices (Easy, Classic, Maker) fall back to Level 1.
-- **Tabs:** each page opens with its question: why (Home), what (Design), how (Build), who (Educators). Home, **Design** (Ask the guide + Customize, switched at the top; without a connected guide it's just Customize; it reopens on the last one used), **Build**, **Educators** (find and join educators, then Contact us and the farm; `#contact` jumps there).
+- **Tabs:** each page opens with its question: why (Home), what (Design), how (Build), who (Educators). Home, **Design** (Ask the guide + Customize, switched at the top; without a connected guide it opens on Customize, and the guide side shows an example conversation and says it isn't live yet; it reopens on the last one used), **Build**, **Educators** (find and join educators, then Contact us and the farm; `#contact` jumps there).
 - **Navigation:** routes use the URL hash (`#home`, `#build`, `#checkout`, `#done`, `#orders`, `#progress`), so the browser's back button works.
 - **Theme:** light and dark themes follow the device.
 - **Prices:** the app shows none. A rough suggested price is still worked out from the `PRICES` object and saved with each kit request (`total_inr`) for the team, and the chat guide may mention it only if a parent asks. The team calls with the real price.

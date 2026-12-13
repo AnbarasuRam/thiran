@@ -1101,7 +1101,10 @@ function cardHtml(c,i){
 function renderChat(){
  const empty=!chatLog.length;
  let h=`<div class="bub bot">Hello! Tell me about your child: how old they are and what they love doing. I'll suggest something to make together, shape it to them, and help you make it with educators near you, like a local carpenter, potter or knitter.</div>`;
- if(!ADVISOR)h+=`<div class="bub bot">The chat guide isn't connected in this version yet. You can still <a href="#build">customize a build kit</a> or open the <a href="#plan">plan sheet</a>.</div>`;
+ if(!ADVISOR)h+=`<p class="small" style="justify-self:center;margin:4px 0 0">Example conversation</p>
+ <div class="bub me" style="opacity:.85">My 9-year-old loves drawing. We live in Peelamedu, 641004.</div>
+ <div class="bub bot" style="opacity:.85">A slanted writing desk would suit her: a sloped top is lovely for drawing. I've sized it to her: 20" wide, legs 8" and 10". There's a carpenter near you in Peelamedu who could make it with her on a Saturday. Shall I ask them to meet you? Or I can show you the plan sheet first.</div>
+ <div class="bub bot">The guide isn't live in this version yet, so you can't chat with it here. Meanwhile, <a href="#build">customize a build kit</a> yourself, or <a href="#makers">find educators near you</a>.</div>`;
  chatLog.forEach((m,mi)=>{h+=`<div class="bub ${m.who}">${say(m.text)}</div>`;(m.cards||[]).forEach((c,ci)=>h+=cardHtml(c,mi+':'+ci))});
  if(chatBusy)h+=`<div class="bub bot typing" aria-label="Thinking"><i></i><i></i><i></i></div>`;
  if(empty&&ADVISOR)h+=`<div class="cbtns">${STARTERS.map(s=>`<button type="button" class="chip" data-say="${esc(s)}">${esc(s)}</button>`).join('')}</div>`;
@@ -1229,14 +1232,13 @@ function renderJoin(){
  });
 }
 const VIEWS=['home','chat','makers','build','checkout','done','orders','progress','plan'];
-// Design = the guide (chat) and Customize in one tab. Without a connected guide, Design is just Customize.
+// Design = the guide (chat) and Customize in one tab. Without a connected guide, Design opens on Customize; the guide side says it isn't live yet.
 let designSeg=load('lbm-design',ADVISOR?'chat':'build');
-function renderSeg(v){document.querySelectorAll('.segslot').forEach(el=>{el.innerHTML=ADVISOR?`<nav class="dseg" aria-label="Design">${[['chat','Ask the guide'],['build','Customize']].map(([k,n])=>`<a href="#${k}" ${k===v?'aria-current="page"':''}>${n}</a>`).join('')}</nav>`:''})}
+function renderSeg(v){document.querySelectorAll('.segslot').forEach(el=>{el.innerHTML=`<nav class="dseg" aria-label="Design">${[['chat','Ask the guide'],['build','Customize']].map(([k,n])=>`<a href="#${k}" ${k===v?'aria-current="page"':''}>${n}</a>`).join('')}</nav>`})}
 function route(){
  const [hv,hq]=location.hash.slice(1).split('?');let v=hv;
  if(v==='design')v=ADVISOR?designSeg:'build';
  const toFarm=v==='contact';if(toFarm)v='makers';
- if(v==='chat'&&!ADVISOR)v='build';
  if(!VIEWS.includes(v))v='home';
  if(v==='chat'||v==='build'){designSeg=v;save('lbm-design',v);renderSeg(v)}
  if(v==='plan'&&hq){const q=Object.fromEntries(new URLSearchParams(hq));planD=cleanDesign({...DDEF,...q})}
