@@ -1,0 +1,80 @@
+# Product: the web app
+
+A mobile-first web app, built as one self-contained file: [`index.html`](../index.html). It is the parent's front door before and after bench time. Children never need it while making.
+
+## Screens
+
+| Screen | What it does |
+| --- | --- |
+| **Home** | See the sections below. |
+| **Customize – Wood** | Child's age, desk type (flat, slanted, convertible), build difficulty (Easy, Classic, Maker), finish (beeswax, oil, unfinished), manual (PDF or printed), extras (sibling tool set, extra beeswax), name on the manual cover, one-off or monthly plan, quantity. A live drawing of the desk and a running price update as options change. Live sessions show as included. |
+| **Customize – Knit, Clay** | The draft three-level plan, kit contents, and a "Notify me" sign-up. |
+| **Checkout** | Line-item summary; delivery details with checks for a 10-digit Indian mobile number and a 6-digit PIN code; pay on delivery. |
+| **Order placed** | Confirmation with an order number. |
+| **Orders** | Each order with its options and a status bar: Placed → Cutting → Shipped → Delivered. |
+| **Build tracker** | A branch-and-merge checklist per child. A merge unlocks only when its inputs are done. Unticking a step also unticks what depends on it. Shows a progress bar. |
+
+The Home screen has these sections, in order:
+
+1. Full-screen "Welcome to the future of education" with an animated blueprint drawing.
+2. More than a box: materials, live sessions, the farm.
+3. Make it at the farm, with an interest form.
+4. The ability is already there: the philosophy, and what we add.
+5. Choose a path: the Wood, Knit and Clay comparison.
+6. How it reaches your home.
+7. Maker Circles.
+
+## Behaviour worth knowing
+
+- **Age suggests difficulty.** Picking 7–8 years selects Easy; picking 9–11 selects Classic. Parents can still change it.
+- **Navigation:** routes use the URL hash (`#home`, `#build`, `#checkout`, `#done`, `#orders`, `#progress`), so the browser's back button works.
+- **Theme:** light and dark themes follow the device.
+- **Prices:** all prices live in one `PRICES` object at the top of the script.
+
+## Data storage
+
+Everything is saved in the browser's `localStorage`:
+
+| Key | Holds |
+| --- | --- |
+| `lbm-cfg` | Current desk customization |
+| `lbm-path` | Last path chosen |
+| `lbm-orders` | Placed orders |
+| `lbm-prog` | Build tracker progress per child |
+| `lbm-interest` | Knit and Clay sign-ups |
+| `lbm-farm` | Farm workshop interest |
+
+## Prototype limits
+
+- Orders and sign-ups stay on the phone that made them; nothing reaches the team.
+- No payment is taken.
+- Order status never moves past "Placed".
+- Prices are samples.
+
+## Testing
+
+Before each release, the app was tested in a headless browser at phone size (390 × 844):
+
+- path switching
+- every Wood option and the price (for example, convertible + Maker + printed manual + sibling set + beeswax × 2 = ₹7,760)
+- checkout validation
+- placing an order
+- order listing
+- build tracker unlocking
+- Knit, Clay and farm sign-ups
+- reload persistence
+
+## Next steps for the app
+
+- [ ] Shared storage for orders and sign-ups that the team can see
+- [ ] Online payment (UPI and cards) alongside pay on delivery
+- [ ] Admin view to move orders through workshop stages
+- [ ] Booking for live online sessions
+- [ ] Farm workshop dates, booking and payment
+- [ ] PDF manual download per order
+- [ ] Tamil language option
+- [ ] Real photos of the desk and the farm
+
+## Running and hosting
+
+Open `index.html` in any browser. To host it, turn on **GitHub Pages** for this repository from the `main` branch.
