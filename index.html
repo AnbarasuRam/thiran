@@ -391,12 +391,22 @@ form{display:grid;gap:12px}
 .ms:disabled{opacity:.5;cursor:not-allowed}
 .ms b{font-size:15px}.ms span{font-size:13px}
 .arrow{justify-self:center;color:var(--mute)}
+.msw{display:grid;gap:4px;align-content:start}
+.howbtn{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-height:40px;border:0;border-radius:10px;background:transparent;color:var(--ink);font:600 13px Inter,system-ui,sans-serif;cursor:pointer}
+.howbtn svg{width:14px;height:14px;fill:#c9822f}
+.howbtn:hover,.howbtn:focus-visible{background:var(--card)}
+#howSheet{position:fixed;inset:0;z-index:30;background:rgba(10,14,20,.55);display:grid;align-items:end;justify-items:center}
+#howSheet[hidden]{display:none}
+.howcard{background:var(--bg);width:100%;max-width:560px;max-height:92vh;overflow:auto;border-radius:20px 20px 0 0;padding:18px 18px calc(18px + env(safe-area-inset-bottom));display:grid;gap:12px;box-sizing:border-box}
+.howsvg{width:100%;height:auto;background:light-dark(#eef3fb,#1b2433);border-radius:14px}
+.howol{margin:0;padding-left:22px;display:grid;gap:8px;font-size:15.5px}
 select.t{min-height:48px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);padding:0 10px;font-size:16px}
 </style>
 <main class="view" id="v-progress">
 <section class="sec">
-<h1 style="font-size:32px">Build tracker</h1>
-<p class="small">Use before and after bench time — the build itself stays screen-free. Branches can be done in any order, even by two kids at once; a merge unlocks when everything above it is done.</p>
+<h1 style="font-size:32px">Build your kit</h1>
+<p class="lead" style="font-size:17px">For families who have their build kit, from a local educator or from us. Tap <b>Watch how</b> on any step to see it done, then put the phone away and build.</p>
+<p class="small">Tick each step when it's done. The first three can be done in any order, even by two children at once; a merge opens when everything above it is done.</p>
 <label class="f">Tracking for<select class="t" id="pkid"></select></label>
 <div style="display:grid;gap:6px"><div style="display:flex;justify-content:space-between;font-weight:600"><span id="ptxt"></span><span id="ppct"></span></div><div class="bar"><i id="pbar"></i></div></div>
 <div id="dag" style="display:grid;gap:10px"></div>
@@ -404,6 +414,7 @@ select.t{min-height:48px;border-radius:10px;border:1.5px solid var(--line);backg
 <button class="btn ghost" id="preset" type="button">Reset this build</button>
 </section>
 </main>
+<div id="howSheet" hidden role="dialog" aria-modal="true" aria-label="How to do this step"><div class="howcard"><div id="howBody" style="display:grid;gap:12px"></div><button class="btn" id="howClose" type="button">Got it</button></div></div>
 
 <!-- CHAT -->
 <style>
@@ -731,7 +742,7 @@ function renderProg(){
  for(let p=0;p<PH.length;p++){
   const ms=MS.filter(m=>m.ph===p);
   if(p>0)h+='<svg class="arrow" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 4v15M6 13l6 6 6-6"/></svg>';
-  h+=`<div class="phase"><h3>${PH[p]}</h3><div class="${p===0?'par':''}" style="display:grid;gap:8px">${ms.map(m=>`<button type="button" class="ms ${m.m?'merge':''}" data-ms="${m.id}" aria-pressed="${!!done[m.id]}" ${ok(m)?'':'disabled'}><b>${m.n}</b><span>${m.s}</span>${m.p?`<span class="pl">Parts ${m.p}</span>`:''}</button>`).join('')}</div></div>`;
+  h+=`<div class="phase"><h3>${PH[p]}</h3><div class="${p===0?'par':''}" style="display:grid;gap:8px">${ms.map(m=>`<div class="msw"><button type="button" class="ms ${m.m?'merge':''}" data-ms="${m.id}" aria-pressed="${!!done[m.id]}" ${ok(m)?'':'disabled'}><b>${m.n}</b><span>${m.s}</span>${m.p?`<span class="pl">Parts ${m.p}</span>`:''}</button><button type="button" class="howbtn" data-how="${m.id}" aria-label="Watch how: ${m.n}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>Watch how</button></div>`).join('')}</div></div>`;
  }
  $('dag').innerHTML=h;
  const n=MS.filter(m=>done[m.id]).length;
@@ -742,7 +753,49 @@ function renderProg(){
 $('dag').addEventListener('click',e=>{const b=e.target.closest('[data-ms]');if(!b||b.disabled)return;const d=prog[kidSel]=prog[kidSel]||{};const id=b.dataset.ms;
  if(d[id]){const un=x=>{delete d[x];MS.filter(m=>m.req&&m.req.includes(x)).forEach(m=>un(m.id))};un(id)}else d[id]=1;save('lbm-prog',prog);renderProg()});
 $('pkid').onchange=e=>{kidSel=e.target.value;renderProg()};
+$('dag').addEventListener('click',e=>{const b=e.target.closest('[data-how]');if(b)openHow(b.dataset.how)});
 $('preset').onclick=()=>{prog[kidSel]={};save('lbm-prog',prog);renderProg()};
+
+// ---- Explainer animations for each build step (looping, like a short GIF) ----
+const HOW=(()=>{
+ const K='#2d2218',A='#f4c983',B='#e3a45e',C='#9fd3cb',D='#c6b6ea',E='#bcdc9f',T='4s';
+ // an <animate> / <animateTransform> on a 4 s loop
+ const op=(v,k)=>`<animate attributeName="opacity" dur="${T}" repeatCount="indefinite" values="${v}" keyTimes="${k}"/>`;
+ const mv=(v,k)=>`<animateTransform attributeName="transform" type="translate" dur="${T}" repeatCount="indefinite" values="${v}" keyTimes="${k}"/>`;
+ const rot=(v,k,cx,cy)=>`<animateTransform attributeName="transform" type="rotate" dur="${T}" repeatCount="indefinite" values="${v.split(';').map(a=>a+' '+cx+' '+cy).join(';')}" keyTimes="${k}"/>`;
+ const pc=(x,y,w,h,f,l)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="2" fill="${f}" stroke="${K}" stroke-width="1.5"/>${l?`<text x="${x+w/2}" y="${y+h/2+4}" text-anchor="middle" font-size="11" font-weight="700" fill="${K}">${l}</text>`:''}`;
+ const pencil=`<g><rect x="-3" y="-30" width="6" height="24" fill="#e2a25a" stroke="${K}"/><path d="M-3 -6L0 2L3 -6z" fill="${K}"/></g>`;
+ const block=`<rect x="-18" y="-12" width="36" height="12" rx="3" fill="${C}" stroke="${K}" stroke-width="1.5"/>`;
+ const screw=(x,y,t0)=>`<g>${op(`0;0;1;1`,`0;${t0};${t0+.02};1`)}<circle cx="${x}" cy="${y}" r="4" fill="#fff" stroke="${K}"/><path d="M${x-3} ${y}h6M${x} ${y-3}v6" stroke="${K}">${rot('0;0;360;360',`0;${t0};${Math.min(t0+.15,.98)};1`,x,y)}</path></g>`;
+ const tick=`<g>${op('0;0;1;1','0;.85;.88;1')}<circle cx="214" cy="26" r="13" fill="#2f6b3f"/><path d="M207 26l5 5 9-10" stroke="#fff" stroke-width="2.5" fill="none" stroke-linecap="round"/></g>`;
+ const ground=`<path d="M10 136H230" stroke="${K}" stroke-opacity=".25" stroke-width="1.5"/>`;
+ // mark with a pencil, then sand with a block
+ const markSand=(pieces,y,x0,x1)=>`${pieces}
+  <path d="M${x0} ${y+1}H${x1}" stroke="${K}" stroke-width="1.5" stroke-dasharray="${x1-x0}" stroke-dashoffset="${x1-x0}"><animate attributeName="stroke-dashoffset" dur="${T}" repeatCount="indefinite" values="${x1-x0};${x1-x0};0;0;${x1-x0}" keyTimes="0;.05;.4;.95;1"/></path>
+  <g>${op('1;1;0;0','0;.42;.44;1')}<g>${mv(`${x0} ${y};${x0} ${y};${x1} ${y};${x1} ${y}`,'0;.05;.4;1')}${pencil}</g></g>
+  <g>${op('0;0;1;1;0;0','0;.44;.46;.92;.94;1')}<g>${mv(`${x0+20} ${y};${x0+20} ${y};${x1-20} ${y};${x0+20} ${y};${x1-20} ${y};${x0+20} ${y};${x0+20} ${y}`,'0;.46;.56;.66;.76;.86;1')}${block}</g></g>
+  <g fill="#e2a25a">${op('0;0;.9;0;0','0;.5;.7;.9;1')}<circle cx="${x0+30}" cy="${y-4}" r="1.6"/><circle cx="${(x0+x1)/2}" cy="${y-6}" r="1.4"/><circle cx="${x1-30}" cy="${y-3}" r="1.8"/></g>`;
+ const svg=b=>`<svg class="howsvg" viewBox="0 0 240 150" role="img" aria-label="Animation of this step" fill="none" stroke-linecap="round" stroke-linejoin="round">${ground}${b}${tick}</svg>`;
+ return {
+  legs:{t:'4 legs: mark and sand',s:['Measure each leg from the plan sheet. Mark its letter: A for the short front legs, B for the tall back ones.','Wrap sandpaper round a block and sand along the grain, never across.','Round off the sharp edges so they are safe to hold.'],a:svg(markSand(pc(40,62,160,16,A,'A')+pc(40,96,160,16,B,'B'),62,50,190))},
+  rails:{t:'Side rails: mark and sand',s:['Find the two C pieces. Mark C on each, and the rail line from the plan.','Sand the faces and ends along the grain.','Check both rails are the same length by holding them side by side.'],a:svg(markSand(pc(30,84,180,18,C,'C'),84,40,200))},
+  planks:{t:'Top planks: sand the edges',s:['Lay the E planks on a flat table.','Sand the long edges and corners until they feel smooth.','Put them side by side: the edges should meet without gaps.'],a:svg(markSand(pc(30,70,180,24,E,'E')+pc(30,98,180,24,E,''),70,40,200))},
+  m1:{t:'Merge 1: side frames',s:['Stand a short leg A and a tall leg B on the table, the plan sheet underneath.','Dry-fit the rail C between them first, without screws. Sand until it sits flush.','An adult starts the screws; your child drives them in. Make two frames, left and right.'],a:svg(`${pc(56,66,14,70,A,'A')}${pc(170,46,14,90,B,'B')}<g>${mv('0 -70;0 -70;0 0;0 0','0;.05;.35;1')}${pc(70,56,100,12,C,'')}</g>${screw(63,62,.45)}${screw(177,62,.6)}`)},
+  m2:{t:'Merge 2: the 3D chassis',s:['Stand both side frames up, facing each other.','Fit the rear stretcher D between the tall legs and screw it in.','Push gently on a corner: if it wobbles, check it with a set square and tighten.'],a:svg(`<g>${rot('0;-3;3;-2;0;0','0;.08;.16;.24;.3;1',120,136)}<g opacity=".55">${pc(96,52,12,84,A,'')}${pc(196,34,12,102,B,'')}</g>${pc(40,62,14,74,A,'A')}${pc(140,44,14,92,B,'B')}<g>${mv('0 -80;0 -80;0 0;0 0','0;.32;.55;1')}<path d="M154 66l42-18v12l-42 18z" fill="${D}" stroke="${K}" stroke-width="1.5"/></g></g><g>${op('0;0;1;1','0;.6;.64;1')}<path d="M40 136v-34h34z" stroke="${K}" stroke-width="1.5" fill="#fff" fill-opacity=".6"/></g>`)},
+  m3:{t:'Merge 3: deck lock',s:['Lay the planks E across the rails, flush at the front.','Check each plank sits flat; sand any that rock.','Screw each plank down at both ends.'],a:svg(`${pc(40,78,14,58,A,'')}${pc(186,64,14,72,B,'')}<path d="M40 76L200 62" stroke="${K}" stroke-width="10" stroke-opacity=".25"/>${[0,1,2].map(i=>`<g>${mv(`0 -90;0 -90;0 0;0 0`,`0;${.1+i*.15};${.22+i*.15};1`)}<path d="M${44+i*52} ${74-i*4.5}l50 -4.4v-9l-50 4.4z" fill="${E}" stroke="${K}" stroke-width="1.5"/></g>`).join('')}${screw(52,70,.62)}${screw(104,65,.68)}${screw(156,61,.74)}`)},
+  fin:{t:'Finish: smooth and wax',s:['Feel every edge; sand any rough spot.','Rub wax or oil in with a soft cloth, in small circles.','Let it dry, then buff it until it shines.'],a:svg(`${pc(40,78,14,58,A,'')}${pc(186,64,14,72,B,'')}<path d="M34 74L206 58l0 10L34 84z" fill="${E}" stroke="${K}" stroke-width="1.5"/><g>${op('0;0;1;1;0;0','0;.1;.12;.8;.82;1')}<g>${mv('60 66;60 66;90 60;120 62;150 56;180 56;150 58;120 64;90 64;90 64','0;.1;.2;.3;.4;.5;.6;.7;.8;1')}<ellipse cx="0" cy="-6" rx="14" ry="7" fill="#fff" stroke="${K}" stroke-width="1.5"/></g></g><g>${op('0;0;1;1;0;0','0;.82;.84;.95;.97;1')}<path d="M0 0l10 0l-14 40h-10z" fill="#fff" fill-opacity=".8" stroke="none">${mv('20 40;20 40;220 30;220 30','0;.82;.95;1')}</path></g>`)}
+ };
+})();
+const VIDEOS=window.LBM_VIDEOS||{};
+function openHow(id){const h=HOW[id];if(!h)return;const v=VIDEOS[id];
+ $('howBody').innerHTML=`<h2 style="font-size:24px">${esc(h.t)}</h2>${h.a}<ol class="howol">${h.s.map(x=>`<li>${esc(x)}</li>`).join('')}</ol>${/^https:\/\//.test(v||'')?`<a class="btn ghost" href="${esc(v)}" target="_blank" rel="noopener">Watch the video</a>`:''}`;
+ $('howSheet').hidden=false;document.body.style.overflow='hidden';
+ if(matchMedia('(prefers-reduced-motion: reduce)').matches)$('howBody').querySelector('svg').pauseAnimations();
+ $('howClose').focus()}
+function closeHow(){$('howSheet').hidden=true;document.body.style.overflow=''}
+$('howClose').onclick=closeHow;
+$('howSheet').addEventListener('click',e=>{if(e.target.id==='howSheet')closeHow()});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('howSheet').hidden)closeHow()});
 
 // ---- Plan sheet: an engineering drawing the child places pieces from ----
 // A design is {w: width, b: back-leg height, r: rise of the slope (0 = flat), n: number of 5" planks}, in inches.

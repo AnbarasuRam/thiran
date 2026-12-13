@@ -14,7 +14,7 @@ A mobile-first web app, built as one self-contained file: [`index.html`](../inde
 | **Checkout** | Line-item summary; delivery details with checks for a 10-digit Indian mobile number and a 6-digit PIN code; pay on delivery. |
 | **Order placed** | Confirmation with an order number. |
 | **Orders** | Each order with its options and a status bar: Placed → Cutting → Shipped → Delivered. |
-| **Build tracker** | A branch-and-merge checklist per child. A merge unlocks only when its inputs are done. Unticking a step also unticks what depends on it. Shows a progress bar. Each step names the lettered parts it uses. |
+| **Build your kit** (Build tab, `#progress`) | For families who already have their build kit. Every step has **Watch how**: a looping explainer animation and three plain steps, plus a "Watch the video" link when one is set in `LBM_VIDEOS` (config.js). A branch-and-merge checklist per child. A merge unlocks only when its inputs are done. Unticking a step also unticks what depends on it. Shows a progress bar. Each step names the lettered parts it uses. |
 | **Plan sheet** (`#plan`) | An engineering drawing of the flat or slanted desk for the child to build from: title block, key to lines and symbols, lettered parts list (A–E), an exploded "where each piece goes" view, side, front and top views with dimensions and hidden lines, a notched-shoulder detail, and a squared grid for drawing their own side view. Prints to A4 for the bench. |
 
 The Home screen has these sections, in order:

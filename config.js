@@ -25,6 +25,10 @@ window.LBM_FARM = {
   team: []
 };
 
+// Optional videos for the Build tab's steps: a link (e.g. YouTube) per step adds a "Watch the video"
+// button under that step's animation. Steps: legs, rails, planks, m1, m2, m3, fin.
+window.LBM_VIDEOS = {};
+
 // Where the chat guide runs (the server/ folder). Leave empty to hide the chat. See docs/chat.md.
 // e.g. https://thiran-advisor.onrender.com
 window.LBM_ADVISOR = {
