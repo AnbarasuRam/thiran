@@ -17,15 +17,13 @@ A mobile-first web app, built as one self-contained file: [`index.html`](../inde
 | **Build your kit** (Build tab, `#progress`) | For families who already have their build kit. Every step has **Watch how**: a looping explainer animation and three plain steps, plus a "Watch the video" link when one is set in `LBM_VIDEOS` (config.js). A branch-and-merge checklist per child. A merge unlocks only when its inputs are done. Unticking a step also unticks what depends on it. Shows a progress bar. Each step names the lettered parts it uses. |
 | **Plan sheet** (`#plan`) | An engineering drawing of the flat or slanted desk for the child to build from: title block, key to lines and symbols, lettered parts list (A–E), an exploded "where each piece goes" view, side, front and top views with dimensions and hidden lines, a notched-shoulder detail, and a squared grid for drawing their own side view. Prints to A4 for the bench. |
 
-The Home screen has these sections, in order:
+The Home screen has these sections, in order (why → what and how → who):
 
-1. Full-screen "Welcome to the future of education" with an animated blueprint drawing, and the story in one line: customize a kit, make it with your community, learn from people who make things.
-2. How it works, as a flow chart: 1. What do you want to ~~learn~~ do? → 2. Make the plan with us, and customize it → 3. Get the kit locally, from your community, and if not, get it from us. It branches to "locally, by your community" (first choice) or "if not, get it from us", which lists the three kit levels. Every box links to its screen: the chat, Customize, Educators, Customize.
-3. (Moved to its own **Contact us** page, `#contact`, opened from the "Contact" button in the top bar and a link in "Workshops at our farm".) Make it at the farm: "we're not only an app", a contact sheet (where, call, WhatsApp, email, visiting hours, the people you'll meet, workshops) filled from `LBM_FARM` in config.js, and a form to ask for a visit or hear about workshop dates (sign-up kind `visit` or `farm`).
-4. The ability is already there: the philosophy, and what we add.
-5. Choose a path: the Wood, Knit and Clay comparison.
-6. Learn from the educators: makers in your community, our educators online, workshops at our farm.
-7. Knowledge that stays in the neighbourhood: many small local communities.
+1. **Hero:** "Why make things?" / "Welcome to the future of education", the animated blueprint drawing, one line ("For children who can design and build the future world. Design your build kit here, then get it made by the educators near you: carpenters, potters, farmers, or us."), and two buttons: Design a build kit, Find educators near you.
+2. **The ability is already there:** one line and five skills as chips.
+3. **How it works:** the flow chart. 1 What do you want to ~~learn~~ do? (pick a make: writing desk, scarf, clay pen holder) → 2 Make the plan with us (the guide or Customize) → 3 Get the build kit locally from your community, or if not from us (three kit levels) → 4 Build it together (Watch how for every step).
+4. **Meet the ~~makers~~ educators:** near you, our team online, our farm; buttons to find educators, become one, or contact us.
+5. **Knowledge that stays in the neighbourhood:** small, close communities; Design a build kit.
 
 The **Customize** screen follows the same order: customize the desk, then "Make it with your community" (free plan for the chosen desk, find a maker near you), then the options for ordering a ready kit from us.
 

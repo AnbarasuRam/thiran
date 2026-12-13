@@ -80,7 +80,7 @@ button,input,select{font:inherit;color:inherit}
 <path class="late" d="M330 75V200M324 75H336M324 200H336" stroke="#e2a25a"/>
 <circle class="late" cx="300" cy="40" r="14" stroke="#e2a25a"/><path class="late" d="M300 20V60M280 40H320" stroke="#e2a25a" stroke-opacity=".6"/>
 </svg>
-<div class="cta"><a class="btn" href="#chat">Ask what to make</a><button class="btn ghost" type="button" id="goPaths" style="color:#fff">Customize a build kit</button><button class="btn ghost" type="button" id="goWhy" style="color:#fff">Why this matters</button></div>
+<div class="cta"><a class="btn" href="#design">Design a build kit</a><a class="btn ghost" href="#makers" style="color:#fff">Find educators near you</a></div>
 </section>
 
 <style>
@@ -132,16 +132,46 @@ button,input,select{font:inherit;color:inherit}
 .flv b{display:block;color:var(--ink);font-size:12px}
 .fpill{font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--woodink);background:var(--wood);border-radius:999px;padding:2px 8px;justify-self:start}
 </style>
+<style>
+.pcards{display:grid;gap:14px}
+.pc{background:var(--bg);color:var(--ink);border-radius:18px;padding:18px;display:grid;gap:12px}
+.pc header{display:grid;grid-template-columns:64px 1fr;gap:14px;align-items:center}
+.pc header svg{width:64px;height:64px}
+.pc h3{font-size:24px}
+.pc .st8{font-size:13px;font-weight:600}
+.pc dl{margin:0;display:grid;gap:0}
+.pc dl div{display:grid;grid-template-columns:minmax(0,7.5em) 1fr;gap:10px;padding:8px 0;border-top:1px solid var(--line);font-size:15px}
+.pc dt{color:var(--mute)}.pc dd{margin:0}
+.lvls{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.lvls span{background:var(--card);border-radius:8px;padding:2px 8px;font-weight:600;font-size:14px}
+.ok8{color:light-dark(#1d6b3a,#7fd49b)}.soon8{color:light-dark(#8a4b0f,#f0b46a)}
+</style>
+<style>
+.chips5{display:flex;flex-wrap:wrap;gap:8px}.chips5 span{border:1.5px solid var(--line);border-radius:999px;padding:6px 12px;font-weight:600;font-size:14.5px}
+.mkchips{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:10px}
+.mkchip{display:grid;gap:2px;text-align:left;border:1.5px solid var(--wood);background:light-dark(#fbf0e2,#2b2216);color:inherit;border-radius:12px;padding:8px;font:12px Inter,system-ui,sans-serif;cursor:pointer;min-height:44px}
+.mkchip b{font:700 14px 'Space Grotesk',sans-serif}
+.mkchip.soon{border-style:dashed;border-color:var(--line);background:transparent;color:var(--mute)}.mkchip.soon b{color:var(--ink)}
+.who3{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.who3 li{display:grid;gap:2px;color:#e9dcc8;font-size:15px;border-left:3px solid #e2a25a;padding-left:12px}.who3 b{color:#fff;font-size:16px}
+</style>
+<section class="band" id="why">
+<h2>The ability is already there.</h2>
+<p class="lead">Every child already senses how things fit, hold and move. We give them real tools, real materials and the space to act on it, then step back.</p>
+<div class="chips5"><span>Spatial reasoning</span><span>How things hold</span><span>Materials</span><span>Making for people</span><span>Trying again</span></div>
+</section>
+
 <section class="band" id="how">
 <h2>How it works.</h2>
-<p class="lead">Three steps from an idea to something real your child made, with the people around you.</p>
+<p class="lead">From an idea to something real your child made, with the people around you.</p>
 <div class="flow" role="list">
 
-<a class="fnode" href="#chat" role="listitem"><span class="fnum">1</span><span><h3>What do you want to <s class="strike" aria-hidden="true">learn</s><span class="sr">not just learn, but </span> do?</h3>
-<p>Tell us about your child and what they love. Pick something real to make together, like a writing desk.</p><span class="go">Ask what to make</span></span></a>
+<div class="fnode" role="listitem" style="cursor:default"><span class="fnum">1</span><span><h3>What do you want to <s class="strike" aria-hidden="true">learn</s><span class="sr">not just learn, but </span> do?</h3>
+<p>Pick something real your child will use every day.</p>
+<span class="mkchips"><button type="button" class="mkchip" data-path="wood"><b>Writing desk</b>Ready</button><button type="button" class="mkchip soon" data-path="knit"><b>Chunky scarf</b>Coming soon</button><button type="button" class="mkchip soon" data-path="clay"><b>Clay pen holder</b>Coming soon</button></span></span></div>
 <svg class="flink" viewBox="0 0 24 48" aria-hidden="true"><path class="fl" d="M12 2V38"/><path d="M5 33l7 9 7-9"/></svg>
-<button type="button" class="fnode" data-path="wood" role="listitem"><span class="fnum">2</span><span><h3>Make the plan with us, and customize it.</h3>
-<p>Shape it to your child: size, slope, finish, and how much they do. You get a real engineering plan, free.</p><span class="go">Customize a build kit</span></span></button>
+<a class="fnode" href="#design" role="listitem"><span class="fnum">2</span><span><h3>Make the plan with us, and customize it.</h3>
+<p>Talk it through with our guide, or choose the options yourself: size, slope, finish. You get a real engineering plan, free.</p><span class="go">Design a build kit</span></span></a>
 <svg class="flink" viewBox="0 0 24 48" aria-hidden="true"><path class="fl" d="M12 2V38"/><path d="M5 33l7 9 7-9"/></svg>
 <div class="fnode" role="listitem" style="cursor:default"><span class="fnum">3</span><span><h3>Get the build kit locally, from your community.</h3>
 <p>And if not, get it from us.</p></span></div>
@@ -159,103 +189,24 @@ button,input,select{font:inherit;color:inherit}
 <h4>If not, get it from us</h4><p>Pick how much you want to do:</p>
 <ol class="flv"><li><b>Level 1</b> We cut, you assemble</li><li><b>Level 2</b> We mark, you cut and assemble</li><li><b>Level 3</b> Get the print from us; you cut and fix</li></ol><span class="go">Ask us for a build kit</span></button>
 </div>
+<svg class="flink" viewBox="0 0 24 48" aria-hidden="true"><path class="fl" d="M12 2V38"/><path d="M5 33l7 9 7-9"/></svg>
+<a class="fnode" href="#progress" role="listitem"><span class="fnum">4</span><span><h3>Build it together.</h3>
+<p>Every step has a short <b>Watch how</b>. Then the phone goes away and the hands take over.</p><span class="go">See the build steps</span></span></a>
 </div>
 </section>
 
 <section class="band mkhero" id="meet">
+<p class="q" style="color:#e2a25a">Who teaches</p>
 <h2 style="color:#fff">Meet the <s class="strike" aria-hidden="true">makers</s> <span class="sr">not just makers, but </span>educators.</h2>
-<p class="lead">The carpenter down the road. The potter at the edge of town. The grandmother who knits. The farmer who grows your food. They make real things with their hands, and they are the teachers the world needs right now. So we call them what they are: educators. We help your family find them, and help them teach.</p>
-<div class="cta"><a class="btn" href="#makers">Find educators near you</a><a class="btn ghost" href="#makers?join" style="color:#fff;border-color:#e2a25a">Become an educator</a></div>
-</section>
-
-<section class="band" id="why">
-<h2>The ability is already there.</h2>
-<p class="lead">Every child already carries an instinct for how things fit, hold and move. We don't need to put it there. A parent's job — and ours — is to give them the tools, the materials and the space to act on it.</p>
-<p style="font-weight:600">Already in them</p>
-<div class="skills">
-<div><b>Spatial reasoning</b><span>Seeing how parts meet before they touch.</span></div>
-<div><b>How things hold</b><span>Sensing how a joint, a knot or a fixing keeps things together.</span></div>
-<div><b>Materials</b><span>Feeling how wood, yarn and clay push back.</span></div>
-<div><b>Making for people</b><span>Shaping things around the body that will use or wear them.</span></div>
-<div><b>Trying again</b><span>Undoing, adjusting and fixing instead of giving up.</span></div>
-</div>
-<p style="font-weight:600">What we add</p>
-<div class="steps">
-<div class="st"><i>1</i><p><b>Plans and real materials,</b> prepared by a local educator so they're safe to use.</p></div>
-<div class="st"><i>2</i><p><b>An environment to act in</b> — a bench at home, a local educator's workshop, a day at the farm.</p></div>
-<div class="st"><i>3</i><p><b>Light guidance.</b> We help with the basics — a first desk, a first scarf, a first pot — and keep it simple, never overloading them with complex projects. Then we step back. What they make next is up to them.</p></div>
-</div>
-</section>
-
-<style>
-.pcards{display:grid;gap:14px}
-.pc{background:var(--bg);color:var(--ink);border-radius:18px;padding:18px;display:grid;gap:12px}
-.pc header{display:grid;grid-template-columns:64px 1fr;gap:14px;align-items:center}
-.pc header svg{width:64px;height:64px}
-.pc h3{font-size:24px}
-.pc .st8{font-size:13px;font-weight:600}
-.pc dl{margin:0;display:grid;gap:0}
-.pc dl div{display:grid;grid-template-columns:minmax(0,7.5em) 1fr;gap:10px;padding:8px 0;border-top:1px solid var(--line);font-size:15px}
-.pc dt{color:var(--mute)}.pc dd{margin:0}
-.lvls{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
-.lvls span{background:var(--card);border-radius:8px;padding:2px 8px;font-weight:600;font-size:14px}
-.ok8{color:light-dark(#1d6b3a,#7fd49b)}.soon8{color:light-dark(#8a4b0f,#f0b46a)}
-</style>
-<section class="band woodband" id="paths">
-<h2>Choose a path.</h2>
-<p class="lead">Three ways in. Each one starts with something your child will use or wear every day — and each grows in three levels, from simple to shaped.</p>
-<div class="pcards">
-
-<article class="pc">
-<header><svg viewBox="0 0 64 64" fill="none" stroke="#c9822f" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M8 26L56 16M8 32L56 22M14 31v25M50 23v33"/></svg><div><h3>Wood</h3><p class="st8 ok8">Plans ready</p></div></header>
-<dl>
-<div><dt>First make</dt><dd>A writing desk for study, drawing and reading</dd></div>
-<div><dt>Levels</dt><dd class="lvls"><span>Flat</span>→<span>Slope</span>→<span>Curve</span></dd></div>
-<div><dt>They practise</dt><dd>Angles, balance, fitting joints until they sit flush</dd></div>
-<div><dt>Setup</dt><dd>A table or floor space; a little sanding dust</dd></div>
-</dl>
-<button class="btn" type="button" data-path="wood">Customize a desk</button>
-</article>
-
-<article class="pc">
-<header><svg viewBox="0 0 64 64" fill="none" stroke="#c9822f" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M16 50L44 10M48 50L20 10"/><path d="M8 54c8-6 16 6 24 0s16 6 24 0" /></svg><div><h3>Knit</h3><p class="st8 soon8">Coming soon · join the list</p></div></header>
-<dl>
-<div><dt>First make</dt><dd>A chunky scarf they designed and can wear</dd></div>
-<div><dt>Levels</dt><dd class="lvls"><span>Flat</span>→<span>Tube</span>→<span>Shape</span></dd></div>
-<div><dt>They practise</dt><dd>Rhythm, counting, tension, measuring a body, picking colours</dd></div>
-<div><dt>Setup</dt><dd>Anywhere — sofa, car, park. No mess</dd></div>
-</dl>
-<button class="btn ghost" type="button" data-path="knit">See the plan &amp; join</button>
-</article>
-
-<article class="pc">
-<header><svg viewBox="0 0 64 64" fill="none" stroke="#c9822f" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M14 18h36l-4 36H18z"/><path d="M15 28h34M16 38h32M17 47h30" stroke-opacity=".5"/></svg><div><h3>Clay</h3><p class="st8 soon8">Coming soon · join the list</p></div></header>
-<dl>
-<div><dt>First make</dt><dd>A pinch-pot pen holder for their desk</dd></div>
-<div><dt>Levels</dt><dd class="lvls"><span>Pinch</span>→<span>Coil</span>→<span>Slab</span></dd></div>
-<div><dt>They practise</dt><dd>Symmetry, wall thickness, joining pieces, how drying changes a material</dd></div>
-<div><dt>Setup</dt><dd>A wipeable table; messy hands. Air-dry clay, no kiln</dd></div>
-</dl>
-<button class="btn ghost" type="button" data-path="clay">See the plan &amp; join</button>
-</article>
-
-</div>
-</section>
-
-<section class="band" id="educators">
-<h2>Learn from the educators.</h2>
-<p class="lead">The best teachers are people who make things for a living, and many of them live near you.</p>
-<div class="three">
-<div><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21h18M5 21V10l7-5 7 5v11"/><path d="M9 21v-6h6v6"/></svg><div><h3>Educators in your community</h3><p>Carpenters, potters, farmers and knitters near you, teaching in their workshop, yard or farm. We give them the plans and a short teaching guide for each make. A parent always stays with the child.</p></div></div>
-<div><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="13" height="11" rx="2"/><path d="M16 9l5-3v10l-5-3"/><path d="M7 20h5"/></svg><div><h3>Our own team, online</h3><p>Where no local educator is near, our team guides your child in live online sessions, before and after bench time. A real person, not a recorded video.</p></div></div>
-<div><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 20l6-9 4 5 3-4 7 8z"/><circle cx="17" cy="6" r="2.5"/></svg><div><h3>Workshops at our farm</h3><p>Children come to our farm in Coimbatore to make things outdoors, alongside other children. <a href="#contact" style="font-weight:600;color:var(--ink)">Contact us to visit</a></p></div></div>
-</div>
+<p class="lead">The carpenter down the road, the potter at the edge of town, the farmer who grows your food. They make real things with their hands, and they are the teachers the world needs right now.</p>
+<ul class="who3"><li><b>Near you</b>In their workshop, yard or farm. A parent always stays.</li><li><b>Our team, online</b>Where no one is nearby. A real person, not a video.</li><li><b>Our farm</b>Make things outdoors in Coimbatore, with other children.</li></ul>
+<div class="cta"><a class="btn" href="#makers">Find educators near you</a><a class="btn ghost" href="#makers?join" style="color:#fff;border-color:#e2a25a">Become an educator</a><a class="btn ghost" href="#contact" style="color:#fff;border-color:#e2a25a">Contact us &amp; the farm</a></div>
 </section>
 
 <section class="band blueband">
 <h2>Knowledge that stays in the neighbourhood.</h2>
-<p class="lead">Families and educators who live near each other form small communities — showing their work, fixing everyday things together, and keeping practical know-how alive where they live. Many small communities, each one close.</p>
-<div class="cta"><button class="btn" type="button" id="goPaths2">Customize a build kit</button><a class="btn ghost" href="#progress" style="color:#fff">Track a build</a></div>
+<p class="lead">Families and educators near each other form small, close communities: showing their work, fixing everyday things together, keeping know-how alive where they live.</p>
+<div class="cta"><a class="btn" href="#design">Design a build kit</a></div>
 </section>
 </main>
 
@@ -645,8 +596,6 @@ function desk(level,color,name,big){
  s+=`<g font-family="Inter" font-size="12" fill="currentColor" fill-opacity=".85"><text x="40" y="${(fy+g)/2+4}">${fl?'10"':'8"'}</text><text x="292" y="${(ry+g)/2+4}">10"</text></g>`;
  return s;
 }
-['goPaths','goPaths2'].forEach(i=>$(i).onclick=()=>$('paths').scrollIntoView({behavior:'smooth'}));
-$('goWhy').onclick=()=>$('why').scrollIntoView({behavior:'smooth'});
 $('buildDesk').setAttribute('viewBox','0 0 360 180');
 
 function opt(list,key,price){

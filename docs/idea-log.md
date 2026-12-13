@@ -23,6 +23,7 @@ Design: [ecosystem.md](ecosystem.md).
 
 | Idea | Status | Notes |
 | --- | --- | --- |
+| **A shorter home page** | Built | Seven sections cut to five, in tab order: why (hero, "the ability is already there"), what and how (the flow chart, now four steps with the makes in step 1 and "Build it together" as step 4), who (one educators section: near you, our team online, our farm), and community. The path cards and the second educators section are gone; their content lives in the flow chart and Educators. |
 | **Why, what, how, who** | Built | Each tab opens with its question, a small line above the heading: Home *Why make things?*, Design *What will you make?*, Build *How to build it*, Educators *Who teaches*. Kept out of the tab labels so the tab bar stays plain. A parent's journey in four questions; usable in the pitch too. |
 | **Four tabs: Home, Design, Build, Educators** | Built | Ask and Customize merged into **Design**: one place to design the build kit, by talking to the guide or by choosing options, with a switch at the top. Educators moved to the right end and now holds Contact us and "Make it at the farm"; the top-bar Contact button is gone. |
 | **Explainer for every build step** | Built (animations); videos to come | The Build tab ("Build your kit") is for families who already have their build kit. Each of the 7 steps has **Watch how**: a short looping animation (like a GIF) and three plain steps. Real videos can be added per step in config.js (`LBM_VIDEOS`) and show as "Watch the video". |
