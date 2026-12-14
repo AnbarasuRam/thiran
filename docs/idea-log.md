@@ -25,6 +25,7 @@ Design: [ecosystem.md](ecosystem.md).
 
 | Idea | Status | Notes |
 | --- | --- | --- |
+| **Keep it simple: three tabs** | Built | Home (what we do) · **Idea → Spec → Maker** in the middle · **Who we are** on the right. The middle tab's icon is a bulb → a spec sheet → a maker, with arrows, and inside it the same three steps lead the way. The Idea step joins the conversation and the design in one place: the 3D workbench on top, the guide's conversation under it, and its message box pinned at the bottom of the screen; both work on the same design. Spec is the maker spec; Maker is sending it to a maker near you. Who we are says who we are (a small team in Coimbatore with a farm near Annur), then contact and the farm, then finding and joining makers. The separate Build tab and the writing desk configurator left the tabs (their old links still open). |
 | **Plans and templates are free for now** | Adopted | Level 3 (the full-size printed plan and templates, you cut and fix) costs nothing initially. The suggested price for it is ₹0 and the app and guide say "free for now". |
 | **A child's age is optional** | Built | Sign-up forms ask for a child's age only as an option ("Prefer not to say" is the default, and "No child, it's for me" is a choice). The guide still asks height, never age. Farm visits can have no children coming. |
 | **The farm is near Annur** | Adopted | Say "our farm near Annur, Coimbatore" wherever the farm is mentioned. |

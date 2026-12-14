@@ -80,7 +80,7 @@ button,input,select{font:inherit;color:inherit}
 <path class="late" d="M330 75V200M324 75H336M324 200H336" stroke="#e2a25a"/>
 <circle class="late" cx="300" cy="40" r="14" stroke="#e2a25a"/><path class="late" d="M300 20V60M280 40H320" stroke="#e2a25a" stroke-opacity=".6"/>
 </svg>
-<div class="cta"><a class="btn" href="#chat">Start with your idea</a><a class="btn ghost" href="#makers" style="color:#fff">Find makers near you</a></div>
+<div class="cta"><a class="btn" href="#idea">Start with your idea</a><a class="btn ghost" href="#makers?find" style="color:#fff">Find makers near you</a></div>
 </section>
 
 <style>
@@ -170,7 +170,7 @@ button,input,select{font:inherit;color:inherit}
 <p>A shelf for the corner, a desk for your daughter, a stool for the shop. Tell the guide, or start from a ready design.</p>
 <span class="mkchips"><button type="button" class="mkchip" data-preset="desk"><b>Writing desk</b>Ready design</button><button type="button" class="mkchip" data-preset="shelf"><b>Book shelf</b>Ready design</button><a class="mkchip" href="#chat" style="text-decoration:none"><b>My own idea</b>Ask the guide</a></span></span></div>
 <svg class="flink" viewBox="0 0 24 48" aria-hidden="true"><path class="fl" d="M12 2V38"/><path d="M5 33l7 9 7-9"/></svg>
-<a class="fnode" href="#design" role="listitem"><span class="fnum">2</span><span><h3>Build the spec with us.</h3>
+<a class="fnode" href="#idea" role="listitem"><span class="fnum">2</span><span><h3>Build the spec with us.</h3>
 <p>Design it in 3D with the guide or by hand, test that it holds, and get the complete spec: every material, the tools, the process step by step, full-size templates and a build video. Free.</p><span class="go">Design it</span></span></a>
 <svg class="flink" viewBox="0 0 24 48" aria-hidden="true"><path class="fl" d="M12 2V38"/><path d="M5 33l7 9 7-9"/></svg>
 <div class="fnode" role="listitem" style="cursor:default"><span class="fnum">3</span><span><h3>Build it with your community, or become the maker.</h3>
@@ -206,7 +206,7 @@ button,input,select{font:inherit;color:inherit}
 <section class="band blueband">
 <h2>Knowledge that stays in the neighbourhood.</h2>
 <p class="lead">People and makers near each other form small, close communities: building what they need, fixing everyday things together, keeping know-how alive where they live. Children grow up making things too.</p>
-<div class="cta"><a class="btn" href="#chat">Start with your idea</a></div>
+<div class="cta"><a class="btn" href="#idea">Start with your idea</a></div>
 </section>
 </main>
 
@@ -396,16 +396,7 @@ a.chip{display:inline-flex;align-items:center;color:var(--ink);text-decoration:n
 .cbox{position:sticky;bottom:calc(64px + env(safe-area-inset-bottom));display:grid;grid-template-columns:1fr auto;gap:8px;padding:10px 0;background:var(--bg)}
 .cbox textarea{resize:none;min-height:48px;max-height:120px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);padding:12px;font:inherit;font-size:16px}
 </style>
-<main class="view" id="v-chat">
-<section class="sec">
-<p class="q" style="margin:0">What will you make?</p>
-<div class="segslot"></div>
-<div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><p class="small" id="cintro" style="margin:0">Tell the guide your idea. It designs it with you in 3D and makes the spec to build it.</p><button class="chip" id="cnew" type="button" style="white-space:nowrap;flex:none">New chat</button></div>
-<div id="cdes" class="cdes" hidden></div>
-<div id="clog" class="clog" aria-live="polite"></div>
-<form id="cbox" class="cbox"><label class="f" style="display:contents"><span hidden>Message</span><textarea id="cin" rows="1" placeholder="Tell me about your child…"></textarea></label><button class="btn" id="csend" type="submit">Send</button></form>
-</section>
-</main>
+
 
 <style>
 .ksvg{width:100%;height:auto;display:block;background:light-dark(#fbf8f1,#141c26);border:1.5px solid var(--line);border-radius:10px;margin:6px 0}
@@ -420,12 +411,29 @@ a.chip{display:inline-flex;align-items:center;color:var(--ink);text-decoration:n
 .kprog{color:var(--mute);font-size:14px}.chip[disabled]{opacity:.55;cursor:default}
 </style>
 
-<main class="view" id="v-sim">
+<style>
+.isteps{display:flex;align-items:center;justify-content:center;gap:4px;margin:0 0 4px}
+.isteps a{display:grid;justify-items:center;gap:2px;min-width:72px;padding:8px 10px;border-radius:14px;border:1.5px solid var(--line);color:var(--mute);text-decoration:none;font-weight:600;font-size:13px}
+.isteps a svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.isteps a[aria-current]{border-color:var(--wood);background:light-dark(#fbf0e2,#2b2216);color:var(--ink)}.isteps a[aria-current] svg{stroke:#c9822f}
+.isteps .iarr{width:20px;height:20px;fill:none;stroke:#c9822f;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.ihead{font-size:28px;line-height:1.15;margin:6px 0 0}.ihead2{font-size:22px;margin:0}
+.ichat{display:grid;gap:10px;border-top:1.5px solid var(--line);padding-top:16px;margin-top:6px}
+</style>
+<main class="view" id="v-idea">
 <section class="sec">
-<p class="q" style="margin:0">What will you make?</p>
 <div class="segslot"></div>
-<p class="small" style="margin:0">Build it board by board, in millimetres, or <a href="#chat">ask the guide</a> to build it with you: it works on this same design. When it holds, make the maker spec. Cutting and drilling are always done by an adult.</p>
+<h1 class="ihead">Turn your idea into a spec.</h1>
+<p class="small" style="margin:0">Talk it through with the guide, or shape it by hand on the 3D workbench: both work on the same design. When it holds, make the spec.</p>
 <div id="simroot"></div>
+<div class="ichat" id="ichat">
+<h2 class="ihead2">Talk to the guide</h2>
+<div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><p class="small" id="cintro" style="margin:0">Tell the guide your idea. It shapes the design above with you.</p><button class="chip" id="cnew" type="button" style="white-space:nowrap;flex:none">New chat</button></div>
+<div id="cdes" class="cdes" hidden></div>
+<div id="clog" class="clog" aria-live="polite"></div>
+
+</div>
+<form id="cbox" class="cbox"><label class="f" style="display:contents"><span hidden>Message</span><textarea id="cin" rows="1" placeholder="What would you like to build?"></textarea></label><button class="btn" id="csend" type="submit">Send</button></form>
 </section>
 </main>
 
@@ -474,6 +482,7 @@ details.spsec{border-top:1.5px solid var(--line);padding-top:10px}details.spsec 
 </style>
 <main class="view" id="v-spec">
 <section class="sec">
+<div class="segslot noprint"></div>
 <div id="specroot"></div>
 </section>
 </main>
@@ -588,28 +597,12 @@ textarea.t{min-height:84px;resize:vertical;font:inherit}
 <ellipse cx="180" cy="94" rx="40" ry="8"/><path d="M160 94c-6-22 4-40 20-44 16 4 26 22 20 44"/><path d="M172 50c0-6 4-10 8-10s8 4 8 10"/>
 <path d="M262 100l40-70M286 100l-26-70"/><path d="M250 104c12-8 24 6 36 0s24 6 36 0" stroke-opacity=".7"/>
 </svg>
-<p class="q" style="color:#e2a25a">Who builds</p>
-<h1>Meet the makers near you.</h1>
-<p class="lead">Carpenters, potters, knitters, farmers and small workshops: people who make real things with their hands. Bring them your spec, and they help you build it or build it for you. Many of them live just down the road.</p>
-<div class="cta"><a class="btn" href="#makers" id="goFind">Find makers near you</a><a class="btn ghost" href="#makers" id="goJoin" style="color:#fff;border-color:#e2a25a">Become a maker</a><a class="btn ghost" href="#contact" style="color:#fff;border-color:#e2a25a">Contact us &amp; the farm</a></div>
+<p class="q" style="color:#e2a25a">Who we are</p>
+<h1>Real people, a real workshop, a real farm.</h1>
+<p class="lead">We're Learning by Making, a small team in Coimbatore with a farm near Annur. We design, build and test what we put here ourselves: the writing desk was built and given to a child before it became a design in this app. Around us are the makers: carpenters, potters, knitters, farmers and small workshops who build from your spec, with you or for you.</p>
+<div class="cta"><a class="btn" href="#contact">Contact us</a><a class="btn ghost" href="#makers?find" style="color:#fff;border-color:#e2a25a">Find makers near you</a><a class="btn ghost" href="#makers?join" style="color:#fff;border-color:#e2a25a">Join as a maker</a></div>
 </section>
 
-<section class="sec" id="mkFind">
-<h2 style="font-size:26px">Find makers near you</h2>
-<form id="mfind" class="row2" novalidate style="align-items:end">
-<label class="f">Your PIN code<input class="t" name="pin" inputmode="numeric" maxlength="6" autocomplete="postal-code" placeholder="e.g. 641004"></label>
-<label class="f">Craft<select class="t" name="craft"><option value="">Any craft</option><option value="wood">Woodwork</option><option value="clay">Pottery</option><option value="knit">Knitting</option><option value="farm">Farming</option></select></label>
-<p class="err" role="alert" style="grid-column:1/-1;margin:0"></p>
-<button class="btn" type="submit" style="grid-column:1/-1">Find makers</button>
-</form>
-<div id="mlist" style="display:grid;gap:10px"></div>
-</section>
-
-<section class="sec" id="mkJoin" style="border-top:1.5px solid var(--line)">
-<h2 style="font-size:26px">Do you make things with your hands? Join as a maker.</h2>
-<p>A carpenter, a potter, a knitter, a farmer, a workshop: people near you have ideas and specs, and need someone to help build them. We send you the complete spec (materials, process, templates) and introduce you to people near you.</p>
-<div id="mjoinBox"></div>
-</section>
 <section class="band farm" id="farm">
 <svg class="land" viewBox="0 0 360 170" role="img" aria-label="Illustration of the farm: hills behind, coconut palms, a workshop shed and children's worktables under the open sky">
 <rect width="360" height="170" fill="#f3c98b"/>
@@ -627,7 +620,25 @@ textarea.t{min-height:84px;resize:vertical;font:inherit}
 <p class="lead">We're not only an app. We're people who make things, on a real farm near Annur, Coimbatore: open sky, real tools, and people of every age building side by side. Come and see us before you decide anything.</p>
 <dl class="csheet" id="farmSheet" aria-label="Farm contact sheet"></dl>
 <div id="farmForm"></div>
-<p style="color:#dcefdc;font-size:14px;margin:0">Asked us for a build kit? <a href="#orders" style="color:#fff;font-weight:600">See your requests</a></p>
+<p style="color:#dcefdc;font-size:14px;margin:0">Sent us a spec or a request? <a href="#orders" style="color:#fff;font-weight:600">See your requests</a></p>
+</section>
+<section class="sec" id="mkFind">
+<p class="q" style="margin:0">Who builds</p>
+<h2 style="font-size:26px">Find makers near you</h2>
+<p style="margin:0">Carpenters, potters, knitters, farmers and small workshops. Bring them your spec, and they help you build it or build it for you.</p>
+<form id="mfind" class="row2" novalidate style="align-items:end">
+<label class="f">Your PIN code<input class="t" name="pin" inputmode="numeric" maxlength="6" autocomplete="postal-code" placeholder="e.g. 641004"></label>
+<label class="f">Craft<select class="t" name="craft"><option value="">Any craft</option><option value="wood">Woodwork</option><option value="clay">Pottery</option><option value="knit">Knitting</option><option value="farm">Farming</option></select></label>
+<p class="err" role="alert" style="grid-column:1/-1;margin:0"></p>
+<button class="btn" type="submit" style="grid-column:1/-1">Find makers</button>
+</form>
+<div id="mlist" style="display:grid;gap:10px"></div>
+</section>
+
+<section class="sec" id="mkJoin" style="border-top:1.5px solid var(--line)">
+<h2 style="font-size:26px">Do you make things with your hands? Join as a maker.</h2>
+<p>A carpenter, a potter, a knitter, a farmer, a workshop: people near you have ideas and specs, and need someone to help build them. We send you the complete spec (materials, process, templates) and introduce you to people near you.</p>
+<div id="mjoinBox"></div>
 </section>
 </main>
 
@@ -635,17 +646,16 @@ textarea.t{min-height:84px;resize:vertical;font:inherit}
 <!-- TABS -->
 <style>
 nav.tabs{position:fixed;left:0;right:0;bottom:0;background:var(--bg);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom);z-index:10}
-nav.tabs div{max-width:560px;margin:0 auto;display:grid;grid-template-columns:repeat(5,minmax(0,1fr))}
+nav.tabs div{max-width:560px;margin:0 auto;display:grid;grid-template-columns:1fr 1.7fr 1fr}
+nav.tabs svg.trio{width:72px;height:24px}
 nav.tabs a{display:grid;justify-items:center;gap:2px;padding:10px 0 8px;font-size:11.5px;color:var(--mute);text-decoration:none;min-height:56px}
 nav.tabs a.on{color:var(--ink);font-weight:600}nav.tabs a.on svg{stroke:#c9822f}
 nav.tabs svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 </style>
 <nav class="tabs" aria-label="Main"><div>
 <a href="#home" data-t="home"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 11l9-7 9 7M5 10v10h14V10"/></svg>Home</a>
-<a href="#design" data-t="design"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M14 6l4 4M4 20l3-1 11-11-2-2L5 17z"/></svg>Design</a>
-<a href="#spec" data-t="spec"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 12h7M9 16h7"/></svg>Spec</a>
-<a href="#progress" data-t="progress"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="6" cy="6" r="2"/><circle cx="6" cy="18" r="2"/><circle cx="18" cy="12" r="2"/><path d="M8 6h3l5 5M8 18h3l5-5"/></svg>Build</a>
-<a href="#makers" data-t="makers"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="9" cy="7" r="3"/><path d="M3 20c0-3.5 2.7-6 6-6s6 2.5 6 6"/><path d="M15 4l5 5-2 2-5-5zM16.5 10.5L21 15"/></svg>Makers</a>
+<a href="#idea" data-t="idea" class="tmid"><svg aria-hidden="true" viewBox="0 0 76 24" class="trio"><path d="M10 18h4M10.5 21h3"/><path d="M12 4a5 5 0 0 0-3 9c.5.4.8 1 .8 1.7h4.4c0-.7.3-1.3.8-1.7A5 5 0 0 0 12 4z"/><path d="M20 12h6M24 9.5l2.5 2.5L24 14.5" stroke-opacity=".7"/><path d="M32 4h8l3.5 3.5V20H32z"/><path d="M39.5 4v4h4M34.5 12h6M34.5 15.5h6"/><path d="M48 12h6M52 9.5l2.5 2.5L52 14.5" stroke-opacity=".7"/><circle cx="64" cy="8" r="3"/><path d="M58.5 20c0-3.2 2.5-5.5 5.5-5.5s5.5 2.3 5.5 5.5"/></svg>Idea → Spec → Maker</a>
+<a href="#makers" data-t="makers"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20c0-3.5 2.7-6 6-6s6 2.5 6 6M15 14.6c3 0 6 1.9 6 5.4"/></svg>Who we are</a>
 </div></nav>
 </div>
 
@@ -809,7 +819,7 @@ function specReqHtml(){const R=window.__specReqs?window.__specReqs():[];return R
 function renderOrders(){
  const sr=specReqHtml();
  if(!orders.length&&sr){$('olist').innerHTML=sr;return}
- if(!orders.length){$('olist').innerHTML=`<div class="empty"><p>No build kit requests yet.</p><a class="btn" href="#build">Customize a build kit</a></div>`;return}
+ if(!orders.length){$('olist').innerHTML=`<div class="empty"><p>No build kit requests yet.</p><a class="btn" href="#idea">Start with your idea</a></div>`;return}
  $('olist').innerHTML=sr+orders.map(o=>`<div class="ord"><div style="display:flex;justify-content:space-between;gap:10px"><h3>${esc(o.kid)}'s ${esc(KIT.find(k=>k.id===o.cfg.kit).n.toLowerCase())}</h3></div>
  <p class="small">${o.cfg.design?esc(designText(o.cfg.design))+' · ':''}${esc(o.id)} · ${esc(o.date)} · ${esc(lvl(o.cfg.ease))} · ${esc(FIN.find(f=>f.id===o.cfg.finish).n)}${o.cfg.qty>1?' · ×'+o.cfg.qty:''} · to ${esc(o.city)}${o.monthly?' · monthly plan':''}</p>
  <div class="track">${STAT.map((s,i)=>`<div class="${i<=o.status?'ok':''}">${s}</div>`).join('')}</div>
@@ -1186,7 +1196,7 @@ function cardHtml(c,i){
   return `<div class="ccard"><b>${esc(c.state.brief.object||'Your design')} · side view</b>${KA.svg(c.state)}<p class="ktest k-${esc(t.status||'empty')}">${esc(t.headline||'')}</p>
   ${(t.issues||[]).slice(0,3).map(x=>`<p class="small">${x.level==='fail'?'✗':'!'} ${esc(x.text)}</p>`).join('')}
   <p class="small kkey"><span class="ksw kok"></span>strong<span class="ksw kwarn"></span>working hard<span class="ksw kbad"></span>breaks · ■ internal joint · ● screw</p>
-  ${window.SimEngine&&c.state.pieces.length?`<div class="cbtns"><button type="button" class="chip" data-sim="${i}">Open in the 3D simulator</button></div>`:''}</div>`}
+  ${window.SimEngine&&c.state.pieces.length?`<div class="cbtns"><button type="button" class="chip" data-sim="${i}">Open on the workbench</button></div>`:''}</div>`}
  if(c.type==='kspec'){const k=c.spec,mm=v=>Math.round(v);
   return `<div class="ccard kspec"><b>Build kit spec · ${esc(k.title)}</b><p class="small">${esc(k.test.headline)}</p>
   <details open><summary>Cut list</summary><ul class="small">${k.cut.map(x=>`<li><b>${esc(x.name)}${x.qty>1?' ×'+x.qty:''}</b>: ${mm(x.length)} long, ${mm(x.width)} × ${mm(x.thickness)} mm; ${esc(x.ends)}</li>`).join('')}</ul></details>
@@ -1200,14 +1210,14 @@ function cardHtml(c,i){
 function renderChat(){
  const empty=!chatLog.length;
  const live=LIVE();
- $('cintro').textContent=live==='kit'?'Design it together in 3D, piece by piece: the same design as the Simulator, so you can change it by hand any time. Make the maker spec whenever you like.':'Tell the guide your idea. It designs it with you and makes the spec to build it.';
+ $('cintro').textContent=live==='kit'?'Design it together in 3D, piece by piece: the same design as the workbench above, so you can change it by hand any time. Make the maker spec whenever you like.':'Tell the guide your idea. It designs it with you and makes the spec to build it.';
  $('cin').placeholder='What would you like to build?';
  let h=live==='kit'?`<div class="bub bot">Hello! What would you like to build? Pick a design to start from, or tell me your idea. We'll shape it together in 3D: what it stands on, what steadies it, how the pieces join. I'll test it as we go, and whenever you're ready, you'll get a maker spec: every material, tool and step to build it, with a build video. Take it to a maker near you, build it yourself, or order the materials from us.</div>`
  :`<div class="bub bot">Hello! What's your idea? Tell me what you'd like to build, where it goes and who uses it. I'll design it with you, test that it holds, and make the spec to build it, with a maker near you or by yourself.</div>`;
  if(!live)h+=`<p class="small" style="justify-self:center;margin:4px 0 0">Example conversation</p>
  <div class="bub me" style="opacity:.85">I want a low shelf for the corner of my shop, about 80 cm wide, for heavy tins.</div>
  <div class="bub bot" style="opacity:.85">Let's start from the book shelf and widen it to 800 mm. With heavy tins, the middle shelf sags, so I've turned a rail on its edge under it. It now holds 60 kg. Shall I make the spec? A carpenter near you could cut it, or you can build it yourself with the list.</div>
- <div class="bub bot">The guide isn't live in this version yet, so you can't chat with it here. Meanwhile, <a href="#sim">start from a ready design in the Simulator</a> and make the spec, or <a href="#makers">find makers near you</a>.</div>`;
+ <div class="bub bot">The guide isn't live in this version yet, so you can't chat with it here. Meanwhile, <a href="#sim">start from a ready design on the workbench above</a> and make the spec, or <a href="#makers">find makers near you</a>.</div>`;
  chatLog.forEach((m,mi)=>{if(m.text)h+=`<div class="bub ${m.who}">${say(m.text)}</div>`;(m.cards||[]).forEach((c,ci)=>h+=cardHtml(c.type==='ask'&&(mi<chatLog.length-1||chatBusy)?{...c,old:1}:c,mi+':'+ci))});
  if(chatBusy&&live==='kit')h+=`<div class="bub bot"><span class="kprog" id="kprog">${esc(kitProgress||'Thinking…')}</span> <span id="kstream">${esc(kitStream)}</span> <button type="button" class="lnk" id="kstop">Stop</button></div>`;
  else if(chatBusy)h+=`<div class="bub bot typing" aria-label="Thinking"><i></i><i></i><i></i></div>`;
@@ -1375,8 +1385,6 @@ const SAMPLE_MAKERS=[
  {id:'s5',name:'Rajan',craft:'farm',craft_note:'Organic vegetables and coconut',area:'Thudiyalur',pin:'641034',about:'Families plant, water and harvest on a small plot, and see how compost is made.'},
  {id:'s6',name:'Meena',craft:'other',craft_note:'Bamboo and cane weaving',area:'Saibaba Colony',pin:'641011',about:'Weaves baskets and trays. Children make a small cane tray in one afternoon.'}];
 const sampleNear=(pin,craft)=>SAMPLE_MAKERS.filter(m=>m.pin.slice(0,3)===pin.slice(0,3)&&(!craft||m.craft===craft)).map(m=>({...m,same_pin:m.pin===pin,sample:true})).sort((a,b)=>b.same_pin-a.same_pin);
-$('goFind').onclick=e=>{e.preventDefault();$('mkFind').scrollIntoView({behavior:'smooth'})};
-$('goJoin').onclick=e=>{e.preventDefault();$('mkJoin').scrollIntoView({behavior:'smooth'})};
 function meetForm(m,pin,craft){const who=m?esc(m.name):`a local ${CRAFT[craft||'wood'][1]}`;
  return `<form class="ccard mmeet" data-mid="${m?m.id:''}" data-craft="${esc(m?m.craft:craft||'wood')}" data-pin="${esc(pin)}" novalidate><b>Ask to meet ${who}</b>
  <p class="small">We'll call you, then introduce you. Your number goes to the maker only after you agree, and a parent always stays with the child.</p>
@@ -1443,7 +1451,7 @@ function curDesign(){return window.SimUI?SimUI.current():null}
 function renderSpec(){
  stopSpec();specUrls.forEach(u=>URL.revokeObjectURL(u));specUrls=[];specBlobs=[];
  const root=$('specroot'),d=curDesign();
- if(!d||!MSP||!d.pieces.length){root.innerHTML=`<h2>Maker spec</h2><p>There's nothing to make a spec from yet. <a href="#sim">Pick a design in the Simulator</a> or <a href="#chat">ask the guide</a> to design one with you.</p>`;return}
+ if(!d||!MSP||!d.pieces.length){root.innerHTML=`<h2>Maker spec</h2><p>There's nothing to make a spec from yet. <a href="#sim">Pick a design on the workbench</a> or <a href="#chat">ask the guide</a> to design one with you.</p>`;return}
  const k=MSP.makeSpec(d,specMeta.name===d.name?specMeta:{}),n=k.counts;
  const lineTxt=['standing','sleeping','slanting','curve'].filter(x=>n[x]).map(x=>`${n[x]} ${x==='curve'?'curve':x+' line'}${n[x]>1?'s':''}`).join(', ');
  const O=BP.OPTIONS,po=BP.cleanOpts(packOpts);
@@ -1656,26 +1664,34 @@ function renderDesStrip(){
  SimUI.renderTo(box.querySelector('canvas'),d,{dark:isDark()});
 }
 if(window.SimUI)SimUI.onChange(()=>{if($('v-chat').classList.contains('on'))renderDesStrip()});
-const VIEWS=['home','chat','makers','build','sim','spec','checkout','done','orders','progress','plan'];
+const VIEWS=['home','idea','makers','build','spec','checkout','done','orders','progress','plan'];
 // Design = the guide (chat) and Customize in one tab. Without a connected guide, Design opens on Customize; the guide side says it isn't live yet.
-let designSeg=load('lbm-design','chat');
-function renderSeg(v){document.querySelectorAll('.segslot').forEach(el=>{el.innerHTML=`<nav class="dseg" aria-label="Design">${[['chat','Ask the guide'],['sim','Simulator'],['build','Writing desk']].map(([k,n])=>`<a href="#${k}" ${k===v?'aria-current="page"':''}>${n}</a>`).join('')}</nav>`})}
+const STEPS=[['idea','Idea','<path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/>'],['spec','Spec','<path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 12h7M9 16h7"/>'],['maker','Maker','<circle cx="9" cy="7" r="3"/><path d="M3 20c0-3.5 2.7-6 6-6s6 2.5 6 6"/><path d="M15 4l5 5-2 2-5-5zM16.5 10.5L21 15"/>']];
+function renderSeg(v){document.querySelectorAll('.segslot').forEach(el=>{el.innerHTML=`<nav class="isteps" aria-label="From idea to maker">${STEPS.map(([k,n,ic],i)=>`${i?'<svg class="iarr" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6"/></svg>':''}<a href="#${k}" ${k===v?'aria-current="step"':''}><svg viewBox="0 0 24 24" aria-hidden="true">${ic}</svg><span>${n}</span></a>`).join('')}</nav>`})}
 let simOn=0;
 function route(){
- const [hv,hq]=location.hash.slice(1).split('?');let v=hv;
- if(v==='design')v=designSeg;
+ const [hv,hq]=location.hash.slice(1).split('?');let v=hv,anchor=null;
+ // The middle tab: idea (the guide and the 3D workbench together) → spec → maker.
+ if(v==='design'||v==='chat'||v==='sim'){anchor=v==='chat'?'ichat':v==='sim'?'simroot':null;v='idea'}
+ if(v==='maker'){v='spec';anchor='sphand'}
  const toFarm=v==='contact';if(toFarm)v='makers';
  if(!VIEWS.includes(v))v='home';
- if(v==='chat'||v==='build'||v==='sim'){designSeg=v;save('lbm-design',v)}if(['chat','build','sim'].includes(v))renderSeg(v);if(v!=='spec')stopSpec();
+ if(v!=='spec')stopSpec();
  if(v==='plan'&&hq){const q=Object.fromEntries(new URLSearchParams(hq));planD=cleanDesign({...DDEF,...q})}
  if(v==='done'&&!orders.length)v='home';
  VIEWS.forEach(x=>$('v-'+x).classList.toggle('on',x===v));
- const tab=['chat','build','sim','checkout','done'].includes(v)?'design':v==='plan'?'progress':v;
+ if(v==='idea'||v==='spec'||v==='build')renderSeg(anchor==='sphand'?'maker':v==='build'?'idea':v);
+ const tab=v==='home'?'home':v==='makers'?'makers':'idea';
  document.querySelectorAll('nav.tabs a').forEach(a=>{a.classList.toggle('on',a.dataset.t===tab);a.toggleAttribute('aria-current',a.dataset.t===tab)});
- if(v==='build')renderPath();if(v==='checkout')lines();if(v==='orders'){renderOrders();refreshStatus()}if(v==='progress')renderProg();if(v==='plan'){renderPlan();if(/(^|&)print=1/.test(hq||''))setTimeout(print,400)}if(v==='chat')renderChat();if(v==='sim'&&window.SimUI){if(!simOn){SimUI.mount($('simroot'));simOn=1}SimUI.refresh()}if(v==='spec')renderSpec();if(v==='makers'){renderJoin();if(hq==='join')setTimeout(()=>$('mkJoin').scrollIntoView(),0);if(toFarm)setTimeout(()=>$('farm').scrollIntoView(),0)}
- renderOrders();if(!(v==='makers'&&(hq||toFarm)))window.scrollTo(0,0);
+ if(v==='build')renderPath();if(v==='checkout')lines();if(v==='orders'){renderOrders();refreshStatus()}if(v==='progress')renderProg();if(v==='plan'){renderPlan();if(/(^|&)print=1/.test(hq||''))setTimeout(print,400)}
+ if(v==='idea'){if(window.SimUI){if(!simOn){SimUI.mount($('simroot'));simOn=1}SimUI.refresh()}renderChat()}
+ if(v==='spec')renderSpec();
+ if(v==='makers'){renderJoin();if(hq==='join')setTimeout(()=>$('mkJoin').scrollIntoView(),0);if(hq==='find')setTimeout(()=>$('mkFind').scrollIntoView(),0);if(toFarm)setTimeout(()=>$('farm').scrollIntoView(),0)}
+ renderOrders();
+ if(anchor)setTimeout(()=>$(anchor)?.scrollIntoView(),0);else if(!(v==='makers'&&(hq||toFarm)))window.scrollTo(0,0);
 }
 addEventListener('hashchange',route);route();
+document.addEventListener('click',e=>{const a=e.target.closest('a[href^="#"]');if(a&&a.getAttribute('href')===location.hash)setTimeout(route,0)});
 }
 </script>
 </body>
