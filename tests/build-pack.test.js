@@ -1,4 +1,4 @@
-// Tests for the build kit pack (build-pack.js): everything to make a design, for the educator and the family.
+// Tests for the build kit pack (build-pack.js): everything to make a design, for the maker and the family.
 const test = require('node:test');
 const assert = require('node:assert');
 const S = require('../sim-engine.js');
@@ -29,15 +29,15 @@ test('hardware comes from the joints, with spares; hinges and runners for the ca
   assert.match(sc.qty, new RegExp(`\\(${n} \\+ spares\\)`));
 });
 
-test('the kit choices change who supplies what and what the educator does', () => {
+test('the kit choices change who supplies what and what the maker does', () => {
   const cut = pack('desk', { level: 'cut' }), plans = pack('desk', { level: 'print', hardware: false, tools: 'own' });
-  assert.ok(cut.buy.timber.every(t => t.by === 'educator'));
+  assert.ok(cut.buy.timber.every(t => t.by === 'maker'));
   assert.ok(plans.buy.timber.every(t => t.by === 'you'));
   assert.ok(plans.buy.hardware.every(t => t.by === 'you'));
   assert.ok(plans.buy.tools.some(t => /saw/i.test(t.what)), 'an adult at home needs a saw');
   assert.ok(!cut.buy.tools.some(t => /saw/i.test(t.what)), 'no saw needed at home when it comes cut');
-  assert.ok(cut.handover.educatorDoes.some(t => /^Cut \d+ piece/.test(t)));
-  assert.ok(!plans.handover.educatorDoes.some(t => /^Cut \d+ piece/.test(t)));
+  assert.ok(cut.handover.makerDoes.some(t => /^Cut \d+ piece/.test(t)));
+  assert.ok(!plans.handover.makerDoes.some(t => /^Cut \d+ piece/.test(t)));
   assert.ok(cut.handover.packing.some(x => /labelled pieces/.test(x.item)));
 });
 
@@ -58,4 +58,17 @@ test('the same design always has the same code, and a design code opens it again
   assert.strictEqual(back.pieces.length, d.pieces.length);
   assert.strictEqual(B.specCode(back), B.specCode(d));
   await assert.rejects(B.readDesignCode('hello'), /design code/);
+});
+
+test('anyone can build it; children are a mode with their own wording and safety', () => {
+  const d = S.template('stool'), spec = M.makeSpec(d);
+  const adults = B.makePack(d, spec, { builders: 'adults', people: 2 });
+  const kids = B.makePack(d, spec, { builders: 'children', people: 2 });
+  assert.ok(adults.learning.cards.every(c => c.child.startsWith('You:') && !c.adult && c.askLabel === 'Think about it'));
+  assert.ok(kids.learning.cards.every(c => c.child.startsWith('Children:') && c.adult.startsWith('The adult') && c.askLabel === 'Ask'));
+  const glasses = p => p.buy.safety.find(x => x.what === 'Safety glasses').qty;
+  assert.strictEqual(glasses(adults), '2');
+  assert.strictEqual(glasses(kids), '3');   // the adult too
+  assert.ok(spec.safety.some(s => /children never use saws or power tools/i.test(s)));
+  assert.strictEqual(B.cleanOpts({ children: 3 }).people, 3);   // older saved choices still work
 });

@@ -53,7 +53,7 @@ How much of the kit the family makes themselves. The parent decides; nothing is 
 - **Level 2: we mark, you cut and assemble.** Timber with every cut and hole marked. An adult saws on the lines; the child sands, fits and screws.
 - **Level 3: get the print from us, you cut and fix.** A full-size printed plan. The family gets timber locally; an adult cuts, the child fixes it together.
 
-Cutting is always done by an adult (a parent or a local educator). Kit levels are separate from the learning levels above (Flat → Slope → Curve).
+Cutting is always done by an adult (a parent or a local maker). Kit levels are separate from the learning levels above (Flat → Slope → Curve).
 
 ### Branch-and-merge build
 

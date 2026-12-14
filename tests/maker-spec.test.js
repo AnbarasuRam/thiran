@@ -60,7 +60,7 @@ test('the guide edits the 3D design all-or-nothing, by piece name', () => {
   const s = JSON.parse(A.stateForPrompt(r.design));
   assert.ok(s.pieces.every(p => p.box && p.box.length === 2));
   assert.ok(A.TOOLS.map(t => t.name).join() === 'ask_user,start_from,edit_design,test_design,make_maker_spec');
-  assert.match(A.RULES, /educator/);
+  assert.match(A.RULES, /maker/);
   assert.doesNotMatch(A.RULES, /\bprice\b(?! )/);
 });
 

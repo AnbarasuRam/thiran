@@ -1,41 +1,45 @@
 # Business plan
 
-Learning by Making is an ecosystem for learning by making, for children aged 7–11. Families design a make for their child in our app, then make it with the people around them: local carpenters, potters, farmers and knitters, who are the real teachers. Children learn how the physical world works by making things they use every day, and communities grow around the making.
+Learning by Making bridges the gap between an idea and a built thing. Everybody has ideas; few know how to turn one into something real: the exact design, whether it will hold, which materials and how much, which process, and who can help. We turn the idea into a complete **maker spec**, and people build it with the makers in their community, build it themselves, or order the materials and process from us.
 
-> **The central idea: an ecosystem for learning, rooted in local communities.** We are not the centre every family depends on; that wouldn't be sustainable. We provide designs, plans, learning materials and the guide, and we connect families with local makers. In order of preference, families:
-> 1. **Make it themselves, locally,** with our free plan and learning materials.
-> 2. **Get connected by us** with a local maker or vendor, if they can't find one.
-> 3. **Order a kit from us,** a quiet option that is never pushed.
+> **The central idea (adopted 14 December 2026): idea → spec → build.**
+> 1. **Bring your idea,** to the guide or from a ready design.
+> 2. **Build the spec with us:** a 3D design tested for strength, and the complete spec: materials, hardware, tools, safety, process, templates, step cards and a build video.
+> 3. **Build it with your community:** a carpenter, potter or workshop near you prepares and builds it with you, or you become the maker.
+> 4. **Order the materials and process from us,** if you'd rather. Then you're done.
 >
-> **The long view:** many small, close-knit communities, each with its own makers and families. Design: [ecosystem.md](ecosystem.md).
+> It replaces "the future of education" as our pitch: the problem is much wider than education. Learning still happens, because people build things themselves, and building with children is one mode with its own safety rules. Our design tool and spec builder revolve around this one idea. We are not selling a school kit. Design of the community side: [ecosystem.md](ecosystem.md).
 
 New ideas are recorded in the [idea log](idea-log.md) first; adopted ones are reflected here.
 
 ## Summary
 
-- **Central idea:** a learning ecosystem where local makers teach, and we design, equip and connect.
-- **Offer:** three paths. Wood is ready now; Knit and Clay are coming soon. Each path starts with one useful first make and grows over three levels.
-- **Difference:** makes designed for each child, plans children can read, and learning with real local makers, close to home. Our farm and online sessions support it.
+- **Central idea:** bridge the gap between an idea and a built thing: idea → spec → build.
+- **Customers:** anyone with an idea: people furnishing a home or a shop, hobbyists, parents building with their children, small businesses. Local makers are partners, not only suppliers.
+- **Offer:** a free design guide and 3D simulator, a free complete maker spec, introductions to makers near you, and materials and process to order from us. Wood is ready now; clay, metal and others come later.
+- **Difference:** a spec complete enough that anyone can build from it, tested for strength before a single cut, and handed to a real maker nearby.
 - **Market:** Coimbatore first, then Tamil Nadu, then South India.
-- **Price point:** plans and learning materials free; kits, sessions and farm days paid. How makers are paid is open (see [ecosystem.md](ecosystem.md#how-it-sustains-itself)).
-- **Status:** the desk is prototyped. The web app has a plan sheet that redraws for any size, shared order storage and a chat guide prototype.
+- **Price point:** the design and the spec are free; materials, preparation, farm days and introductions are where money is made (open, see Revenue).
+- **Status:** the 3D design tool, the guide, the maker spec with its build course, and send-to-a-maker are built as a prototype; the database is designed but not connected.
 
 ## Why this matters
 
-- **The ability is already in children.** We give them tools, materials, an environment and light guidance, not lectures.
-- **Local resilience.** Neighbourhoods do better when making, repair and design know-how lives inside them.
-- **Honest positioning.** No STEM buzzwords or big promises. We name what children actually practise: spatial reasoning, how materials behave, designing for people, patience, and fixing mistakes.
+- **Everybody has ideas.** Most stop at the questions: how big, will it hold, what to buy, who cuts it, in what order. A complete spec answers all of them.
+- **Local resilience.** Neighbourhoods do better when making, repair and design know-how lives inside them, and local makers get work from people near them.
+- **Learning by doing.** People who build learn how things hold, fit and move. Children who build alongside an adult learn the same, safely.
 
 ## Customers
 
 | Role | Who |
 | --- | --- |
-| Learners | Children aged 7–11 |
-| Teachers | Local makers: carpenters, potters, farmers, knitters |
-| Families | Parents who want screen-free, tangible learning — analytical, future-focused parents and craft-minded parents alike |
-| First market | Families in and around Coimbatore, Tamil Nadu |
+| People with ideas | Anyone who wants something built: for their home, shop, school or children |
+| Makers | Local carpenters, potters, knitters, workshops and farmers who prepare materials and build with people, or for them |
+| Families | Parents who want to build with their children: one mode, with child-safety rules |
+| First market | Coimbatore, Tamil Nadu |
 
-## The offer: three paths
+## The first makes: three paths
+
+The first makes were designed for building with children; they remain good ready designs for anyone.
 
 | | Wood | Knit | Clay |
 | --- | --- | --- | --- |
@@ -47,27 +51,23 @@ New ideas are recorded in the [idea log](idea-log.md) first; adopted ones are re
 
 Details: [learning-design.md](learning-design.md).
 
-## Three ways to make it, in order
+## Three ways to build it, in order
 
-In the app this is a three-step flow: **What do you want to ~~learn~~ do?** → **Make the plan with us, and customize it** → **Get the kit made**: locally by your community first, or, if not, bought from us.
+Every build starts the same way: the idea becomes a maker spec, with the guide or in the 3D simulator. Then:
 
-
-Every make starts the same way: the family designs it for their child, in the app or by chatting with the maker guide. Then:
-
-| | 1. Make it yourselves, locally | 2. We connect you | 3. Order a kit from us |
+| | 1. With a maker near you | 2. Become the maker | 3. Order from us |
 | --- | --- | --- | --- |
-| What they get | Free plan, cut list, child's build steps, guide for the helping adult | All of option 1, plus an introduction to a local maker or vendor near them | Pre-cut kit, screws, sanding block, wax, manual, online sessions |
-| Who teaches | A maker they find themselves | A maker we know | Us, online |
-| Our role | Designer | Connector | Supplier (fallback) |
-| Why it matters | Grows local know-how and bonds; costs us nothing to deliver | Seeds the maker network where families can't find one | For families with no local option, or who want convenience |
+| What they get | The spec, and an introduction to a maker who prepares the materials (cut and drilled, marked, or plans only) and builds with them, or for them | The spec: buy list, tools, templates, sessions, step cards, build video | Materials prepared by our workshop at the level they choose, delivered, with online help |
+| Our role | Connector | Designer | Supplier |
+| Why it matters | Grows local know-how and gives makers work | Costs us nothing to deliver; the spec is enough | For people with no local option, or who want convenience |
 
-The app and the guide lead with option 1. Shopping is kept subtle: the kit is offered when a family asks for it, or when nothing local works. Every family that makes locally is still part of the ecosystem: they join gatherings, farm days and their local community, and they bring others.
+The app and the guide lead with option 1. Every person who builds is part of the community: they join gatherings and farm days, and they bring others.
 
 ## Communities
 
 The long-term aim is many small, close-knit communities rather than one big customer base.
 
-- **Small by design:** around 8–15 families and 1–3 makers who can meet in person. A group that grows too big splits in two, so bonds stay strong.
+- **Small by design:** around 8–15 households and 1–3 makers who can meet in person. A group that grows too big splits in two, so bonds stay strong.
 - **Anchored on a maker:** a carpenter's workshop, a potter's yard, a farm.
 - **What they do:** show-and-tell, repair days, the next make together.
 - **Our role:** seed the first groups around Coimbatore, provide formats and materials, then step back.
@@ -76,21 +76,20 @@ Details and phases: [ecosystem.md](ecosystem.md).
 
 ## What sets us apart
 
-1. **Meet the ~~makers~~ educators.** Local carpenters, potters, knitters and farmers are our educators. Children learn from a real carpenter, potter or farmer near home, not only from a screen or a box. An online-only competitor can't copy this.
-2. **Designed for your child.** Each make is shaped to the child: size, slope, build level and finish. The plan sheet redraws itself for those sizes.
-3. **Plans children can read.** Children place every piece from a real engineering drawing. Reading a plan is part of what they learn.
-4. **Real materials, prepared.** Whether by a local maker or our workshop, the hard and unsafe cuts are done by an adult with power tools, so the child does the meaningful work.
-5. **Live online sessions** where no local maker is near: before and after bench time, so the making stays screen-free.
-6. **Our farm in Coimbatore:** workshops for children, and training days for makers who want to teach.
-7. **Zero commodity comparison.** A desk, scarf or pot a child uses every day is not priced against plastic novelty toys.
+1. **A spec anyone can build from.** Not just a drawing: every material with who supplies it, the tools and safety gear, the process in sessions of an hour or less, full-size templates, numbered labels, step cards and a build video made from the design.
+2. **Tested before the first cut.** The 3D simulator checks that it stands, holds its load and doesn't tip or wobble, and explains the fix in plain words.
+3. **The makers in your community.** A real carpenter, potter or workshop near you, not a factory far away. An online-only competitor can't copy this.
+4. **Designed with you.** The guide shapes the idea to your space, your use and your height, and you can change anything by hand.
+5. **Building with children, safely.** One mode: children mark, sand, fit and finish; an adult always cuts and drills.
+6. **Our farm in Coimbatore:** build days outdoors, and training days for makers.
 
 ## Revenue
 
-Plans and learning materials are free: they're how the ecosystem grows. The business has to sustain itself without making us the centre again. Options, to be decided (details in [ecosystem.md](ecosystem.md#how-it-sustains-itself)):
+The design and the spec are free: they're how the community grows. The business has to sustain itself without making us the centre again. Options, to be decided (details in [ecosystem.md](ecosystem.md#how-it-sustains-itself)):
 
-1. **Farm workshops** for children, and **training days for makers**.
-2. **Kits and online sessions**, the quiet fallback, with paid options (printed manual, sibling set, extras).
-3. **A small connection or booking fee** when we match a family with a maker, or none, with families paying makers directly.
+1. **Farm build days**, and **training days for makers**.
+2. **Materials and process from us:** prepared materials at three levels (cut and drilled, marked, plans and templates), with online help.
+3. **A small connection or booking fee** when we match someone with a maker, or none, with people paying makers directly.
 4. **Later:** schools and groups, community grants and CSR funding.
 
 **To decide:** whether the monthly maker plan (around ₹1,000) stays. A subscription to us may pull families back to the centre; it could instead become a membership of their local community.

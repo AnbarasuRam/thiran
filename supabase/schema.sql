@@ -77,8 +77,8 @@ alter table public.signups enable row level security;
 alter table public.makers  enable row level security;
 
 -- ── Build kit pack requests ──────────────────────────────────────────────
--- A family sends the maker spec's build kit pack to an educator near them (or to our workshop).
--- The team introduces an educator, who prepares and delivers it. The pack holds everything to
+-- Someone sends the maker spec's build kit pack to a maker near them (or to our workshop).
+-- The team introduces a maker, who prepares and delivers it. The pack holds everything to
 -- make it (timber, hardware, finish, templates, tools, learning materials, the work order); the
 -- design code opens the exact 3D design in the app's Simulator.
 create table if not exists public.spec_requests (
@@ -89,14 +89,14 @@ create table if not exists public.spec_requests (
   phone        text not null check (phone ~ '^[6-9][0-9]{9}$'),
   area         text check (length(area) <= 80),
   pin          text not null check (pin ~ '^[1-9][0-9]{5}$'),
-  send_to      text not null check (send_to in ('educator', 'us')),
+  send_to      text not null check (send_to in ('maker', 'us')),
   maker_id     bigint references public.makers (id) on delete set null,
   title        text not null check (length(title) between 1 and 80),
   notes        text check (length(notes) <= 300),
   options      jsonb not null check (jsonb_typeof(options) = 'object' and pg_column_size(options) < 2000),
   pack         jsonb not null check (jsonb_typeof(pack) = 'object' and pg_column_size(pack) < 80000),
   design_code  text not null check (design_code ~ '^LBM[01]\.[A-Za-z0-9_-]+$' and length(design_code) <= 60000),
-  status       smallint not null default 0 check (status between 0 and 3),  -- 0 sent, 1 educator found, 2 preparing, 3 delivered
+  status       smallint not null default 0 check (status between 0 and 3),  -- 0 sent, 1 maker found, 2 preparing, 3 delivered
   team_notes   text
 );
 alter table public.spec_requests enable row level security;

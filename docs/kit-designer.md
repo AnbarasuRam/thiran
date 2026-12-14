@@ -1,6 +1,6 @@
 # The build kit designer
 
-An agent that designs a real object with a parent (and their child), one piece at a time, using the [Maker Spec](maker-spec.md). The result is a **build kit spec**: what a local educator (a carpenter near them) or our team needs to prepare the build kit, and what the child needs to build it.
+An agent that designs a real object with a parent (and their child), one piece at a time, using the [Maker Spec](maker-spec.md). The result is a **build kit spec**: what a local maker (a carpenter near them) or our team needs to prepare the build kit, and what the child needs to build it.
 
 Code: [`kit-agent.js`](../kit-agent.js) (engine, instructions, tools) and the chat in `index.html`. Tests: `node --test tests/kit-agent.test.js`.
 

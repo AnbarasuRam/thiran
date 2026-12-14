@@ -1,10 +1,10 @@
-# Design: a learning ecosystem of local makers
+# Design: idea → spec → build, with the makers in your community
 
-**Status:** proposal, 13 December 2026. Decisions marked **Decide** are open.
+**Status:** proposal, 13 December 2026; reframed 14 December 2026 around idea → spec → build. Decisions marked **Decide** are open.
 
 ## The idea in one paragraph
 
-Families design a make for their child in the app, then make it with the people around them. The teachers are local makers: the carpenter down the road, a potter, a farmer, a neighbour who knits. We supply the designs, plans, learning materials and the guide, and we connect people when they can't find each other. A ready kit from us exists, but quietly. Over time, this grows into many small, close-knit communities of families and makers who make things together.
+Someone has an idea: a shelf, a desk, a stool, a toy box. They bring it to the app, design it with the guide in 3D, and get a complete maker spec. Then they build it with the makers in their community (the carpenter down the road, a potter, a workshop), or become the maker themselves, or order the materials and process from us. We supply the design tool, the spec and the introductions. Over time this grows into many small, close-knit communities of people and makers who build things together. Building with children is one way to use it, with its own safety rules.
 
 ## Why not a hub
 
@@ -18,29 +18,27 @@ An ecosystem has the opposite shape: every new maker adds teaching capacity wher
 
 ## How we name them
 
-Local carpenters, potters, knitters and farmers who teach are **educators**. In the app the key headlines read *Meet the ~~makers~~ educators*: they make things for a living, and to the child they are teachers. Use "educators" in everything families and makers see; "maker" is only an internal word (the `makers` table, tool names).
+Local carpenters, potters, knitters, workshops and farmers are **makers**: "the makers in your community". Someone who builds it themselves "becomes the maker". (From 13 to 14 December 2026 we called them "educators", with *Meet the ~~makers~~ educators*; that was dropped with the education pitch.)
 
 ## Who's in it
 
 | Who | What they bring | What they get |
 | --- | --- | --- |
-| **Families** (parent + child) | Interest, time, a place to make | A make designed for their child; local people to learn from; a community |
-| **Local makers** (carpenters, potters, farmers, knitters) | Craft knowledge, a workshop or farm, power tools handled safely | Plans and teaching guides, families who come to them, paid work, respect for their craft |
-| **Local vendors** (timber shops, hardware stores, clay suppliers) | Materials, cutting to size | Customers with exact cut lists |
-| **Us (Learning by Making)** | Designs, plans, learning materials, the app and guide, matching, safety standards, training at the farm, fallback kits and online sessions | A sustainable role as the designer and connector, not the bottleneck |
-| **Communities** | Small groups of families and makers in one area | Gatherings, repair days, children who know each other |
+| **People with ideas** (anyone, and families building with children) | An idea, time, a place to build | A tested design and a complete spec; local makers to build with; a community |
+| **Local makers** (carpenters, potters, farmers, knitters) | Craft knowledge, a workshop or farm, power tools handled safely | Complete specs with work orders, people who come to them, paid work, respect for their craft |
+| **Local vendors** (timber shops, hardware stores, clay suppliers) | Materials, cutting to size | Customers with exact buy lists and cut lists |
+| **Us (Learning by Making)** | The design tool and guide, the maker spec, matching, safety standards, training at the farm, prepared materials and online help | A sustainable role as the designer and connector, not the bottleneck |
+| **Communities** | Small groups of people and makers in one area | Build days, repair days, neighbours who know each other |
 
-## A family's journey
+## A person's journey
 
-1. **Talk to the guide** about the child: age, what they love, how they like to work.
-2. **Design the make** together: the desk, sized and shaped for this child.
-3. **Get the plan and learning materials:** the plan sheet, the cut list, the child's step-by-step build, and a guide for the adult who helps.
-4. **Find the people.** The guide asks roughly where they live and helps, in this order:
-   1. **Make it yourselves locally:** who to look for nearby (a carpenter or timber shop that cuts to size), what to show them (the cut list), and what the child does and what the adult does.
-   2. **We connect you:** if they can't find anyone, they ask to be connected, and we introduce a maker or vendor near them.
-   3. **Get the kit from us:** only if they ask, or nothing local works.
-5. **Make it,** screen-free, with the maker and the plan.
-6. **Join the community:** a nearby gathering, other families, the next make.
+1. **Bring the idea** to the guide, or start from a ready design.
+2. **Design it together** in 3D: what it stands on, what steadies it, how the pieces join. The guide asks where it goes, who uses it (height, never age), and whether children will help build.
+3. **Get the maker spec:** buy list with who supplies each item, tools and safety gear, sessions, templates, labels, step cards, a build video and a work order for a maker.
+4. **Build it,** in this order of preference:
+   1. **With a maker near you:** send the spec; the maker prepares the materials (cut and drilled, marked, or plans only) and builds it with you, or for you.
+   2. **Become the maker:** build it yourself from the spec.
+   3. **Order from us:** our workshop prepares the materials and we help online.
 
 ## How the advisor behaves
 

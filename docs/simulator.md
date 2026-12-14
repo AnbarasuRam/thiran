@@ -112,7 +112,7 @@ The Simulator opens on a gallery of designs to start from: a slanted writing des
 
 ## The maker spec
 
-The goal is not to keep working in the app: it is to take a **maker spec** to an educator near you, your community, or to us. **Make the maker spec** is always one tap away (on the workbench, on the guide's design strip, and from the guide). The spec (maker-spec.js) is made from the design as it is:
+The goal is not to keep working in the app: it is to take a **maker spec** to a maker near you, your community, or to us. **Make the maker spec** is always one tap away (on the workbench, on the guide's design strip, and from the guide). The spec (maker-spec.js) is made from the design as it is:
 
 - the size, weight and stress test;
 - each piece as a Maker Spec line: standing, sleeping, slanting, or a curve, and whether it moves;
@@ -121,7 +121,7 @@ The goal is not to keep working in the app: it is to take a **maker spec** to an
 - the build order from the ground up (standing lines, then sleeping lines, then slopes, then moving parts from the hinge or runner outward), saying who does what;
 - what the child learns, the tools, and safety.
 
-It is also the complete **build kit pack**: every material, hardware, finish, template, tool and safety item with who supplies it, the build sessions, step cards and other learning materials, and the educator's work order. See [build-pack.md](build-pack.md).
+It is also the complete **build kit pack**: every material, hardware, finish, template, tool and safety item with who supplies it, the build sessions, step cards and other learning materials, and the maker's work order. See [build-pack.md](build-pack.md).
 
 ## The build course: animation, GIFs and video
 
@@ -130,4 +130,4 @@ Each spec comes with its own course, made on the device from the design (sim-cou
 ## Not yet
 
 - Wood only; clay, knit and others are coming.
-- The course is drawn, not filmed: a real build video by an educator would add a lot.
+- The course is drawn, not filmed: a real build video by a maker would add a lot.

@@ -6,18 +6,27 @@ Every product and business idea, newest first, with where it stands. When an ide
 
 ## The central idea
 
-> **An ecosystem for learning, rooted in local communities.**
+> **We bridge the gap between an idea and a built thing.**
 >
-> Families design a make for their child in the app, then make it with the people around them. The real teachers are local makers: carpenters, potters, farmers and knitters who live nearby. We are not the centre that every family depends on. We provide the designs, plans, learning materials and the guide, and we connect people.
+> Everybody has ideas. What stops them is everything between the idea and the object: what exactly to make, what it takes, which materials, which process, who can help. We turn your idea into a spec, and help you build it, with the makers in your community or by becoming the maker yourself.
 >
-> How a family makes it, in this order:
-> 1. **Make it yourselves, locally.** Design the kit in the app and gather it from local vendors and makers you find yourselves, using our free plan and learning materials. *This is the option we want most families to take.*
-> 2. **We connect you.** If you can't find the right people, we connect you with a local maker or vendor near you, and give you the plan and all the learning materials.
-> 3. **Get the kit from us.** For families who want it, a ready kit can be ordered. We keep this option quiet: it is there, never pushed.
+> 1. **Come with an idea.**
+> 2. **Build the spec with us:** design it in 3D, test it, and get the complete spec: materials, process, templates and how-to.
+> 3. **Build it with your community:** a maker near you, or you become the maker.
+> 4. **Order the materials and process from us** if you want, and be done with it.
 >
-> **The long view:** many small, close-knit communities, each with its own makers, families and children making things together. The bonds inside those communities matter as much as what the children make.
+> The design tool and the spec builder exist for this. Learning (and families making with children) is one powerful use, not the problem we are solving; we are not selling a school kit.
+
+*Adopted 14 December 2026. It supersedes "an ecosystem for learning, rooted in local communities" (13 December), whose local-first, community order of making it carries over.*
 
 Design: [ecosystem.md](ecosystem.md).
+
+## 14 December 2026
+
+| Idea | Status | Notes |
+| --- | --- | --- |
+| **"Who's building it?" in the maker spec** | Built | Me or adults, or with children, and how many people. Step cards say "You: …" for adults; with children they split into "Children: …" and "The adult: …", and safety gear counts the adult. Children's safety rules apply whenever children build. |
+| **Idea → spec → build: bridge the gap between an idea and a built product** | Central | The pitch is no longer "the future of education", which reads as boring and narrow. It solves a wider problem everyone has: I have an idea, how do I build it? What are the specifications, materials and processes, and who can help? We help convert the idea into a spec, connect you with makers in your community (or you become the maker), and you can order the materials and process from us. The design tool and spec builder revolve around this; build kits for children are one use of it. Open: whether local people are called makers or educators now; whether the audience is everyone or still families first. Decided the same day: local people are **makers** ("the makers in your community", "become the maker"), replacing "educators"; the audience is **anyone with an idea**, and building with children is one mode with its own safety rules. Built: new home page (Have an idea? Let's build it), a Spec tab, Makers tab, the guide's prompt for anyone, and a "Who's building it?" choice in the spec (me or adults / with children). |
 
 ## 13 December 2026 (evening)
 
@@ -40,7 +49,7 @@ Design: [ecosystem.md](ecosystem.md).
 | **The farm as our contact sheet** | Adopted, built | Now its own **Contact us** page (top bar "Contact"), no longer on the home page. "Make it at the farm" shows we're real people on a real farm, not only an app: a contact sheet (where, call, WhatsApp, email, visiting hours, the people you'll meet, workshops) and a "Visit the farm with my child" request. Details live in config.js (LBM_FARM); empty ones show as "to be added". |
 | **Three kit levels** | Adopted, built | Level 1: we cut, you assemble. Level 2: we mark, you cut and assemble. Level 3: get the print from us, you cut and fix. Replaces Easy / Classic / Maker. The parent chooses; cutting is always for an adult. Suggested prices for levels 2 and 3 are placeholders. |
 | **The three-step flow** | Built | The home page's "How it works" is a flow chart: **1. What do you want to ~~learn~~ do?** → **2. Make the plan with us, and customize it** → **3. Get the kit locally, from your community, and if not, get it from us**, branching into *locally, by your community* (first choice) or *if not, get it from us* with the three kit levels. Each step is tappable. |
-| **"Meet the ~~makers~~ educators"** | Central messaging | Local carpenters, potters, knitters and farmers are called **educators** everywhere families see them. Headlines show "makers" struck through and replaced: *Meet the ~~makers~~ educators.* "Maker" stays only as an internal word (database, code). |
+| **"Meet the ~~makers~~ educators"** | Superseded | Local carpenters, potters, knitters and farmers are called **educators** everywhere families see them. Headlines show "makers" struck through and replaced: *Meet the ~~makers~~ educators.* "Maker" stays only as an internal word (database, code). |
 | **Makers in the system: the teachers the world needs** | Built | Local carpenters, potters, knitters and farmers join from the Makers screen. The team visits and approves each one; families then find them by PIN code and ask to meet them, on the Makers screen or through the chat guide. Phone numbers are never shown; the team makes every introduction. |
 | **Kit prices are quotes** | Adopted, built | A kit can only be priced once we've seen the request, so the app shows a suggested price and families send a quote request. No prices while customizing; no price in the summary bar. |
 | **Maker vetting before listing** | Built | Makers agree to a short code for teaching children; nobody is listed until the team has met them. Background checks still to decide. |
@@ -61,7 +70,7 @@ Design: [ecosystem.md](ecosystem.md).
 | **Many small, strong communities** | Adopted | Small local groups of families and makers, close enough to meet. When one grows too big, it splits, so the bonds stay strong. |
 | **Connect families with local makers** | Exploring | First by hand (we match from people we know), later through maker profiles in the app. See the phases in [ecosystem.md](ecosystem.md). |
 | **Home page tells the story in order** | Built | Customize the kit → make it with your community → or order it from us → learn from the educators. The Customize screen follows the same order, with the free plan before the order options. |
-| **Educators** | Adopted | "Educators" covers local makers who teach, and our own educators online where no maker is near. |
+| **Educators** | Superseded | "Educators" covers local makers who teach, and our own educators online where no maker is near. |
 | **Maker onboarding and safety** | Exploring | Makers who teach children need a simple vetting and safety standard before we connect anyone. |
 
 ## 13 December 2026

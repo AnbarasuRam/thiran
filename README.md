@@ -1,10 +1,13 @@
 # Thiran — Learning by Making
 
-**A learning ecosystem rooted in local communities.** Design a make for your child, then make it with the people around you: local carpenters, potters and farmers. We give you the plan and learning materials, connect you with a local maker if you need one, and a ready kit is there if you want it.
+**Have an idea? Let's build it.** Everybody has ideas; the hard part is everything in between: what exactly to make, which materials, which process, who can help. Learning by Making bridges the gap between an idea and a built thing.
 
-**Welcome to the future of education.** Hands-on making for children aged 7–11: real materials, live sessions with the maker, and workshops at our farm in Coimbatore, Tamil Nadu.
+1. **Bring your idea:** tell the guide, or start from a ready design.
+2. **Build the spec with us:** design it in 3D, test that it holds, and get the complete maker spec: every material, the tools, the process step by step, full-size templates and a build video.
+3. **Build it with the makers in your community,** or become the maker yourself.
+4. **Order the materials and process from us,** if you'd rather. Then you're done.
 
-> The ability is already in the child. We give them the tools, the materials and the environment to act on it — with light guidance, then we step back.
+Anyone with an idea can use it. Building with children is one way to use it, and then our child-safety rules apply: children never use saws or power tools, an adult cuts and drills. Based in Coimbatore, Tamil Nadu, with a farm where people build outdoors.
 
 ## Three paths
 
@@ -18,7 +21,7 @@
 
 | Document | What's in it |
 | --- | --- |
-| [Ecosystem design](docs/ecosystem.md) | How families, local makers and small communities fit together; phases, child safety, open decisions |
+| [Ecosystem design](docs/ecosystem.md) | How people with ideas, local makers and small communities fit together; phases, child safety, open decisions |
 | [Idea log](docs/idea-log.md) | Every idea, newest first, with what's central, adopted, built or being explored |
 | [The journey so far](docs/journey.md) | Where we started, how the idea changed, what we've achieved, what's open |
 | [Business plan](docs/business-plan.md) | Customers, offer, what sets us apart, revenue, pricing, market, risks |

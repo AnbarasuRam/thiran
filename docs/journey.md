@@ -1,6 +1,6 @@
 # The journey so far
 
-Where Learning by Making (Thiran) started, how the idea changed, and what exists today. Written 13 December 2026.
+Where Learning by Making (Thiran) started, how the idea changed, and what exists today. Written 13 December 2026, updated 14 December 2026.
 
 ## Where we started
 
@@ -28,6 +28,7 @@ The idea changed in six steps during the first working session.
 8. **Chat first.** Parents can start by chatting about their child. A maker guide suggests a make, shapes it to the child, and offers the plan or the kit.
 9. **Make your own DIY kit for your kid.** Families design the make for their child, then gather the kit locally with our free plan, or buy it from us. Ideas are now tracked in the [idea log](idea-log.md).
 10. **An ecosystem, not a hub.** If every family depends on us, it isn't sustainable. The central idea became a learning ecosystem: local carpenters, potters and farmers are the teachers; we design, equip and connect. Families make it locally first, get connected by us second, and order our kit only as a quiet fallback. The long view is many small, strongly bonded communities. [ecosystem.md](ecosystem.md).
+11. **Idea → spec → build** (14 December 2026). "The future of education" was boring and too narrow. Everybody has ideas; the hard part is turning one into something real. The pitch became *Have an idea? Let's build it*: we turn your idea into a complete spec, and you build it with the makers in your community, become the maker yourself, or order the materials and process from us. Anyone with an idea is the audience; building with children is one mode. "Educators" became "makers" again.
 
 ## The philosophy, as it stands now
 

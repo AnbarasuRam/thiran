@@ -1,5 +1,5 @@
-/* The maker spec for a 3D design (sim-engine.js): everything an educator near you, or our team, needs to
-   prepare the build kit, and everything the child needs to build it, in the Maker Spec's own words.
+/* The maker spec for a 3D design (sim-engine.js): everything a maker near you, or our team, needs to
+   prepare the materials, and everything the builder needs to build it, in the Maker Spec's own words.
 
    makeSpec(design, {title, notes, kg}) returns plain data:
      title, size, weightKg, test (the stress test), lines (each piece as a standing, sleeping or slanting
@@ -47,14 +47,14 @@
       if (!a || !b) return null;
       const n = notchFor(b, a), cutTxt = n ? (n.type === 'hole' ? `a round hole Ø${n.d} mm, ${n.depth} mm deep` : `a slot ${r0(n.len)} mm wide and ${n.depth} mm deep`) : '';
       const how = {
-        screw: `${j.count} screw${j.count > 1 ? 's' : ''}, ${j.size} mm. An adult drills 3 mm pilot holes; the child drives the screws.`,
-        nail: `${j.count} nails, ${j.size} mm. The child taps them in with a small hammer, an adult starting each one.`,
-        dowel: `${j.count} dowel${j.count > 1 ? 's' : ''}, Ø${j.size} mm, in matching holes in both pieces, glued. An adult drills; the child glues and taps them home.`,
-        bolt: `${j.count} bolt${j.count > 1 ? 's' : ''}, Ø${j.size} mm, through both pieces. The child tightens the nut.`,
-        glue: 'Glued and clamped overnight. The child spreads the glue.',
-        housing: `${b.name} has ${cutTxt || 'a slot'}, exactly as ${a.shape === 'rod' ? 'wide as' : 'thick as'} ${a.name}: the fit rule, it gives up exactly what ${a.name} brings in. The child fits it, with glue.`,
-        mortise: `${b.name} has ${cutTxt || 'a mortise'} that ${a.name} goes into: the fit rule, no more and no less. The child fits it, with glue.`,
-        hinge: `${j.count} hinges, ${j.size} mm. ${a.name} swings open. The child holds it square while an adult starts the screws.`,
+        screw: `${j.count} screw${j.count > 1 ? 's' : ''}, ${j.size} mm. Drill 3 mm pilot holes first, countersunk, then drive the screws.`,
+        nail: `${j.count} nails, ${j.size} mm. Tap them in with a small hammer, starting each one gently.`,
+        dowel: `${j.count} dowel${j.count > 1 ? 's' : ''}, Ø${j.size} mm, in matching holes in both pieces, glued. Drill both holes to depth, then glue the dowels and tap them home.`,
+        bolt: `${j.count} bolt${j.count > 1 ? 's' : ''}, Ø${j.size} mm, through both pieces. Tighten the nut over a washer.`,
+        glue: 'Glued and clamped overnight.',
+        housing: `${b.name} has ${cutTxt || 'a slot'}, exactly as ${a.shape === 'rod' ? 'wide as' : 'thick as'} ${a.name}: the fit rule, it gives up exactly what ${a.name} brings in. Fit it with glue.`,
+        mortise: `${b.name} has ${cutTxt || 'a mortise'} that ${a.name} goes into: the fit rule, no more and no less. Fit it with glue.`,
+        hinge: `${j.count} hinges, ${j.size} mm. ${a.name} swings open. Hold it square while the screws go in.`,
         slide: `A pair of drawer runners, ${j.size} mm. ${a.name} slides out, with everything fixed to it.`,
       }[j.type];
       return { id: j.id, a: a.name, b: b.name, type: j.type, kind: MOVING[j.type] ? 'moving' : INTERNAL[j.type] ? 'internal' : 'external', how };
@@ -130,10 +130,10 @@
       test: { headline: test.headline, verdict: test.verdict, maxKg: test.maxKg, limit: test.limit, pushKg: test.pushKg, kg, issues: test.issues.filter(i => i.level !== 'info').map(i => i.text).slice(0, 6) },
       lines, counts: lines.reduce((m, l) => { m[l.kind] = (m[l.kind] || 0) + 1; return m; }, {}),
       cut: cut.groups, hardware: cut.hardware, joints, slopes,
-      prepare: 'An adult cuts every piece to the cut list, cuts the slots and angled ends, and drills the holes. The child marks each piece with its name and sands every edge smooth.',
+      prepare: 'Cut every piece to the cut list, cut the slots and angled ends, and drill the holes. Mark each piece with its number and name, and sand every edge smooth.',
       steps, finish: `Test it: lean on it, then load it with about ${kg} kg. Then finish it with beeswax or a food-safe oil.`,
       skills, tools,
-      safety: ['Children never use saws or power tools: an adult cuts and drills.', 'Sand every edge and corner round before use.', 'Only child-safe finishes: beeswax or food-safe oil.'],
+      safety: ['Wear safety glasses when cutting, drilling and hammering, and a dust mask when sanding.', 'If children build it: children never use saws or power tools; an adult cuts and drills.', 'Sand every edge and corner round before use.', 'Use a safe finish: beeswax or food-safe oil.'],
     };
   }
 
@@ -152,10 +152,10 @@
     L.push('', 'BUILD', `0. Prepare: ${k.prepare}`);
     for (const s of k.steps) { L.push(`${s.n}. ${s.title}. ${s.why}`); for (const j of s.joins) L.push(`   - ${j}`); }
     L.push(`${k.steps.length + 1}. ${k.finish}`);
-    L.push('', 'WHAT THE CHILD LEARNS'); for (const s of k.skills) L.push(`- ${s}`);
+    L.push('', 'WHAT YOU LEARN'); for (const s of k.skills) L.push(`- ${s}`);
     L.push('', 'TOOLS'); for (const t of k.tools) L.push(`- ${t}`);
     L.push('', 'SAFETY'); for (const t of k.safety) L.push(`- ${t}`);
-    L.push('', 'Take this to an educator near you (a local carpenter) to make it with your child, share it with your community, or ask Learning by Making for the build kit.');
+    L.push('', 'Take this to a maker near you (a local carpenter or workshop) to build it, build it yourself, share it with your community, or order the materials and process from Learning by Making.');
     return L.join('\n');
   }
 

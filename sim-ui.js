@@ -596,8 +596,8 @@
       h = `<h3>Cut list</h3><p class="small">Overall ${c.size[0]} wide × ${c.size[2]} deep × ${c.size[1]} high (mm), about ${c.weightKg} kg.</p>
       <ol class="simlist">${c.groups.map(g => `<li><b>${esc(g.names[0])}${g.qty > 1 ? ` ×${g.qty}` : ''}</b>: ${esc(g.material)}, ${esc(g.size)}${g.work.length ? `<ul>${g.work.map(w => `<li>${esc(w)}</li>`).join('')}</ul>` : ''}</li>`).join('')}</ol>
       ${Object.keys(c.hardware).length ? `<p class="small"><b>Hardware:</b> ${Object.entries(c.hardware).map(([k, n]) => `${esc(k)} ×${n}`).join(' · ')}</p>` : ''}
-      <p class="small">Take this to a carpenter near you first: they're your educators. Or ask us to make the build kit.</p>
-      <div class="cbtns"><button type="button" class="btn" data-act="share">Share or copy</button><a class="btn ghost" href="#makers">Find educators near you</a><a class="btn ghost" href="#contact">Ask us for this build kit</a></div>
+      <p class="small">Take this to a carpenter near you first: they're your makers. Or ask us to make the build kit.</p>
+      <div class="cbtns"><button type="button" class="btn" data-act="share">Share or copy</button><a class="btn ghost" href="#makers">Find makers near you</a><a class="btn ghost" href="#contact">Ask us for this build kit</a></div>
       <textarea class="t simcopy" hidden readonly rows="8" aria-label="Cut list as text"></textarea>`;
     } else if (p) {
       const js = d.joints.filter(j => j.a === p.id || j.b === p.id);

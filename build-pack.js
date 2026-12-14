@@ -1,19 +1,19 @@
-/* The build kit pack: everything needed to make a design, for the educator near you who prepares and
+/* The build kit pack: everything needed to make a design, for the maker near you who prepares and
    delivers it, and for the family who builds it. Made from a 3D design (sim-engine.js) and its maker spec
    (maker-spec.js).
 
    makePack(design, spec, options) returns plain data:
      code       a short spec code (the same design always gets the same code)
-     options    what the educator prepares and supplies (see OPTIONS)
+     options    what the maker prepares and supplies (see OPTIONS)
      pieces     every piece, numbered in build order, with its label
      buy        everything to get, grouped: timber, sheets, rods, hardware, glue and finish, templates,
-                tools (child's and adult's), safety; each line says who supplies it
-     process    the educator's preparation (tasks and minutes), build sessions for the family, checks
+                tools, safety; each line says who supplies it
+     process    the maker's preparation (tasks and minutes), build sessions for the family, checks
      learning   step cards, words to learn, the measuring sheet, questions, make-it-yours ideas
-     handover   the educator's work order: what to do, quality checks, packing list, and the family's
+     handover   the maker's work order: what to do, quality checks, packing list, and the family's
                 checklist when it arrives
    packText(pack, spec) gives the pack as plain text. designCode/readDesignCode turn a design into a
-   short code the educator can open in the Simulator, and back. Pure: used by the page and by tests. */
+   short code the maker can open in the Simulator, and back. Pure: used by the page and by tests. */
 (function (root) {
   'use strict';
   const S = root.SimEngine || (typeof require === 'function' ? require('./sim-engine.js') : null), G = S.geom;
@@ -21,24 +21,32 @@
 
   const OPTIONS = {
     level: {
-      cut: { n: 'Cut and drilled', d: 'The educator cuts every piece, cuts every slot and angle, drills every hole and labels each piece. You and your child sand, fit, join and finish it.' },
-      mark: { n: 'Marked, you cut', d: 'The educator supplies the timber with every cut and hole marked. An adult at home saws and drills on the lines; your child does the rest.' },
-      print: { n: 'Plans only', d: 'The educator prints the full-size plan and templates. You buy the timber with the list below; an adult cuts and drills; your child does the rest.' },
+      cut: { n: 'Cut and drilled', d: 'The maker cuts every piece, cuts every slot and angle, drills every hole and labels each piece. You sand, fit, join and finish it.' },
+      mark: { n: 'Marked, you cut', d: 'The maker supplies the timber with every cut and hole marked. You saw and drill on the lines, then build it.' },
+      print: { n: 'Plans only', d: 'The maker prints the full-size plan and templates. You buy the timber with the list below, cut, drill and build it.' },
     },
     tools: {
-      educator: { n: 'At the educator\'s workshop', d: 'Build it with the educator, using their tools.' },
-      kit: { n: 'Add a child\'s tool set', d: 'A tool set sized for your child, to keep.' },
+      maker: { n: 'At the maker\'s workshop', d: 'Build it with the maker, using their tools.' },
+      kit: { n: 'Add a tool set to keep', d: 'A hand tool set for each builder, to keep.' },
       own: { n: 'We have our own tools', d: 'Check the tool list below.' },
     },
+    builders: {
+      adults: { n: 'Me, or adults', d: '' },
+      children: { n: 'With children', d: 'Children mark, sand, fit, join and finish; an adult always cuts and drills.' },
+    },
   };
-  const DEF = { level: 'cut', hardware: true, finish: true, tools: 'educator', learning: 'print', children: 1 };
+  const DEF = { level: 'cut', hardware: true, finish: true, tools: 'maker', learning: 'print', builders: 'adults', people: 1 };
   function cleanOpts(o) {
-    o = Object.assign({}, DEF, o || {});
+    o = Object.assign({}, o || {});
+    if (o.people == null && o.children != null) o.people = o.children;  // older saved choices
+    o = Object.assign({}, DEF, o);
     if (!OPTIONS.level[o.level]) o.level = DEF.level;
     if (!OPTIONS.tools[o.tools]) o.tools = DEF.tools;
     o.hardware = o.hardware !== false; o.finish = o.finish !== false;
     o.learning = o.learning === 'digital' ? 'digital' : 'print';
-    o.children = Math.max(1, Math.min(3, Math.round(Number(o.children) || 1)));
+    if (!OPTIONS.builders[o.builders]) o.builders = DEF.builders;
+    o.people = Math.max(1, Math.min(4, Math.round(Number(o.people) || 1)));
+    delete o.children;
     return o;
   }
 
@@ -65,6 +73,7 @@
     S.applyMotion(d);
     const P = d.pieces, byId = id => P.find(p => p.id === id), M = S.MATERIALS;
     const home = o.level !== 'cut';   // someone at home cuts or drills
+    const kids = o.builders === 'children', N = o.people;
 
     // ---- Pieces, numbered in build order, with their labels ----
     const order = spec.steps.flatMap(s => s.ids), stepOf = {};
@@ -89,7 +98,7 @@
       (solid[k] = solid[k] || { what: `${m.n}, ${a} × ${b} mm`, len: 0, vol: 0, n: 0, names: [], how: new Set() });
       const s = solid[k]; s.len += L + 20; s.vol += (L + 20) * a * b; s.n++; s.names.push(p.name); if (how) s.how.add(how);
     }
-    const supplier = item => (item === 'timber' ? (o.level === 'print' ? 'you' : 'educator') : item === 'hardware' ? (o.hardware ? 'educator' : 'you') : item === 'finish' ? (o.finish ? 'educator' : 'you') : item === 'templates' ? 'educator' : item);
+    const supplier = item => (item === 'timber' ? (o.level === 'print' ? 'you' : 'maker') : item === 'hardware' ? (o.hardware ? 'maker' : 'you') : item === 'finish' ? (o.finish ? 'maker' : 'you') : item === 'templates' ? 'maker' : item);
     const timber = Object.values(solid).map(s => {
       const need = s.len * 1.1;  // 10% for knots, splits and squaring the ends
       return { what: s.what, qty: `${lenTxt(need)} running length, about ${(s.vol * 1.1 / 28.3168e6).toFixed(2)} cft`, for: `${s.n} piece${s.n > 1 ? 's' : ''}: ${s.names.join(', ')}`, note: [...s.how].join(', '), by: supplier('timber') };
@@ -122,19 +131,19 @@
     if (home) finish.push({ what: 'Sandpaper, 80 grit', qty: `${sheetsOf(0.5)} sheet${sheetsOf(0.5) > 1 ? 's' : ''}`, for: 'smoothing saw cuts', by: supplier('finish') });
     finish.push({ what: 'Sandpaper, 120 grit', qty: `${sheetsOf(0.3)} sheets`, for: 'sanding every face and edge', by: supplier('finish') });
     finish.push({ what: 'Sandpaper, 240 grit', qty: `${sheetsOf(0.6)} sheet${sheetsOf(0.6) > 1 ? 's' : ''}`, for: 'the last smooth sanding', by: supplier('finish') });
-    finish.push({ what: 'A cork or wooden sanding block', qty: `${o.children}`, for: 'each child', by: supplier('finish') });
-    finish.push({ what: 'Beeswax polish or food-safe oil (child-safe)', qty: `${Math.max(50, up(area * 40, 25))} g`, for: `about ${area.toFixed(1)} m² of wood, two coats`, by: supplier('finish') });
+    finish.push({ what: 'A cork or wooden sanding block', qty: `${N}`, for: kids ? 'each child' : 'each person sanding', by: supplier('finish') });
+    finish.push({ what: 'Beeswax polish or food-safe oil (safe for children and food)', qty: `${Math.max(50, up(area * 40, 25))} g`, for: `about ${area.toFixed(1)} m² of wood, two coats`, by: supplier('finish') });
     finish.push({ what: 'Soft cotton cloths', qty: '2', for: 'waxing', by: supplier('finish') });
     finish.push({ what: 'Masking tape and a pencil', qty: '1 roll, 1 pencil', for: 'labels and marks', by: supplier('finish') });
 
     // ---- Full-size templates and jigs ----
     const templates = [];
     for (const p of P) if (p.shape === 'curve' && p.rise) {
-      templates.push({ what: `Full-size curve template: ${p.name}`, qty: '1 print, at 100%', for: `chord ${p.L} mm, rise ${Math.abs(p.rise)} mm, radius ${r0(G.arcR(p))} mm`, by: 'educator', curve: { L: p.L, rise: Math.abs(p.rise), R: r0(G.arcR(p)), W: p.W, name: p.name, bent: !!p.bent } });
-      if (p.bent) templates.push({ what: `Bending former for ${p.name}`, qty: '1', for: `plywood or blocks cut to a ${r0(G.arcR(p))} mm radius`, by: 'educator' });
+      templates.push({ what: `Full-size curve template: ${p.name}`, qty: '1 print, at 100%', for: `chord ${p.L} mm, rise ${Math.abs(p.rise)} mm, radius ${r0(G.arcR(p))} mm`, by: 'maker', curve: { L: p.L, rise: Math.abs(p.rise), R: r0(G.arcR(p)), W: p.W, name: p.name, bent: !!p.bent } });
+      if (p.bent) templates.push({ what: `Bending former for ${p.name}`, qty: '1', for: `plywood or blocks cut to a ${r0(G.arcR(p))} mm radius`, by: 'maker' });
     }
-    for (const s of spec.slopes) templates.push({ what: `Angle guide: ${s.piece}, ${s.deg}°`, qty: '1 print', for: `${s.legs[0]} at ${s.receive[0]}°, ${s.legs[1]} at ${s.receive[1]}°`, by: 'educator', angle: s });
-    templates.push({ what: 'Piece labels (numbered stickers)', qty: `${P.length}`, for: 'one on each piece, in build order', by: 'educator' });
+    for (const s of spec.slopes) templates.push({ what: `Angle guide: ${s.piece}, ${s.deg}°`, qty: '1 print', for: `${s.legs[0]} at ${s.receive[0]}°, ${s.legs[1]} at ${s.receive[1]}°`, by: 'maker', angle: s });
+    templates.push({ what: 'Piece labels (numbered stickers)', qty: `${P.length}`, for: 'one on each piece, in build order', by: 'maker' });
 
     // ---- Tools ----
     const holes = new Set(), ops = P.flatMap(p => p.ops);
@@ -154,57 +163,57 @@
       if (P.some(p => p.bent)) adult.push('A steamer (a pipe and a kettle) and clamps, for the bent pieces');
     }
     const tools = [
-      ...(clamps ? [{ what: 'Quick clamps', qty: `${clamps}`, for: 'holding glued joints', by: o.tools === 'own' ? 'you' : 'educator' }] : []),
-      ...child.map(t => ({ what: t, qty: o.tools === 'kit' ? `${o.children}` : '1', for: 'the child', by: o.tools === 'kit' ? 'educator' : o.tools === 'educator' ? 'educator (at the workshop)' : 'you' })),
-      ...adult.map(t => ({ what: t, qty: '1', for: 'the adult only', by: o.tools === 'educator' ? 'educator (at the workshop)' : 'you' })),
+      ...(clamps ? [{ what: 'Quick clamps', qty: `${clamps}`, for: 'holding glued joints', by: o.tools === 'own' ? 'you' : 'maker' }] : []),
+      ...child.map(t => ({ what: t, qty: o.tools === 'kit' ? `${N}` : '1', for: kids ? 'the children' : 'building', by: o.tools === 'kit' ? 'maker' : o.tools === 'maker' ? 'maker (at the workshop)' : 'you' })),
+      ...adult.map(t => ({ what: t, qty: '1', for: kids ? 'the adult only' : 'cutting and drilling', by: o.tools === 'maker' ? 'maker (at the workshop)' : 'you' })),
     ];
     const safety = [
-      { what: 'Safety glasses', qty: `${o.children + 1}`, for: 'everyone, while hammering, drilling or sanding', by: o.tools === 'own' ? 'you' : 'educator' },
-      { what: 'Dust masks', qty: `${(o.children + 1) * 2}`, for: 'while sanding', by: o.tools === 'own' ? 'you' : 'educator' },
-      { what: 'A small first-aid kit (plasters, antiseptic)', qty: '1', for: 'splinters and scrapes', by: o.tools === 'own' ? 'you' : 'educator' },
+      { what: 'Safety glasses', qty: `${N + (kids ? 1 : 0)}`, for: 'everyone, while hammering, drilling or sanding', by: o.tools === 'own' ? 'you' : 'maker' },
+      { what: 'Dust masks', qty: `${(N + (kids ? 1 : 0)) * 2}`, for: 'while sanding', by: o.tools === 'own' ? 'you' : 'maker' },
+      { what: 'A small first-aid kit (plasters, antiseptic)', qty: '1', for: 'splinters and scrapes', by: o.tools === 'own' ? 'you' : 'maker' },
     ];
 
     // ---- Learning materials ----
-    const learnBy = o.learning === 'print' ? 'educator' : 'in the app';
+    const learnBy = o.learning === 'print' ? 'maker' : 'in the app';
     const learningItems = [
-      { what: 'The maker spec and full-size plan', qty: o.learning === 'print' ? '1 printed copy' : 'in the app', for: 'the family and the educator', by: learnBy },
-      { what: 'Step cards: what to do, words to learn, a question to ask, a check', qty: o.learning === 'print' ? `${spec.steps.length + 2} cards × ${o.children}` : `${spec.steps.length + 2} cards`, for: 'one per build step', by: learnBy },
-      { what: 'Measuring sheet', qty: o.learning === 'print' ? `${o.children}` : '1', for: 'the child checks every piece', by: learnBy },
+      { what: 'The maker spec and full-size plan', qty: o.learning === 'print' ? '1 printed copy' : 'in the app', for: 'you and the maker', by: learnBy },
+      { what: 'Step cards: what to do, a check, and the ideas behind it', qty: o.learning === 'print' ? `${spec.steps.length} cards${N > 1 ? ' × ' + N : ''}` : `${spec.steps.length} cards`, for: 'one per build step', by: learnBy },
+      { what: 'Measuring sheet', qty: o.learning === 'print' ? `${N}` : '1', for: 'checking every piece', by: learnBy },
       { what: 'The build course: animation, GIFs and a video of this design', qty: 'in the app', for: 'watch before each session', by: 'in the app' },
     ];
 
-    // ---- Process: the educator's preparation, then the family's sessions ----
+    // ---- Process: the maker's preparation, then the family's sessions ----
     const prep = [], mins = { cut: 4, angle: 6, hole: 2, notch: 12, curve: 25, bend: 150, label: 1 };
     const cutN = P.length, angleN = ops.filter(x => x.type === 'angle').length;
     const holeN = ops.filter(x => x.type === 'hole').length, notchN = ops.filter(x => x.type === 'notch').length;
     const curveN = P.filter(p => p.shape === 'curve' && !p.bent && p.rise).length, bendN = P.filter(p => p.bent).length;
     if (o.level === 'print') {
-      prep.push({ task: 'Print the maker spec, full-size templates and step cards at 100%, and check the 100 mm scale bar', who: 'educator', min: 15 });
+      prep.push({ task: 'Print the maker spec, full-size templates and step cards at 100%, and check the 100 mm scale bar', who: 'maker', min: 15 });
     } else {
-      prep.push({ task: 'Choose straight, dry timber without loose knots or splits (moisture under 15%)', who: 'educator', min: 15 });
+      prep.push({ task: 'Choose straight, dry timber without loose knots or splits (moisture under 15%)', who: 'maker', min: 15 });
       if (o.level === 'mark') {
-        prep.push({ task: `Mark every cut, slot, angle and hole on the timber with a sharp pencil and try square; write each piece's number on it`, who: 'educator', min: r0(cutN * 3 + holeN + notchN * 3) });
+        prep.push({ task: `Mark every cut, slot, angle and hole on the timber with a sharp pencil and try square; write each piece's number on it`, who: 'maker', min: r0(cutN * 3 + holeN + notchN * 3) });
       } else {
-        prep.push({ task: `Cut ${cutN} piece${cutN > 1 ? 's' : ''} to the cut list, ends square`, who: 'educator', min: cutN * mins.cut });
-        if (angleN) prep.push({ task: `Cut ${angleN} angled end${angleN > 1 ? 's' : ''} to the angle guide`, who: 'educator', min: angleN * mins.angle });
-        if (curveN) prep.push({ task: `Cut ${curveN} curve${curveN > 1 ? 's' : ''} to the full-size template`, who: 'educator', min: curveN * mins.curve });
-        if (bendN) prep.push({ task: `Steam-bend ${bendN} piece${bendN > 1 ? 's' : ''} over the former; leave a day to dry`, who: 'educator', min: bendN * mins.bend });
-        if (notchN) prep.push({ task: `Cut ${notchN} slot${notchN > 1 ? 's' : ''}: test each against the piece that goes in (the fit rule: snug, not forced)`, who: 'educator', min: notchN * mins.notch });
-        if (holeN) prep.push({ task: `Drill ${holeN} hole${holeN > 1 ? 's' : ''} (pilot holes countersunk)`, who: 'educator', min: holeN * mins.hole });
-        prep.push({ task: 'Take the sharp corners off every edge (a light pass with 80 grit)', who: 'educator', min: Math.max(5, cutN) });
-        prep.push({ task: 'Dry-fit the whole build without glue or screws, then take it apart', who: 'educator', min: Math.max(10, cutN * 2) });
+        prep.push({ task: `Cut ${cutN} piece${cutN > 1 ? 's' : ''} to the cut list, ends square`, who: 'maker', min: cutN * mins.cut });
+        if (angleN) prep.push({ task: `Cut ${angleN} angled end${angleN > 1 ? 's' : ''} to the angle guide`, who: 'maker', min: angleN * mins.angle });
+        if (curveN) prep.push({ task: `Cut ${curveN} curve${curveN > 1 ? 's' : ''} to the full-size template`, who: 'maker', min: curveN * mins.curve });
+        if (bendN) prep.push({ task: `Steam-bend ${bendN} piece${bendN > 1 ? 's' : ''} over the former; leave a day to dry`, who: 'maker', min: bendN * mins.bend });
+        if (notchN) prep.push({ task: `Cut ${notchN} slot${notchN > 1 ? 's' : ''}: test each against the piece that goes in (the fit rule: snug, not forced)`, who: 'maker', min: notchN * mins.notch });
+        if (holeN) prep.push({ task: `Drill ${holeN} hole${holeN > 1 ? 's' : ''} (pilot holes countersunk)`, who: 'maker', min: holeN * mins.hole });
+        prep.push({ task: 'Take the sharp corners off every edge (a light pass with 80 grit)', who: 'maker', min: Math.max(5, cutN) });
+        prep.push({ task: 'Dry-fit the whole build without glue or screws, then take it apart', who: 'maker', min: Math.max(10, cutN * 2) });
       }
-      prep.push({ task: `Label every piece with its number sticker (1 to ${cutN})`, who: 'educator', min: cutN * mins.label + 2 });
+      prep.push({ task: `Label every piece with its number sticker (1 to ${cutN})`, who: 'maker', min: cutN * mins.label + 2 });
     }
-    if (o.hardware || o.finish) prep.push({ task: `Count the ${[o.hardware && 'hardware and glue', o.finish && 'sandpaper and finish'].filter(Boolean).join(', ')} into the bag, with a few spares`, who: 'educator', min: 10 });
-    if (o.learning === 'print' && o.level !== 'print') prep.push({ task: 'Print the maker spec, step cards, measuring sheet and templates at 100%', who: 'educator', min: 10 });
+    if (o.hardware || o.finish) prep.push({ task: `Count the ${[o.hardware && 'hardware and glue', o.finish && 'sandpaper and finish'].filter(Boolean).join(', ')} into the bag, with a few spares`, who: 'maker', min: 10 });
+    if (o.learning === 'print' && o.level !== 'print') prep.push({ task: 'Print the maker spec, step cards, measuring sheet and templates at 100%', who: 'maker', min: 10 });
     const jMin = { screw: 1.5, nail: 1, dowel: 4, bolt: 4, glue: 4, housing: 5, mortise: 5, hinge: 10, slide: 15 };
     const stepMin = spec.steps.map(s => {
       const js = d.joints.filter(j => s.ids.includes(j.a) || s.ids.includes(j.b));
       return Math.max(10, 5 + s.ids.length * 2 + js.reduce((m, j) => m + (jMin[j.type] || 4) * (j.type === 'screw' || j.type === 'nail' ? Math.min(j.count, 4) : 1), 0));
     });
     const sessions = [];
-    const first = { title: 'Get ready', mins: home ? 20 + (o.level === 'mark' ? cutN * 6 + holeN * 2 + notchN * 12 : cutN * 8 + holeN * 3 + notchN * 15) : 30, steps: [], what: home ? 'An adult cuts and drills (the child marks, measures and holds the tape); the child sands every piece and fills in the measuring sheet.' : 'Unpack, check every piece against the measuring sheet, and sand every face and edge: 120 grit, then 240.' };
+    const first = { title: 'Get ready', mins: home ? 20 + (o.level === 'mark' ? cutN * 6 + holeN * 2 + notchN * 12 : cutN * 8 + holeN * 3 + notchN * 15) : 30, steps: [], what: home ? (kids ? 'An adult cuts and drills (the children mark, measure and hold the tape); the children sand every piece and fill in the measuring sheet.' : 'Cut and drill on the lines, sand every piece, and check each one on the measuring sheet.') : 'Unpack, check every piece against the measuring sheet, and sand every face and edge: 120 grit, then 240.' };
     if (first.mins > 60) {  // a long cutting session is split into sittings an hour or less
       const n = Math.ceil(first.mins / 60);
       for (let i = 0; i < n; i++) sessions.push({ title: `Cut and drill, part ${i + 1} of ${n}`, mins: first.mins / n, steps: [], what: first.what });
@@ -269,8 +278,8 @@
       if (!child.length) child.push('place the pieces');
       return {
         n: i + 1, title: s.title, pieces: s.ids.map(id => pieces.find(x => x.id === id).n), why: s.why, mins: up(stepMin[i], 5),
-        child: `Your child: ${child.join(', ')}.`, adult: adultDo.length ? `The adult: ${adultDo.join(', ')}.` : 'The adult: hold and help.',
-        words, ask: ASK[kind], check: kind === 'standing' ? 'Check it stands straight with the try square.' : kind === 'moving' ? 'Check it opens and closes smoothly.' : 'Check nothing wobbles.',
+        child: kids ? `Children: ${child.join(', ')}.` : `You: ${[...adultDo, ...child].join(', ')}.`, adult: kids ? (adultDo.length ? `The adult: ${adultDo.join(', ')}.` : 'The adult: hold and help.') : '',
+        words, ask: ASK[kind], askLabel: kids ? 'Ask' : 'Think about it', check: kind === 'standing' ? 'Check it stands straight with the try square.' : kind === 'moving' ? 'Check it opens and closes smoothly.' : 'Check nothing wobbles.',
       };
     });
     ['internal joint', 'external joint', 'fit rule', 'load path'].forEach(w => { if (w === 'external joint' ? d.joints.some(j => ['screw', 'nail', 'bolt'].includes(j.type)) : w !== 'internal joint' || d.joints.some(j => j.type === 'housing' || j.type === 'mortise')) used.add(w); });
@@ -284,16 +293,16 @@
     ];
     const ideas = ['Burn or paint your name on it.', 'Choose where it lives at home and measure the space first.', 'Draw your own design for the next make in the Simulator.'];
 
-    // ---- The handover: the educator's work order and the family's checklist ----
+    // ---- The handover: the maker's work order and the family's checklist ----
     const L = OPTIONS.level[o.level];
     const packing = []
       .concat(o.level === 'print' ? [] : [{ item: `${cutN} labelled pieces${o.level === 'mark' ? ' of marked timber' : ''} (numbers 1 to ${cutN})`, qty: '' }])
       .concat(o.hardware ? hardware.map(h => ({ item: h.what, qty: h.qty })) : [])
-      .concat(o.finish ? finish.filter(f => f.by === 'educator').map(f => ({ item: f.what, qty: f.qty })) : finish.filter(f => /glue/i.test(f.what) && f.by === 'educator').map(f => ({ item: f.what, qty: f.qty })))
-      .concat(templates.filter(t => t.by === 'educator').map(t => ({ item: t.what, qty: t.qty })))
-      .concat(o.tools === 'kit' ? tools.filter(t => t.by === 'educator').map(t => ({ item: t.what, qty: t.qty })) : [])
+      .concat(o.finish ? finish.filter(f => f.by === 'maker').map(f => ({ item: f.what, qty: f.qty })) : finish.filter(f => /glue/i.test(f.what) && f.by === 'maker').map(f => ({ item: f.what, qty: f.qty })))
+      .concat(templates.filter(t => t.by === 'maker').map(t => ({ item: t.what, qty: t.qty })))
+      .concat(o.tools === 'kit' ? tools.filter(t => t.by === 'maker').map(t => ({ item: t.what, qty: t.qty })) : [])
       .concat(o.tools !== 'own' ? safety.map(t => ({ item: t.what, qty: t.qty })) : [])
-      .concat(o.learning === 'print' ? learningItems.filter(x => x.by === 'educator').map(x => ({ item: x.what, qty: x.qty })) : []);
+      .concat(o.learning === 'print' ? learningItems.filter(x => x.by === 'maker').map(x => ({ item: x.what, qty: x.qty })) : []);
     const acceptance = [
       o.level === 'print' ? 'The printed plan, templates and step cards are all there, and the 100 mm scale bar measures 100 mm.' : `There are ${cutN} pieces, numbered 1 to ${cutN}, and each matches the measuring sheet within 1 mm.`,
       'Every edge is smooth to the touch: no splinters.',
@@ -303,7 +312,7 @@
     ];
     const handover = {
       level: L.n, levelText: L.d,
-      educatorDoes: prep.map(x => x.task),
+      makerDoes: prep.map(x => x.task),
       prepMinutes: prep.reduce((a, x) => a + x.min, 0),
       qc: ['Each piece within 1 mm of the cut list; ends square.', 'Holes in the right place, the right size and depth; pilot holes countersunk.', 'Every slot fits its piece snugly (the fit rule).', 'No splinters, no loose knots, no cracks; corners eased.', 'Every piece labelled with its number.', 'Hardware counted, with spares.'],
       packing, acceptance,
@@ -318,7 +327,7 @@
     };
   }
 
-  const SECTIONS = [['timber', 'Timber'], ['hardware', 'Hardware'], ['finish', 'Glue, sanding and finish'], ['templates', 'Templates and labels'], ['tools', 'Tools'], ['safety', 'Safety'], ['learning', 'Learning materials']];
+  const SECTIONS = [['timber', 'Timber'], ['hardware', 'Hardware'], ['finish', 'Glue, sanding and finish'], ['templates', 'Templates and labels'], ['tools', 'Tools'], ['safety', 'Safety'], ['learning', 'Spec, cards and build course']];
   function packText(k, sp, code) {
     const L = [`BUILD KIT PACK ${k.code}: ${k.title}`, `${k.handover.level}: ${k.handover.levelText}`, ''];
     L.push('EVERYTHING YOU NEED (who supplies it in brackets)');
@@ -330,14 +339,14 @@
     L.push('', 'PIECES, NUMBERED IN BUILD ORDER');
     for (const p of k.pieces) L.push(`${p.n}. ${p.name}: ${p.material}, ${p.size}, step ${p.step}`);
     L.push('', `FOR THE EDUCATOR (about ${k.handover.prepMinutes} minutes of preparation)`);
-    k.handover.educatorDoes.forEach((t, i) => L.push(`${i + 1}. ${t}`));
+    k.handover.makerDoes.forEach((t, i) => L.push(`${i + 1}. ${t}`));
     L.push('Quality checks:'); k.handover.qc.forEach(t => L.push(`- ${t}`));
     L.push('Packing list:'); k.handover.packing.forEach(t => L.push(`[ ] ${t.item}${t.qty ? ': ' + t.qty : ''}`));
     L.push('', `BUILD SESSIONS (about ${k.process.totalMinutes} minutes in all)`);
     k.process.sessions.forEach(s => L.push(`Session ${s.n}, ${s.title} (about ${s.mins} min): ${s.what}`));
     L.push('Checks:'); k.process.checks.forEach(t => L.push(`- ${t}`));
     L.push('', 'STEP CARDS');
-    k.learning.cards.forEach(c => L.push(`${c.n}. ${c.title} (pieces ${c.pieces.join(', ')}, about ${c.mins} min). ${c.child} ${c.adult} Ask: ${c.ask} ${c.check} Words: ${c.words.join(', ')}.`));
+    k.learning.cards.forEach(c => L.push(`${c.n}. ${c.title} (pieces ${c.pieces.join(', ')}, about ${c.mins} min). ${c.child}${c.adult ? ' ' + c.adult : ''} ${c.askLabel}: ${c.ask} ${c.check} Words: ${c.words.join(', ')}.`));
     L.push('', 'WORDS TO LEARN'); k.learning.words.forEach(w => L.push(`- ${w.word}: ${w.means}`));
     L.push('', 'WHEN IT ARRIVES, CHECK'); k.handover.acceptance.forEach(t => L.push(`[ ] ${t}`));
     if (sp) L.push('', sp);

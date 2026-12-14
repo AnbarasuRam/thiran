@@ -1,6 +1,6 @@
 # The build kit pack
 
-The point of the app is not more time in the app. A family designs something, then takes everything needed to make it to an educator near them: a local carpenter or workshop who prepares it, delivers it, and helps the child build it if the family wants. **Make the maker spec** produces that whole pack from the 3D design (`build-pack.js`, on top of `maker-spec.js`).
+The point of the app is not more time in the app. A family designs something, then takes everything needed to make it to a maker near them: a local carpenter or workshop who prepares it, delivers it, and helps the child build it if the family wants. **Make the maker spec** produces that whole pack from the 3D design (`build-pack.js`, on top of `maker-spec.js`).
 
 ## What is in the pack
 
@@ -15,26 +15,27 @@ The point of the app is not more time in the app. A family designs something, th
 | **Learning materials** | The maker spec, step cards (one per build step: what the child does, what the adult does, a question to ask, a check, words to learn), the words with their meanings, a measuring sheet, questions to talk about afterwards, make-it-yours ideas, and the build course (animation, GIFs, video). |
 | **Pieces** | Every piece numbered in build order, with its size, material and step. |
 | **Build sessions** | Sittings of an hour or less: getting ready (or cutting and drilling, if that happens at home), the build steps, then finishing and testing; with checks as you go. |
-| **Work order** | For the educator: what to prepare for the chosen level, minutes of preparation, quality checks before it leaves, and a packing list to tick. |
+| **Work order** | For the maker: what to prepare for the chosen level, minutes of preparation, quality checks before it leaves, and a packing list to tick. |
 | **When it arrives** | The family's checklist. |
 
-Each line of the list says who supplies it: the educator, you, the workshop, or the app.
+Each line of the list says who supplies it: the maker, you, the workshop, or the app.
 
 ## The family's choices
 
-- **What the educator prepares:** *Cut and drilled* (every piece cut, slotted, drilled and labelled), *Marked, you cut* (timber marked for an adult at home to cut), or *Plans only* (printed plan and templates; the family buys timber from the list).
+- **What the maker prepares:** *Cut and drilled* (every piece cut, slotted, drilled and labelled), *Marked, you cut* (timber marked for an adult at home to cut), or *Plans only* (printed plan and templates; the family buys timber from the list).
 - Include the hardware and glue; include sandpaper and finish.
-- Where to build: at the educator's workshop, with a child's tool set to keep, or with tools at home.
-- Printed learning materials, or in the app only; how many children (1–3).
+- Where to build: at the maker's workshop, with a child's tool set to keep, or with tools at home.
+- Printed spec and cards, or in the app only.
+- Who's building it: me or adults, or with children; and how many people (1–4). With children, step cards split the work ("Children: …", "The adult: …") and the children's safety rules apply; for adults they read "You: …".
 
 The list, the work order, the packing list and the sessions change with these choices.
 
 ## Handing it over
 
-- **Send it to an educator near you:** name, mobile number, area and PIN code. The request goes to the team (table `spec_requests`) with the pack and the design code; the team introduces an educator near that PIN code (or our workshop), who goes through the pack with the family before cutting anything. The family follows it under **My orders**: Sent, Educator found, Preparing, Delivered.
+- **Send it to a maker near you:** name, mobile number, area and PIN code. The request goes to the team (table `spec_requests`) with the pack and the design code; the team introduces a maker near that PIN code (or our workshop), who goes through the pack with the family before cutting anything. The family follows it under **My orders**: Sent, Maker found, Preparing, Delivered.
 - **Already know a carpenter:** share the pack as text (WhatsApp, email) or print it. It ends with the **design code**.
 - **Design code:** the design, compressed (`LBM1.` + text). In the Simulator, **Presets → Open a design code** opens the exact design; the whole shared message can be pasted.
-- **Spec code:** `MS-` + six characters. The same design always has the same code, so a family and an educator can refer to it.
+- **Spec code:** `MS-` + six characters. The same design always has the same code, so a family and a maker can refer to it.
 
 ## Printing
 
@@ -43,5 +44,5 @@ Print or save PDF prints the whole pack. The labels, templates, step cards and w
 ## Not yet
 
 - Checking that a printer really printed at 100% (the 100 mm bar is there for that).
-- Timber prices and shop availability: deliberately left out; the educator confirms with the family.
-- Choosing a particular educator from the directory when sending (the team introduces one by PIN code).
+- Timber prices and shop availability: deliberately left out; the maker confirms with the family.
+- Choosing a particular maker from the directory when sending (the team introduces one by PIN code).
