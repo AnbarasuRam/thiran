@@ -152,13 +152,100 @@
     return { design: S.load(d), name: p.name };
   }
 
-  /* What they said → a changed design and a short reply.
-     Returns { design?, reply, preset?, go? } — design is set only when something changed. */
-  function talk(d, text) {
+  // ---------- the piece they tapped ----------
+  const dimsText = p => p.shape === 'rod' ? `${r0(p.L)} mm long, Ø${r0(p.W)} mm` : `${r0(p.L)} × ${r0(p.W)} × ${r0(p.T)} mm`;
+  const UNITS = '(mm|cm|m|metres?|meters?|inch(?:es)?|in|ft|feet|foot)';
+  const DIR = { up: [1, 1], higher: [1, 1], down: [1, -1], lower: [1, -1], left: [0, -1], right: [0, 1], forward: [2, 1], front: [2, 1], back: [2, -1], backward: [2, -1], backwards: [2, -1] };
+  // Which of the piece's sizes (L, T, W) runs along a world axis, if one does.
+  const dimAlong = (p, a) => { const R = G.rot(p), k = [0, 1, 2].find(i => Math.abs(G.col(R, i)[a]) > 0.999); return k == null ? null : { key: ['L', 'T', 'W'][k], neg: G.col(R, k)[a] < 0 }; };
+  function resize(d, p, key, now, neg) {
+    const min = key === 'L' ? 30 : key === 'T' ? 3 : 10;
+    if (!(now >= min && now <= 2440)) return { error: `${r0(now)} mm is outside what I can cut for ${p.name} (${min}–2440 mm).` };
+    const patch = { [key]: r0(now) };
+    if (p.shape === 'rod' && key !== 'L') { patch.W = patch.T = r0(now); }  // a rod's thickness is its diameter
+    if (neg) { const pos = p.pos.slice(), a = [0, 1, 2].find(i => Math.abs(G.col(G.rot(p), ['L', 'T', 'W'].indexOf(key))[i]) > 0.999); pos[a] -= r0(now - p[key]); patch.pos = pos; }
+    S.updatePiece(d, p.id, patch);
+    return {};
+  }
+  // A copy that doesn't sit inside another piece: beside, above, then behind.
+  function copyBeside(d, id) {
+    const p = S.getP(d, id), bb = G.aabb(p), sz = [0, 1, 2].map(i => bb.max[i] - bb.min[i]);
+    for (const [a, sgn] of [[0, 1], [0, -1], [1, 1], [2, 1], [2, -1]]) {
+      const t = clone(d), nid = S.duplicatePiece(t, id), c = S.getP(t, nid), pos = p.pos.slice();
+      pos[a] += sgn * (sz[a] + 20);
+      if (a === 1 || pos[1] >= 0) { S.updatePiece(t, nid, { pos }); if (!clashes(t, nid).length) return { design: t, id: nid, name: c.name }; }
+    }
+    return { error: `There's no free space right next to ${p.name} for a copy.` };
+  }
+  /* A change to the tapped piece: "remove it", "make it 5 cm longer", "300 mm long", "thicker",
+     "move it up 10 cm", "a copy", "make it pine", "call it the perch". null when the words aren't about it. */
+  function pieceTalk(d0, id, s, text) {
+    const p0 = S.getP(d0, id);
+    if (!p0 || /\b(whole|everything|all of it|the design|overall)\b/.test(s)) return null;
+    const d = clone(d0), p = S.getP(d, id), did = [], errs = [];
+    const rm = s.match(/\b(?:remove|delete|take|get rid of)\b\s*(.*?)\s*(?:away|out|off)?\s*(?:please)?[.!]?$/);
+    const what = rm && rm[1].replace(/^(the|this|that)\s+/, '').replace(/\b(away|out|off)\b/g, '').trim();
+    if (rm && !/\b(down|lower)\b/.test(s) && (!what || /^(it|this|that|one|piece|selected|the selected one)$/.test(what) || p0.name.toLowerCase().includes(what.replace(/s$/, '')))) {
+      S.removePiece(d, id);
+      return { design: S.load(d), selected: null, reply: `Removed ${p0.name}. ${holdsText(S.load(d)).text}` };
+    }
+    if (/\b(copy|duplicate|another (?:one )?like (?:it|this|that)|one more like|same again|clone)\b/.test(s)) {
+      const r = copyBeside(d, id);
+      if (r.error) return { reply: r.error };
+      return { design: S.load(r.design), selected: r.id, reply: `Added ${r.name}, ${dimsText(p0)}, next to it. It isn't joined to anything yet: tell me where it goes, like "move it up 20 cm".` };
+    }
+    // Sizes: "5 cm longer", "a bit thicker", "300 mm long", "taller"
+    const REL = { longer: ['L', 1], shorter: ['L', -1], thicker: ['T', 1], thinner: ['T', -1], wider: [0, 1], narrower: [0, -1], taller: [1, 1], higher: [1, 1], deeper: [2, 1], shallower: [2, -1] };
+    const moveWords = /\bmove\b|\b(slide|shift|lift|raise|drop|lower) (it|this|that)\b/.test(s);
+    for (const m of s.matchAll(new RegExp(`(?:(\\d+(?:\\.\\d+)?)\\s*${UNITS}?\\s*)?(?:a (?:little|bit|lot) )?\\b(longer|shorter|thicker|thinner|wider|narrower|taller|higher|deeper|shallower)\\b`, 'g'))) {
+      if (moveWords && m[3] === 'higher') continue;
+      const [ax, sign] = REL[m[3]], q = S.getP(d, id);
+      const dd = typeof ax === 'string' ? { key: ax, neg: false } : dimAlong(q, ax);
+      if (!dd) { errs.push(`${q.name} sits at an angle, so it has no simple ${m[3].replace(/er$/, '')} size to change.`); continue; }
+      const cur = q[dd.key], dmm = r0(m[1] ? toMm(+m[1], m[2] || 'cm') : /a lot/.test(m[0]) ? cur * 0.3 : dd.key === 'T' ? Math.max(3, cur * 0.3) : cur * 0.15) * sign;
+      const r = resize(d, q, dd.key, cur + dmm, dd.neg);
+      if (r.error) errs.push(r.error); else did.push(`${Math.abs(dmm)} mm ${m[3]}`);
+    }
+    for (const m of s.matchAll(new RegExp(`(\\d+(?:\\.\\d+)?)\\s*${UNITS}?\\s*(long|thick|wide|tall|high|deep)\\b`, 'g'))) {
+      const q = S.getP(d, id), w = m[3], mm = toMm(+m[1], m[2] || (+m[1] < 100 ? 'cm' : 'mm'));
+      const dd = w === 'long' ? { key: 'L', neg: false } : w === 'thick' ? { key: 'T', neg: false } : dimAlong(q, AXIS[w]);
+      if (!dd) { errs.push(`${q.name} sits at an angle, so I can't set how ${w} it is.`); continue; }
+      const r = resize(d, q, dd.key, mm, dd.neg);
+      if (r.error) errs.push(r.error); else did.push(`${r0(mm)} mm ${w}`);
+    }
+    // Moves: "move it up 10 cm", "5 cm to the left", "lower it a bit"
+    if (moveWords || /\b(up|down|left|right|forward|backwards?)\b/.test(s) && /\d/.test(s) && !did.length) {
+      for (const m of s.matchAll(new RegExp(`(?:(\\d+(?:\\.\\d+)?)\\s*${UNITS}?\\s*(?:to the |towards? the )?)?\\b(up|higher|down|lower|left|right|forward|front|backwards?|back)\\b(?:\\s*(?:it|this|that))?(?:\\s*(?:by\\s*)?(\\d+(?:\\.\\d+)?)\\s*${UNITS}?)?`, 'g'))) {
+        const n = m[1] || m[4], u = m[1] ? m[2] : m[5];
+        const [a, sgn] = DIR[m[3]], q = S.getP(d, id), mm = r0(n ? toMm(+n, u || 'cm') : 50) * sgn, pos = q.pos.slice();
+        pos[a] += mm;
+        if (a === 1 && G.aabb(Object.assign({}, q, { pos })).min[1] < -0.5) { errs.push(`${q.name} can't go below the floor.`); continue; }
+        S.updatePiece(d, id, { pos }); did.push(`moved ${Math.abs(mm)} mm ${m[3]}`);
+      }
+    }
+    const wood = WOODS.find(([, re]) => re.test(s));
+    if (wood && !S.MATERIALS[p.material].mesh) { S.updatePiece(d, id, { material: wood[0] }); did.push(S.MATERIALS[wood[0]].n.replace(/ \(.*\)/, '').toLowerCase()); }
+    const nm = s.match(/\b(?:call it|name it|rename it(?: to)?|call this(?: piece)?)\s+(.{2,40})$/);
+    if (nm) { const name = text.trim().slice(-nm[1].length).replace(/^(the\s+)?["']?|["'.]$/gi, '').trim(); S.updatePiece(d, id, { name: name[0].toUpperCase() + name.slice(1) }); did.push(`named it "${name}"`); }
+    if (!did.length && !errs.length) return null;
+    if (!did.length) return { reply: errs.join(' ') };
+    const nd = S.load(d), q = S.getP(nd, id), touch = clashes(nd, id).map(x => x.name);
+    return { design: nd, selected: id, reply: `${p0.name}: ${did.join(', ')}. It's now ${dimsText(q)}.${touch.length ? ` It now runs into ${touch.slice(0, 2).join(' and ')}, so you may want to move it.` : ''} ${holdsText(nd).text}${errs.length ? ' ' + errs.join(' ') : ''}` };
+  }
+
+  /* What they said → a changed design and a short reply. opts.selected: the id of the piece they tapped,
+     which "it", "this" and "remove" then mean.
+     Returns { design?, reply, preset?, go?, selected? } — design is set only when something changed. */
+  function talk(d, text, opts) {
     const s = String(text || '').toLowerCase().replace(/[’']/g, "'").replace(/\s+/g, ' ').trim();
     if (!s) return { reply: '' };
     const empty = !d || !d.pieces.length;
     if (/\b(make|show|get|create|open|see)\b.*\bspec\b|^spec\b|\bready\b.*\bspec\b/.test(s)) return { go: 'spec', reply: 'Opening the spec.' };
+    const sel = opts && opts.selected && !empty && S.getP(d, opts.selected) ? opts.selected : null;
+    if (sel && !(PRESETS.some(([, re]) => re.test(s)) && /\b(build|want|need|new|instead|start)\b/.test(s))) {
+      const r = pieceTalk(d, sel, s, text);
+      if (r) return r;
+    }
 
     // A new idea: start from the nearest ready design.
     const want = /\b(build|make|want|need|like|design|start|new|i'd|for my|for our)\b/.test(s);
@@ -254,6 +341,6 @@
     return { design: nd, reply: `${why}Done: ${did.join(', ').replace(/[()]/g, '')}. It's now ${sizeText(nd)}. ${h.text}${errs.length ? ' ' + errs.join(' ') : ''}` };
   }
 
-  const api = { talk, start, stretch, addShelf, addBack, removeNamed, size, sizeText, PRESETS };
+  const api = { talk, start, stretch, addShelf, addBack, removeNamed, pieceTalk, copyBeside, size, sizeText, PRESETS };
   if (typeof module === 'object' && module.exports) module.exports = api; else root.DesignTalk = api;
 })(typeof window !== 'undefined' ? window : this);

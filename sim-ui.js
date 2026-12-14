@@ -26,8 +26,14 @@
 
   // ---------- state ----------
   function save() { try { localStorage.setItem(KEY, JSON.stringify(d)); } catch (e) { /* storage full or off */ } notify(); }
-  const listeners = [];
+  const listeners = [], selListeners = [];
   function notify() { for (const f of listeners) try { f(d); } catch (e) { /* a listener's problem */ } }
+  // The chosen piece (tapped, or chosen by the page): the chat talks about it.
+  function choose(id) {
+    id = id && d && S.getP(d, id) ? id : null;
+    const was = sel; sel = id; if (el) draw();
+    if (was !== sel) for (const f of selListeners) try { f(sel && S.getP(d, sel)); } catch (e) { /* a listener's problem */ }
+  }
   function change(fn) {
     undo.push(JSON.stringify(d)); if (undo.length > 60) undo.shift(); redo = [];
     try { fn(); } catch (e) { flash(e.message || String(e)); undo.pop(); return false; }
@@ -273,7 +279,7 @@
       if (first) { const bb = G.aabb(first), a = proj([(bb.min[0] + bb.max[0]) / 2, bb.max[1] + 130, (bb.min[2] + bb.max[2]) / 2]); ctx.fillText(`${res.kg} kg`, a[0] + 6 * px, a[1]); }
     }
     if (bare) return;
-    if (sel && S.getP(d, sel)) gizmo(px);
+    if (sel && S.getP(d, sel)) { if (simple) nameTag(px); else gizmo(px); }
     const dims = el.querySelector('.simdims');
     if (dims) dims.textContent = d.pieces.length ? `${r0(b.max[0] - b.min[0])} W × ${r0(b.max[2] - b.min[2])} D × ${r0(b.max[1] - b.min[1])} H mm` : simple ? 'Pick a design or say what to build' : 'Add a piece to start';
     const live = el.querySelector('.simlive');
@@ -283,6 +289,25 @@
       live.textContent = [read, res && res.headline].filter(Boolean).join(' · ');
       live.className = `simlive ${res ? VERDICT[res.verdict] || 'warn' : ''}`;
     }
+  }
+  // The chosen piece's name and size on a label above it (the simple workbench, where tapping only chooses).
+  function nameTag(px) {
+    const p = S.getP(d, sel), bb = G.aabb(p);
+    const top = proj([(bb.min[0] + bb.max[0]) / 2, bb.max[1], (bb.min[2] + bb.max[2]) / 2]);
+    const size = p.shape === 'rod' ? `${r0(p.L)} long, Ø${r0(p.W)}` : `${r0(p.L)} × ${r0(p.W)} × ${r0(p.T)}`;
+    const name = p.name.length > 28 ? p.name.slice(0, 27) + '…' : p.name;
+    ctx.save(); ctx.font = `600 ${13 * px}px Inter,system-ui,sans-serif`;
+    const w1 = ctx.measureText(name).width; ctx.font = `${11 * px}px Inter,system-ui,sans-serif`;
+    const w2 = ctx.measureText(size + ' mm').width, w = Math.max(w1, w2) + 16 * px, h = 38 * px;
+    const x = Math.max(4 * px, Math.min(cv.width - w - 4 * px, top[0] - w / 2)), y = Math.max(4 * px, top[1] - h - 12 * px);
+    ctx.fillStyle = dark ? 'rgba(30,26,22,.94)' : 'rgba(255,255,255,.96)'; ctx.strokeStyle = dark ? '#ffb45e' : '#c25e00'; ctx.lineWidth = 1.5 * px;
+    ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(x, y, w, h, 8 * px); else ctx.rect(x, y, w, h); ctx.fill(); ctx.stroke();
+    const ax = Math.max(x + 10 * px, Math.min(x + w - 10 * px, top[0]));  // a little pointer down to the piece
+    ctx.beginPath(); ctx.moveTo(ax - 6 * px, y + h); ctx.lineTo(ax, y + h + 7 * px); ctx.lineTo(ax + 6 * px, y + h); ctx.fill();
+    ctx.fillStyle = dark ? '#f4ece2' : '#2a1d12'; ctx.textBaseline = 'top';
+    ctx.font = `600 ${13 * px}px Inter,system-ui,sans-serif`; ctx.fillText(name, x + 8 * px, y + 5 * px);
+    ctx.fillStyle = dark ? '#c9bcae' : '#6b5a4a'; ctx.font = `${11 * px}px Inter,system-ui,sans-serif`; ctx.fillText(size + ' mm', x + 8 * px, y + 22 * px);
+    ctx.restore();
   }
   const subv = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
   const dotv = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
@@ -506,8 +531,9 @@
       const was = pts.has(e.pointerId);
       pts.delete(e.pointerId);
       if (drag) { if (!pts.size) endDrag(); return; }
-      if (!was || moved || pts.size || simple) return;
+      if (!was || moved || pts.size) return;
       const [x, y] = xy(e), id = pick(x, y);
+      if (simple) { choose(id); return; }
       if (picking) { if (id && id !== sel) { att.target = id; picking = false; panel(); draw(); } return; }
       sel = id; joinQ = []; prompt();
       if (sheet && sheet !== 'add' && sheet !== 'test' && sheet !== 'list') sheet = sel ? sheet : null;
@@ -652,8 +678,8 @@
   }
   function modebar() {
     const bar = el.querySelector('.simmodes'), p = P();
-    bar.hidden = !p;
-    if (!p) return;
+    bar.hidden = !p || simple;  // the simple workbench changes pieces by talking
+    if (!p || simple) return;
     const j = S.motionOf(d, p.id);
     bar.innerHTML = MODES.map(([k, n]) => `<button type="button" class="chip" data-mode="${k}" aria-pressed="${mode === k}">${n}</button>`).join('')
       + `<button type="button" class="chip" data-act="together" aria-pressed="${together}" title="Move it with everything joined to it">With joined pieces</button>`
@@ -864,12 +890,15 @@
     o = o || {};
     current();
     undo.push(JSON.stringify(d)); if (undo.length > 60) undo.shift(); redo = [];
-    const was = d.pieces.length;
+    const was = d.pieces.length, was0 = sel;
     d = S.load(JSON.parse(JSON.stringify(nd)));
-    if (sel && !S.getP(d, sel)) sel = null;
+    const keep = 'select' in o ? o.select : sel;  // the chosen piece stays chosen while it's there
+    sel = keep && S.getP(d, keep) ? keep : null;
+    if (sel !== was0) for (const f of selListeners) try { f(sel && S.getP(d, sel)); } catch (e) { /* a listener's problem */ }
     if (el) { if (res || o.test) res = S.test(d, testOpts()); el.querySelector('.simtitle').value = d.name; if (!was || o.fit) fit(); sheet = sheet === 'presets' ? null : sheet; draw(); panel(); }
     try { localStorage.setItem(KEY, JSON.stringify(d)); } catch (e) { /* ignore */ }
     notify();
   }
-  window.SimUI = { mount, open, refresh: size, renderTo, fitCam, current, setDesign, onChange: f => listeners.push(f) };
+  window.SimUI = { mount, open, refresh: size, renderTo, fitCam, current, setDesign, onChange: f => listeners.push(f),
+    selected: () => (sel && d && S.getP(d, sel)) || null, select: choose, onSelect: f => selListeners.push(f) };
 })();

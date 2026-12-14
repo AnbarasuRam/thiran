@@ -54,6 +54,15 @@ class DesignIn(BaseModel):
     thread_id: str = Field(pattern=r"^[A-Za-z0-9-]{8,64}$")
     message: str = Field(min_length=1, max_length=1000)
     design: Optional[dict] = None  # the 3D design as the app has it now
+    selected: Optional["Tapped"] = None  # the piece they tapped in the 3D view
+
+
+class Tapped(BaseModel):
+    id: str = Field(pattern=r"^[A-Za-z0-9_-]{1,24}$")
+    name: str = Field(default="", max_length=80)  # for logs only: the name used is the design's own
+
+
+DesignIn.model_rebuild()
 
 
 def create_app(client=None, checkpointer=None, engine=None) -> FastAPI:
@@ -98,7 +107,7 @@ def create_app(client=None, checkpointer=None, engine=None) -> FastAPI:
             raise HTTPException(413, "That design is too big to send.")
         config = {"configurable": {"thread_id": "design-" + body.thread_id}}
         before = len(designer.get_state(config).values.get("messages", []))
-        msg, d, test = turn_message(engine, body.design, body.message)
+        msg, d, test = turn_message(engine, body.design, body.message, body.selected.id if body.selected else None)
         try:
             out = designer.invoke({"messages": [msg], "text": body.message, "design": d, "test": test,
                                    "cards": [], "steps": 0, "edits": 0, "blocked": ""}, config)

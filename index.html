@@ -438,6 +438,10 @@ a.chip{display:inline-flex;align-items:center;color:var(--ink);text-decoration:n
 .sim.simple .simtools,.sim.simple .simpanel,.sim.simple [data-act=presets]{display:none}
 .sim.simple .simspec{font-size:17px;padding:13px}
 .cbox.hasmic{grid-template-columns:auto 1fr auto}
+.csel{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:6px;background:var(--card);border:1.5px solid #c25e00;border-radius:12px;padding:6px 8px 6px 12px;font-size:14px}
+.csel b{font-weight:650}.csel .small{margin-right:auto}.csel .chip{min-height:32px;padding:0 10px;font-size:13px;background:var(--bg)}
+.csel .x{width:32px;padding:0;font-size:16px}
+.bub .about{display:block;font-size:12px;opacity:.8;margin-bottom:2px}
 .mic{width:46px;height:46px;border-radius:50%;border:1.5px solid var(--line);background:var(--card);color:var(--ink);display:grid;place-items:center;cursor:pointer;align-self:center}
 .mic svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
 .mic.on{background:#c0392b;border-color:#c0392b;color:#fff;animation:micp 1.2s ease-in-out infinite}
@@ -455,14 +459,14 @@ a.chip{display:inline-flex;align-items:center;color:var(--ink);text-decoration:n
 <section class="sec">
 <div class="segslot"></div>
 <h1 class="ihead">What do you want to build?</h1>
-<p class="small" style="margin:0">Pick a ready design, or say it in your own words. Then shape it by talking: "make it 20 cm taller", "900 mm wide", "use pine".</p>
+<p class="small" style="margin:0">Pick a ready design, or say it in your own words. Then shape it by talking: "make it 20 cm taller", "900 mm wide", "use pine". Tap a piece to talk about just that piece.</p>
 <div class="ipicks" id="ipicks" role="list" aria-label="Ready designs"></div>
 <div id="simroot"></div>
 <div class="ichat" id="ichat">
 <div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><p class="small" id="cintro" style="margin:0"></p><button class="chip" id="cnew" type="button" style="white-space:nowrap;flex:none">New chat</button></div>
 <div id="clog" class="clog" aria-live="polite"></div>
 </div>
-<form id="cbox" class="cbox"><button type="button" class="mic" id="cmic" aria-label="Speak your idea" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button><label class="f" style="display:contents"><span hidden>Message</span><textarea id="cin" rows="1" placeholder="Say or type your idea"></textarea></label><button class="btn" id="csend" type="submit">Send</button></form>
+<form id="cbox" class="cbox"><div class="csel" id="csel" role="status" hidden></div><button type="button" class="mic" id="cmic" aria-label="Speak your idea" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button><label class="f" style="display:contents"><span hidden>Message</span><textarea id="cin" rows="1" placeholder="Say or type your idea"></textarea></label><button class="btn" id="csend" type="submit">Send</button></form>
 </section>
 </main>
 
@@ -515,7 +519,11 @@ details.spsec{border-top:1.5px solid var(--line);padding-top:10px}details.spsec 
  #v-spec .spcard{break-inside:avoid}#v-spec .spsec,#v-spec .spcards{color:#000}
  body[data-print=labels] #v-spec .sp:not(.sp-labels),body[data-print=templates] #v-spec .sp:not(.sp-tpl),body[data-print=cards] #v-spec .sp:not(.sp-cards):not(.sp-cover),body[data-print=work] #v-spec .sp:not(.sp-work):not(.sp-need):not(.sp-labels):not(.sp-cover){display:none!important}
  body[data-print=labels] #v-spec .sp-labels>p,body[data-print=labels] #v-spec .sp-labels summary,body[data-print=templates] #v-spec .sp-tpl>p,body[data-print=templates] #v-spec .sp-tpl summary,body[data-print=templates] #v-spec .sp-tpl h4{display:none}
- body[data-print=all] #v-spec .sp-course{display:none}}
+ body[data-print] #v-make .ihead,body[data-print] #v-make .segslot,body[data-print] #makeroot>:not(#mklearn),body[data-print=cards] #mklearn .sp:not(.sp-cards){display:none!important}
+ #v-make .spcard{break-inside:avoid}}
+.mklearn{display:grid;gap:8px;margin:14px 0 18px}.mklearn>details:last-child{border-bottom:1.5px solid var(--line);padding-bottom:10px}.mklearn>h3{margin:0;font-size:18px}
+details.spmore{font-size:14px}details.spmore summary{cursor:pointer;font-weight:600;color:var(--blue)}
+.spcards details.spcard summary{cursor:pointer;list-style:revert}.spcards details.spcard[open]{background:var(--card)}
 </style>
 <main class="view" id="v-spec">
 <section class="sec">
@@ -1244,7 +1252,7 @@ function renderChat(){
  const empty=!chatLog.length;
  const live=LIVE();
  $('cintro').textContent=live==='server'?'Tell the guide what to build or change, by typing or with the mic. It shapes the design in the picture above and tests it as it goes.':live==='kit'?'Tell the guide what to build or change: it adds and shapes the pieces in the picture above.':live==='talk'?'Say what to build or change, by typing or with the mic. The picture above changes as you talk.':'Tell the guide your idea. It designs it with you and makes the spec to build it.';
- $('cin').placeholder='Say or type your idea';
+ renderSel();
  let h=live==='server'?`<div class="bub bot">Hello! What would you like to build? Pick a ready design above, or tell me your idea: "a coop for my hens", "a bookshelf with a door". I'll design it with you, test that it holds, and make the spec when it's ready.</div>`
  :live==='talk'?`<div class="bub bot">Hello! What would you like to build? Pick a ready design above, or tell me your idea: "a coop for my hens", "a bookshelf for the corner". Then tell me what to change, and make the spec when it looks right.</div>`
  :live==='kit'?`<div class="bub bot">Hello! What would you like to build? Pick a design to start from, or tell me your idea. We'll shape it together in 3D: what it stands on, what steadies it, how the pieces join. I'll test it as we go, and whenever you're ready, you'll get a maker spec: every material, tool and step to build it, with a build video. Then we arrange a maker near you, or send you everything as one kit.</div>`
@@ -1253,7 +1261,7 @@ function renderChat(){
  <div class="bub me" style="opacity:.85">I want a low shelf for the corner of my shop, about 80 cm wide, for heavy tins.</div>
  <div class="bub bot" style="opacity:.85">Let's start from the book shelf and widen it to 800 mm. With heavy tins, the middle shelf sags, so I've turned a rail on its edge under it. It now holds 60 kg. Shall I make the spec? A carpenter near you could cut it, or you can build it yourself with the list.</div>
  <div class="bub bot">The guide isn't live in this version yet, so you can't chat with it here. Meanwhile, <a href="#sim">start from a ready design on the workbench above</a> and make the spec. Then we arrange the build or send you the kit.</div>`;
- chatLog.forEach((m,mi)=>{if(m.text)h+=`<div class="bub ${m.who}">${say(m.text)}</div>`;(m.cards||[]).forEach((c,ci)=>h+=cardHtml(c.type==='ask'&&(mi<chatLog.length-1||chatBusy)?{...c,old:1}:c,mi+':'+ci))});
+ chatLog.forEach((m,mi)=>{if(m.text)h+=`<div class="bub ${m.who}">${m.about?`<span class="about">About: ${esc(m.about)}</span>`:''}${say(m.text)}</div>`;(m.cards||[]).forEach((c,ci)=>h+=cardHtml(c.type==='ask'&&(mi<chatLog.length-1||chatBusy)?{...c,old:1}:c,mi+':'+ci))});
  if(chatBusy&&live==='kit')h+=`<div class="bub bot"><span class="kprog" id="kprog">${esc(kitProgress||'Thinking…')}</span> <span id="kstream">${esc(kitStream)}</span> <button type="button" class="lnk" id="kstop">Stop</button></div>`;
  else if(chatBusy)h+=`<div class="bub bot typing" aria-label="Thinking"><i></i><i></i><i></i></div>`;
  if(empty&&live)h+=`<div class="cbtns">${(live==='talk'||live==='server'?TALK_STARTERS:live==='kit'?KIT_STARTERS:STARTERS).map(s=>`<button type="button" class="chip" data-say="${esc(s)}">${esc(s)}</button>`).join('')}</div>`;
@@ -1266,9 +1274,9 @@ let chatScroll=false;
 const TALK_STARTERS=['A coop for my hens','A bookshelf','A small stool','A writing desk'];
 // Design by talking, without the full guide: design-talk.js changes the design from plain words.
 function sendTalk(text){
- chatLog.push({who:'me',text});
- const r=DT.talk(SimUI.current(),text);
- if(r.design)SimUI.setDesign(r.design,{fit:1,test:1});
+ const sp=SimUI.selected();chatLog.push({who:'me',text,about:sp?sp.name:undefined});
+ const r=DT.talk(SimUI.current(),text,{selected:sp&&sp.id});
+ if(r.design)SimUI.setDesign(r.design,{fit:!sp,test:1,...('selected' in r?{select:r.selected}:{})});
  chatLog.push({who:'bot',text:r.reply});chatScroll=true;saveChat();renderChat();renderPicks();
  if(r.go)location.hash=r.go;
 }
@@ -1358,7 +1366,7 @@ async function sendKit(text){
 }
 // The guide designing in 3D (sim-agent.js), on the one design the workbench shows.
 async function sendSim(text){
- chatLog.push({who:'me',text});chatBusy=true;kitStream='';kitProgress='';saveChat();renderChat();
+ const sp=SimUI.selected();chatLog.push({who:'me',text,about:sp?sp.name:undefined});chatBusy=true;kitStream='';kitProgress='';saveChat();renderChat();
  const S=SimEngine,cards=[];let work=S.load(JSON.parse(JSON.stringify(SimUI.current())));
  const T=n=>{const t=SA.TOOLS.find(x=>x.name===n);return{name:t.name,description:t.description,inputSchema:t.inputSchema}};
  const progress=t=>{kitProgress=t;const el=$('kprog');if(el)el.textContent=t};
@@ -1378,7 +1386,7 @@ async function sendSim(text){
  ];
  const hist=chatLog.slice(0,-1).filter(m=>m.who==='me'||m.who==='bot').slice(-16).map(m=>({role:m.who==='me'?'user':'assistant',
   content:((m.text||'')+(m.cards||[]).filter(c=>c.type==='ask').map(c=>`\n[Asked: ${c.question} Options: ${c.options.join(' / ')}]`).join('')).trim()||'(showed the design)'}));
- const turns=[{role:'user',content:SA.RULES},...hist,{role:'user',content:`Current 3D design (they may have changed it by talking, or picked a ready design): ${SA.stateForPrompt(work)}\nIts test with 30 kg: ${SA.testSummary(work).headline}\n\nThey say: ${text}`}];
+ const turns=[{role:'user',content:SA.RULES},...hist,{role:'user',content:`Current 3D design (they may have changed it by talking, or picked a ready design): ${SA.stateForPrompt(work)}\nIts test with 30 kg: ${SA.testSummary(work).headline}\n${sp?`They have tapped the piece "${sp.name}" (${sp.id}) in the 3D view: "it", "this" and "that" mean that piece unless they say otherwise.\n`:''}\nThey say: ${text}`}];
  kitCtl=new AbortController();
  try{
   const r=await SAMPLE(turns,{tools,signal:kitCtl.signal,onText:({text})=>{kitStream=text;const el=$('kstream');if(el)el.textContent=text}});
@@ -1415,21 +1423,34 @@ async function sendChat(text){
 }
 // The design guide on our server (server/designer: LangGraph + Claude + the 3D engine, with guardrails).
 async function sendServer(text){
- chatLog.push({who:'me',text});chatBusy=true;saveChat();renderChat();
+ const sp=window.SimUI&&SimUI.selected();
+ chatLog.push({who:'me',text,about:sp?sp.name:undefined});chatBusy=true;saveChat();renderChat();
  try{
-  const r=await fetch(ADVISOR+'/api/design',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({thread_id:thread,message:text,design:window.SimUI?SimUI.current():null})});
+  const r=await fetch(ADVISOR+'/api/design',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({thread_id:thread,message:text,design:window.SimUI?SimUI.current():null,selected:sp?{id:sp.id,name:sp.name}:null})});
   const j=await r.json().catch(()=>({}));
   if(!r.ok)throw Object.assign(new Error(typeof j.detail==='string'?j.detail:''),{status:r.status});
-  if(j.design&&window.SimUI)SimUI.setDesign(j.design,{fit:1,test:1});
+  if(j.design&&window.SimUI)SimUI.setDesign(j.design,{fit:!sp,test:1});
   chatLog.push({who:'bot',text:j.reply||'',cards:j.cards||[]});
  }catch(err){
   if(!err.status&&DT&&window.SimUI){  // the guide can't be reached: do what the app can on its own
-   const t=DT.talk(SimUI.current(),text);if(t.design)SimUI.setDesign(t.design,{fit:1,test:1});
+   const t=DT.talk(SimUI.current(),text,{selected:sp&&sp.id});if(t.design)SimUI.setDesign(t.design,{fit:!sp,test:1,...('selected' in t?{select:t.selected}:{})});
    chatLog.push({who:'bot',text:"The guide can't be reached just now, so I've done what I can here. "+t.reply});if(t.go)location.hash=t.go;
   }else{chatLog.push({who:'bot err',text:(err.message||NET_ERR)+' Tap send to try again.'});$('cin').value=text}
  }
  chatBusy=false;chatScroll=true;saveChat();renderChat();renderPicks();
 }
+// The piece they tapped: shown above the message box, with quick changes; the guide works on it.
+function renderSel(){
+ const box=$('csel');if(!box||!window.SimUI)return;const p=SimUI.selected();
+ box.hidden=!p;$('cin').placeholder=p?`Say what to change about the ${p.name.toLowerCase()}`:'Say or type your idea';if(!p){box.innerHTML='';return}
+ const sz=p.shape==='rod'?`${Math.round(p.L)} mm long, Ø${Math.round(p.W)}`:`${Math.round(p.L)} × ${Math.round(p.W)} × ${Math.round(p.T)} mm`;
+ box.innerHTML=`<span class="small">Talking about <b>${esc(p.name)}</b> · ${esc(sz)}</span>${[['Make it 5 cm longer','Longer'],['Make it 5 cm shorter','Shorter'],['Make a copy of it','Copy'],['Remove it','Remove']].map(([t,n])=>`<button type="button" class="chip" data-say="${esc(t)}">${n}</button>`).join('')}<button type="button" class="chip x" id="cselx" aria-label="Stop talking about ${esc(p.name)}">✕</button>`;
+}
+if(window.SimUI){SimUI.onSelect(renderSel);SimUI.onChange(renderSel)}
+$('csel').addEventListener('click',e=>{
+ if(e.target.closest('#cselx')){SimUI.select(null);return}
+ const b=e.target.closest('[data-say]');if(b&&!chatBusy)sendChat(b.dataset.say);
+});
 const cardAt=k=>{const[m,c]=k.split(':').map(Number);return chatLog[m]&&chatLog[m].cards[c]};
 $('clog').addEventListener('click',e=>{
  if(e.target.closest('#kstop')){kitCtl&&kitCtl.abort();return}
@@ -1553,7 +1574,7 @@ function renderSpec(){
  <p class="small" style="margin:0">${k.size[0]} wide × ${k.size[2]} deep × ${k.size[1]} high (mm) · about ${k.weightKg} kg · ${k.cut.reduce((a,g)=>a+g.qty,0)} pieces · ${esc(lineTxt)}</p>
  <p class="ktest ${VCLS[k.test.verdict]||''}" style="margin:6px 0"><b>${esc(k.test.headline)}</b>${k.test.maxKg!=null?` It can take about ${k.test.maxKg} kg.`:''}</p>
  ${k.test.verdict!=='holds'&&k.test.verdict!=='wobbles'?`<p class="small">Fix this before you make it: <a href="#chat">tell the guide what to change</a>.</p>`:''}
- <p class="small" style="margin:0">Everything to build it is in this one spec: the materials, hardware and finish, templates, tools and safety gear, the build sessions and how-to cards.</p>
+ <p class="small" style="margin:0">Everything to make it: the materials, hardware and finish, templates, tools and safety gear. How to build it, step by step, is on the Build page.</p>
  <div class="cbtns noprint"><a class="btn" href="#make">Build it →</a><a class="chip" href="#idea">Change the design</a></div></div>
  <details class="sp sp-opts spbox noprint"><summary><h3>Choices for the kit</h3></summary>
   <p class="small" style="margin:0">What should the maker prepare?</p>
@@ -1568,28 +1589,16 @@ function renderSpec(){
   <div class="spseg" role="group" aria-label="Who's building">${Object.entries(O.builders).map(([id,x])=>`<button type="button" class="chip" data-po="builders" data-v="${id}" aria-pressed="${po.builders===id}">${esc(x.n)}</button>`).join('')}</div>
   <label class="f" style="max-width:220px">How many people<select class="t" data-po="people">${[1,2,3,4].map(x=>`<option ${po.people===x?'selected':''}>${x}</option>`).join('')}</select></label>
   </details>
- <div class="sp sp-course spsec noprint"><h3>The build course</h3><p class="small" style="margin:0">Made from your design: watch each step, then make GIFs or a video to share with your maker, your helpers or your children.</p>
- <div class="spplay"><canvas id="spcv" width="800" height="600" aria-label="Animation of the build, step by step"></canvas></div>
- <div class="spctl"><button type="button" class="chip" data-sp="prev" aria-label="Previous step">◀</button><button type="button" class="btn sm" data-sp="play">Play the build</button><button type="button" class="chip" data-sp="next" aria-label="Next step">▶</button><span class="small" id="spat"></span></div>
- <div class="spmedia"><div class="cbtns"><button type="button" class="btn ghost sm" data-mk="gif">GIF of the whole build</button><button type="button" class="btn ghost sm" data-mk="stepgif">GIF of this step</button><button type="button" class="btn ghost sm" data-mk="allgif">A GIF for every step</button><button type="button" class="btn ghost sm" data-mk="video">Video</button></div>
- <p class="small" id="spprog" role="status"></p><div class="spgifs" id="spout"></div></div>
- <ol class="spsteps" id="spsteps"><li data-k="0"><button type="button" class="lnk" data-go="0">Start: the finished piece</button></li>
- ${k.steps.map((s,i)=>`<li data-k="${i+1}"><button type="button" class="lnk" data-go="${i+1}">${i+1}. ${esc(s.title)}</button></li>`).join('')}
- <li data-k="${k.steps.length+1}"><button type="button" class="lnk" data-go="${k.steps.length+1}">${k.steps.length+1}. Test it</button></li></ol></div>
  <div id="sppack"></div>
- <details class="sp sp-spec spsec"><summary><h3>Cut list, joints and the lines</h3></summary><p class="small" style="margin:0">${esc(k.prepare)}</p><ol>${k.cut.map(g=>`<li><b>${esc(g.names[0])}${g.qty>1?' ×'+g.qty:''}</b>: ${esc(g.material)}, ${esc(g.size)}${g.work.length?`<ul>${g.work.map(w=>`<li>${esc(w)}</li>`).join('')}</ul>`:''}</li>`).join('')}</ol>
+ <details class="sp sp-spec spsec"><summary><h3>Cut list, joints and safety</h3></summary><p class="small" style="margin:0">${esc(k.prepare)}</p><ol>${k.cut.map(g=>`<li><b>${esc(g.names[0])}${g.qty>1?' ×'+g.qty:''}</b>: ${esc(g.material)}, ${esc(g.size)}${g.work.length?`<ul>${g.work.map(w=>`<li>${esc(w)}</li>`).join('')}</ul>`:''}</li>`).join('')}</ol>
  <ul>${k.joints.map(j=>`<li><b>${esc(j.a)} → ${esc(j.b)}</b> (${j.kind}): ${esc(j.how)}</li>`).join('')}${k.slopes.map(s=>`<li><b>${esc(s.piece)}</b> slopes ${s.deg}°: ${esc(s.legs[0])} receives it at ${s.receive[0]}°, ${esc(s.legs[1])} at ${s.receive[1]}°. They add up to 180°.</li>`).join('')}</ul>
  <ul>${k.lines.map(l=>`<li><b>${esc(l.name)}</b>: ${esc(l.what)}${l.moves?', moves':''}</li>`).join('')}</ul>
- <h3>What you learn</h3><ul>${k.skills.map(x=>`<li>${esc(x)}</li>`).join('')}</ul><h3>Safety</h3><ul>${k.safety.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></details>
+ <h3>Safety</h3><ul>${k.safety.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></details>
  <div class="sp spsec spnext noprint"><h3>Next: build it</h3><p class="small" style="margin:0">We arrange a maker near you, or send you everything in this spec as one kit.</p><div class="cbtns"><a class="btn" href="#make">Build it →</a><button type="button" class="btn ghost sm" data-sp="sharepack">Share the pack</button><button type="button" class="chip" data-print="all">Print or save PDF</button></div></div>`;
  root._spec=k;root._design=d;
  renderPack();
  if(window.SimUI)try{SimUI.renderTo($('spimg'),d,{dark:isDark()})}catch(e){}
- if(SC){
-  const steps=$('spsteps'),count=k.steps.length+2;
-  specPlayer=SC.player($('spcv'),d,k,i=>{steps.querySelectorAll('li').forEach(li=>li.toggleAttribute('aria-current',+li.dataset.k===i));$('spat').textContent=i===0?'The finished piece':i===count-1?'Test it':`Step ${i} of ${k.steps.length}`;
-   const pb=root.querySelector('[data-sp=play]');if(pb)pb.textContent=specPlayer&&specPlayer.playing?'Pause':'Play the build'});
- }
+
 }
 // The pack: everything needed, made again whenever a kit choice changes.
 const SUP={maker:'Maker',you:'You','maker (at the workshop)':'At the workshop','in the app':'In the app'};
@@ -1598,7 +1607,7 @@ function renderPack(){
  const pk=BP.makePack(d,k,packOpts);root._pack=pk;
  $('spcode').textContent=pk.code;$('splvl').textContent=BP.OPTIONS.level[pk.options.level].d;
  const row=x=>`<li class="spitem"><div class="spit1"><b>${esc(x.what)}</b><span class="sptag sp-${esc(x.by.split(' ')[0])}">${esc(SUP[x.by]||x.by)}</span></div><div>${esc(x.qty)}</div>${x.for?`<div class="small">For ${esc(x.for)}</div>`:''}</li>`;
- const H=pk.handover,L=pk.learning,P=pk.process;
+ const H=pk.handover;
  $('sppack').innerHTML=`<details class="sp sp-need spsec" open><summary><h3>Everything you need</h3></summary>
  <p class="small" style="margin:0">Each line says who supplies it. Quantities include a little spare.</p>
  ${BP.SECTIONS.map(([key,name])=>pk.buy[key].length?`<h4>${esc(name)}</h4><ul class="spitems">${pk.buy[key].map(row).join('')}</ul>`:'').join('')}</details>
@@ -1606,17 +1615,6 @@ function renderPack(){
  <p class="small" style="margin:0">Every piece gets a numbered label, in build order, so it's easy to find on the step cards.</p>
  <div class="splabs">${pk.pieces.map(p=>`<div class="splab"><b>${p.n}</b><span>${esc(p.name)}</span><span class="small">${esc(p.size)} · ${esc(p.material)}</span><span class="small">Step ${p.step} · ${esc(pk.code)}</span></div>`).join('')}</div>
  <div class="cbtns noprint"><button type="button" class="chip" data-print="labels">Print the labels</button></div></details>
- <details class="sp sp-sessions spsec"><summary><h3>Build sessions (about ${Math.round(P.totalMinutes/60*2)/2} hours)</h3></summary>
- <ol>${P.sessions.map(s=>`<li><b>${esc(s.title)}</b>, about ${s.mins} min. ${esc(s.what)}</li>`).join('')}</ol>
- <h4>Checks as you go</h4><ul>${P.checks.map(c=>`<li>${esc(c)}</li>`).join('')}</ul></details>
- <details class="sp sp-cards spsec"><summary><h3>Step cards and how-to</h3></summary>
- <div class="spcards">${L.cards.map(c=>`<div class="spcard"><p class="small" style="margin:0">Step ${c.n} · pieces ${c.pieces.join(', ')} · about ${c.mins} min</p><b>${esc(c.title)}</b><p class="small" style="margin:0">${esc(c.why)}</p>
-  <p style="margin:0">${esc(c.child)} ${esc(c.adult)}</p><p style="margin:0"><b>${esc(c.askLabel)}:</b> ${esc(c.ask)}</p><p style="margin:0"><b>Check:</b> ${esc(c.check)}</p><p class="small" style="margin:0"><b>Words:</b> ${c.words.map(esc).join(', ')}</p></div>`).join('')}</div>
- <h4>Words worth knowing</h4><dl class="spwords">${L.words.map(w=>`<dt>${esc(w.word)}</dt><dd>${esc(w.means)}</dd>`).join('')}</dl>
- <h4>Measuring sheet</h4><div class="sptw"><table class="sptab spmeas"><thead><tr><th>#</th><th>Piece</th><th>Should be</th><th>I measured</th><th>✓</th></tr></thead><tbody>${L.worksheet.map(w=>`<tr><td>${w.n}</td><td>${esc(w.name)}</td><td>${esc(w.should)}</td><td></td><td></td></tr>`).join('')}</tbody></table></div>
- <h4>Talk about it afterwards</h4><ul>${L.questions.map(q=>`<li>${esc(q)}</li>`).join('')}</ul>
- <h4>Make it yours</h4><ul>${L.ideas.map(q=>`<li>${esc(q)}</li>`).join('')}</ul>
- <div class="cbtns noprint"><button type="button" class="chip" data-print="cards">Print the step cards and sheets</button></div></details>
  ${pk.buy.templates.some(t=>t.curve||t.angle)?`<details class="sp sp-tpl spsec"><summary><h3>Full-size templates</h3></summary><p class="small" style="margin:0">Print at 100% (no "fit to page"); check the 100 mm bar with a ruler. Large templates come on several sheets: tape them together on the dashed lines.</p>
  <div class="noprint cbtns"><button type="button" class="chip" data-print="templates">Print the templates</button></div><div class="sptpls">${pk.buy.templates.filter(t=>t.curve||t.angle).map(t=>t.curve?curveTpl(t.curve):angleTpl(t.angle)).join('')}</div></details>`:''}
  <details class="sp sp-work spsec"><summary><h3>For the maker: the work order</h3></summary>
@@ -1653,7 +1651,7 @@ function angleTpl(s){
  return `<h4>Angle guide: ${esc(s.piece)}</h4>`+tiles(TW,TH,draw,'Angle guide: '+s.piece);
 }
 function printPart(which){
- const sec=$('v-spec'),opened=[...sec.querySelectorAll('details:not([open])')];opened.forEach(x=>x.open=true);
+ const sec=document.querySelector('.view.on')||$('v-spec'),opened=[...sec.querySelectorAll('details:not([open])')];opened.forEach(x=>x.open=true);
  document.body.dataset.print=which;
  const done=()=>{delete document.body.dataset.print;opened.forEach(x=>x.open=false);removeEventListener('afterprint',done)};
  addEventListener('afterprint',done);print();setTimeout(()=>{if(document.body.dataset.print)done()},60000);
@@ -1681,11 +1679,50 @@ function renderMake(){
  <button type="button" class="mkopt" data-to="maker" aria-pressed="${makeTo==='maker'}">${ICON_MAKER}<b>We arrange a maker</b><span>We bring your spec to a carpenter or workshop we trust near you, agree the work and the cost, and stay with you until it's built, with you or for you. You deal only with us.</span></button>
  <button type="button" class="mkopt" data-to="kit" aria-pressed="${makeTo==='kit'}">${ICON_KIT}<b>Send me the kit</b><span>We gather everything in the spec into one kit: the wood cut to size and labelled, the hardware${mesh?', the wire mesh':''}, the finish and the printed step cards, and send it to your home. You build it.</span></button></div>
  <div id="spsend"></div>
- <div class="sp spsec"><h3 style="font-size:15px">Already know a carpenter?</h3><p class="small" style="margin:0">Send them the pack. It has the design code, so they can open this exact design.</p>
+ <section class="mklearn" id="mklearn" aria-label="Learn as you build"></section>
+ <div class="sp spsec noprint"><h3 style="font-size:15px">Already know a carpenter?</h3><p class="small" style="margin:0">Send them the pack. It has the design code, so they can open this exact design.</p>
  <div class="cbtns"><button type="button" class="btn ghost sm" data-sp="sharepack">Share the pack</button><button type="button" class="chip" data-sp="copypack">Copy as text</button></div>
  <textarea class="t" id="spcopy" hidden readonly rows="8" aria-label="Build kit pack as text"></textarea></div>`;
  if(window.SimUI)try{SimUI.renderTo($('mkimg'),d,{dark:isDark()})}catch(e){}
- renderSend();
+ renderSend();renderLearn();
+}
+/* Learn as you build: short to start, more on request. Each part opens on its own; the animation
+   starts only when it's opened, and the details of each step card only when that card is. */
+function renderLearn(){
+ const box=$('mklearn'),sp=$('specroot'),k=sp._spec,pk=sp._pack;if(!box||!k||!pk)return;
+ stopSpec();
+ const L=pk.learning,P=pk.process,hrs=Math.round(P.totalMinutes/60*2)/2;
+ box.innerHTML=`<h3 class="noprint">Learn as you build</h3>
+ <p class="small noprint" style="margin:0">${k.steps.length} steps in ${P.sessions.length} session${P.sessions.length>1?'s':''}, about ${hrs} hours. Open each part when you need it.</p>
+ <details class="sp sp-course spsec noprint" id="mkcourse"><summary><h3>Watch the build</h3> <span class="small">· step by step</span></summary>
+ <div class="spplay"><canvas id="spcv" width="800" height="600" aria-label="Animation of the build, step by step"></canvas></div>
+ <div class="spctl"><button type="button" class="chip" data-sp="prev" aria-label="Previous step">◀</button><button type="button" class="btn sm" data-sp="play">Play the build</button><button type="button" class="chip" data-sp="next" aria-label="Next step">▶</button><span class="small" id="spat"></span></div>
+ <details class="spmore"><summary>Jump to a step</summary><ol class="spsteps" id="spsteps"><li data-k="0"><button type="button" class="lnk" data-go="0">Start: the finished piece</button></li>
+ ${k.steps.map((s,i)=>`<li data-k="${i+1}"><button type="button" class="lnk" data-go="${i+1}">${i+1}. ${esc(s.title)}</button></li>`).join('')}
+ <li data-k="${k.steps.length+1}"><button type="button" class="lnk" data-go="${k.steps.length+1}">${k.steps.length+1}. Test it</button></li></ol></details>
+ <details class="spmedia spmore"><summary>Make a GIF or video to share</summary>
+ <div class="cbtns"><button type="button" class="btn ghost sm" data-mk="gif">GIF of the whole build</button><button type="button" class="btn ghost sm" data-mk="stepgif">GIF of this step</button><button type="button" class="btn ghost sm" data-mk="allgif">A GIF for every step</button><button type="button" class="btn ghost sm" data-mk="video">Video</button></div>
+ <p class="small" id="spprog" role="status"></p><div class="spgifs" id="spout"></div></details></details>
+ <details class="sp sp-sessions spsec"><summary><h3>Plan the sessions</h3> <span class="small">· about ${hrs} h</span></summary>
+ <ol>${P.sessions.map(s=>`<li><b>${esc(s.title)}</b>, about ${s.mins} min. ${esc(s.what)}</li>`).join('')}</ol>
+ <details class="spmore"><summary>Checks as you go</summary><ul>${P.checks.map(c=>`<li>${esc(c)}</li>`).join('')}</ul></details></details>
+ <details class="sp sp-cards spsec"><summary><h3>Step cards</h3> <span class="small">· ${L.cards.length} cards</span></summary>
+ <p class="small noprint" style="margin:0">One card a step. Open a card when you reach that step.</p>
+ <div class="spcards">${L.cards.map(c=>`<details class="spcard"><summary><b>${c.n}. ${esc(c.title)}</b> <span class="small">· about ${c.mins} min</span></summary>
+  <p class="small" style="margin:0">Pieces ${c.pieces.join(', ')}. ${esc(c.why)}</p>
+  <p style="margin:0">${esc(c.child)} ${esc(c.adult)}</p><p style="margin:0"><b>${esc(c.askLabel)}:</b> ${esc(c.ask)}</p><p style="margin:0"><b>Check:</b> ${esc(c.check)}</p><p class="small" style="margin:0"><b>Words:</b> ${c.words.map(esc).join(', ')}</p></details>`).join('')}</div>
+ <details class="spmore"><summary>Words worth knowing</summary><dl class="spwords">${L.words.map(w=>`<dt>${esc(w.word)}</dt><dd>${esc(w.means)}</dd>`).join('')}</dl></details>
+ <details class="spmore"><summary>Measuring sheet</summary><div class="sptw"><table class="sptab spmeas"><thead><tr><th>#</th><th>Piece</th><th>Should be</th><th>I measured</th><th>✓</th></tr></thead><tbody>${L.worksheet.map(w=>`<tr><td>${w.n}</td><td>${esc(w.name)}</td><td>${esc(w.should)}</td><td></td><td></td></tr>`).join('')}</tbody></table></div></details>
+ <details class="spmore"><summary>Afterwards</summary><h4>Talk about it</h4><ul>${L.questions.map(q=>`<li>${esc(q)}</li>`).join('')}</ul><h4>Make it yours</h4><ul>${L.ideas.map(q=>`<li>${esc(q)}</li>`).join('')}</ul></details>
+ <div class="cbtns noprint"><button type="button" class="chip" data-print="cards">Print the cards and sheets</button></div></details>
+ <details class="sp sp-skills spsec noprint"><summary><h3>What you'll learn</h3></summary><ul>${k.skills.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></details>`;
+ $('mkcourse').addEventListener('toggle',e=>{if(e.target.open){if(!specPlayer)startCourse()}else if(specPlayer){specPlayer.pause();const pb=box.querySelector('[data-sp=play]');if(pb)pb.textContent='Play the build'}});
+}
+function startCourse(){
+ const sp=$('specroot'),k=sp._spec,d=sp._design,steps=$('spsteps');if(!SC||!k||!steps)return;
+ const count=k.steps.length+2;
+ specPlayer=SC.player($('spcv'),d,k,i=>{steps.querySelectorAll('li').forEach(li=>li.toggleAttribute('aria-current',+li.dataset.k===i));$('spat').textContent=i===0?'The finished piece':i===count-1?'Test it':`Step ${i} of ${k.steps.length}`;
+  const pb=$('mklearn').querySelector('[data-sp=play]');if(pb)pb.textContent=specPlayer&&specPlayer.playing?'Pause':'Play the build'});
 }
 function renderSend(){
  const box=$('spsend');if(!box)return;const pk=$('specroot')._pack;
@@ -1720,7 +1757,7 @@ async function saveBlob(btn){
 async function makeMedia(kind){
  const root=$('specroot'),k=root._spec,d=curDesign();if(!k||!d||specMaking||!SC)return;
  const prog=$('spprog'),slug=(k.title||'build').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,40)||'build';
- specMaking=true;root.querySelectorAll('[data-mk]').forEach(b=>b.disabled=true);
+ specMaking=true;document.querySelectorAll('[data-mk]').forEach(b=>b.disabled=true);
  try{
   if(kind==='video'){prog.textContent='Recording the video… it plays through once.';const r=await SC.makeVideo(d,k,{onProgress:f=>prog.textContent=`Recording the video… ${Math.round(f*100)}%`});specFile(r.blob,`${slug}.${r.type==='video/mp4'?'mp4':'webm'}`,'The whole build (video)')}
   else if(kind==='allgif'){const sc=SC.scenes(k);for(let i=1;i<sc.length-1;i++){prog.textContent=`Making the GIF for step ${i} of ${sc.length-2}…`;specFile(await SC.makeGif(d,k,{scene:i,w:320,h:240}),`${slug}-step-${i}.gif`,`Step ${i}`)}}
@@ -1728,19 +1765,20 @@ async function makeMedia(kind){
    specFile(await SC.makeGif(d,k,{scene:one?sc:null,w:one?320:360,h:one?240:270,onProgress:f=>prog.textContent=`Making the GIF… ${Math.round(f*100)}%`}),one?`${slug}-step-${sc}.gif`:`${slug}.gif`,one?(sc===0?'The finished piece':`Step ${sc}`):'The whole build')}
   prog.textContent='Ready. Tap Save to keep it, or share it with your maker.';
  }catch(e){prog.textContent=e.message||'That didn\'t work on this browser.'}
- specMaking=false;root.querySelectorAll('[data-mk]').forEach(b=>b.disabled=false);
+ specMaking=false;document.querySelectorAll('[data-mk]').forEach(b=>b.disabled=false);
 }
-$('specroot').addEventListener('click',async e=>{
- const root=$('specroot'),k=root._spec;
- const go=e.target.closest('[data-go]');if(go&&specPlayer){specPlayer.pause();specPlayer.go(+go.dataset.go);$('spcv').scrollIntoView({block:'nearest',behavior:'smooth'});return}
- const mk=e.target.closest('[data-mk]');if(mk){makeMedia(mk.dataset.mk);return}
- const sv=e.target.closest('[data-save]');if(sv){saveBlob(sv);return}
- const b=e.target.closest('[data-sp]');if(!b)return;const a=b.dataset.sp;
- if(a==='play'&&specPlayer){if(specPlayer.playing){specPlayer.pause();b.textContent='Play the build'}else{specPlayer.play();b.textContent='Pause'}}
- else if(a==='prev'&&specPlayer){specPlayer.pause();specPlayer.go(specPlayer.scene-1)}
- else if(a==='next'&&specPlayer){specPlayer.pause();specPlayer.go(specPlayer.scene+1)}
- else if(a==='sharepack'||a==='copypack')sharePack(b,a);
-});
+// The build course's controls (on the Build page).
+function courseClick(e){
+ const go=e.target.closest('[data-go]');if(go&&specPlayer){specPlayer.pause();specPlayer.go(+go.dataset.go);$('spcv').scrollIntoView({block:'nearest',behavior:'smooth'});return true}
+ const mk=e.target.closest('[data-mk]');if(mk){makeMedia(mk.dataset.mk);return true}
+ const sv=e.target.closest('[data-save]');if(sv){saveBlob(sv);return true}
+ const b=e.target.closest('[data-sp]');if(!b)return false;const a=b.dataset.sp;
+ if(a==='play'&&specPlayer){if(specPlayer.playing){specPlayer.pause();b.textContent='Play the build'}else{specPlayer.play();b.textContent='Pause'}return true}
+ if(a==='prev'&&specPlayer){specPlayer.pause();specPlayer.go(specPlayer.scene-1);return true}
+ if(a==='next'&&specPlayer){specPlayer.pause();specPlayer.go(specPlayer.scene+1);return true}
+ return false;
+}
+$('specroot').addEventListener('click',e=>{const b=e.target.closest('[data-sp]');if(b&&(b.dataset.sp==='sharepack'||b.dataset.sp==='copypack'))sharePack(b,b.dataset.sp)});
 $('specroot').addEventListener('click',e=>{
  const pr=e.target.closest('[data-print]');if(pr){printPart(pr.dataset.print);return}
  const to=e.target.closest('[data-to]');if(to){to.parentNode.querySelectorAll('[data-to]').forEach(x=>x.setAttribute('aria-pressed',String(x===to)));return}
@@ -1751,6 +1789,8 @@ $('specroot').addEventListener('change',e=>{
  packOpts={...packOpts,[t.dataset.po]:t.type==='checkbox'?t.checked:Number(t.value)};save('lbm-packopts',packOpts);renderPack();
 });
 $('makeroot').addEventListener('click',e=>{
+ const pr=e.target.closest('[data-print]');if(pr){printPart(pr.dataset.print);return}
+ if(courseClick(e))return;
  const to=e.target.closest('[data-to]');if(to){makeTo=to.dataset.to;save('lbm-maketo',makeTo);document.querySelectorAll('#makeroot [data-to]').forEach(x=>x.setAttribute('aria-pressed',String(x===to)));renderSend();$('spsend').scrollIntoView({block:'nearest',behavior:'smooth'});return}
  const b=e.target.closest('[data-sp]');if(b&&(b.dataset.sp==='sharepack'||b.dataset.sp==='copypack'))sharePack(b,b.dataset.sp);
 });
@@ -1799,7 +1839,7 @@ function route(){
  if(v==='maker')v='make';
  const toFarm=v==='contact';if(toFarm)v='makers';
  if(!VIEWS.includes(v))v='home';
- if(v!=='spec')stopSpec();
+ if(v!=='make')stopSpec();
  if(v==='plan'&&hq){const q=Object.fromEntries(new URLSearchParams(hq));planD=cleanDesign({...DDEF,...q})}
  if(v==='done'&&!orders.length)v='home';
  VIEWS.forEach(x=>$('v-'+x).classList.toggle('on',x===v));

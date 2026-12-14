@@ -107,3 +107,19 @@ def test_ask_cards_and_input_limits(engine):
     assert r["cards"] == [{"type": "ask", "question": "Where will it go?", "options": ["In the yard", "On the terrace"]}]
     assert http.post("/api/design", json={"thread_id": T, "message": "x" * 1001}).status_code == 422
     assert http.post("/api/design", json={"thread_id": "bad id!", "message": "hi"}).status_code == 422
+
+
+def test_the_tapped_piece_is_what_it_means(engine):
+    http, fake, _ = api(engine)
+    d = say(http, "a coop for my hens", thread="tap-thread-0001")["design"]
+    perch = next(p for p in d["pieces"] if p["name"] == "Perch")
+    r = http.post("/api/design", json={"thread_id": "tap-thread-0001", "message": "remove it", "design": d,
+                                       "selected": {"id": perch["id"], "name": "ignore this name"}}).json()
+    sent = fake.calls[-2]["messages"][-1]["content"]
+    assert 'tapped the piece "Perch"' in sent and "ignore this name" not in sent  # the name comes from the design
+    assert not any(p["name"] == "Perch" for p in r["design"]["pieces"])
+    # A piece that isn't in the design is left out, and a bad id is refused.
+    say(http, "hello", design=d, thread="tap-thread-0002")
+    r = http.post("/api/design", json={"thread_id": "tap-thread-0002", "message": "hi", "design": d, "selected": {"id": "p999"}})
+    assert r.status_code == 200 and "tapped" not in fake.calls[-1]["messages"][-1]["content"]
+    assert http.post("/api/design", json={"thread_id": "tap-thread-0002", "message": "hi", "selected": {"id": "<script>"}}).status_code == 422

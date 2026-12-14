@@ -144,10 +144,14 @@ def build_graph(client: Any, checkpointer: Any, engine: Engine | None = None, mo
     return g.compile(checkpointer=checkpointer)
 
 
-def turn_message(engine: Engine, design: dict | None, text: str) -> tuple[dict, dict, dict]:
-    """The user message for this turn: their words, with the design as it is in their app now."""
+def turn_message(engine: Engine, design: dict | None, text: str, selected: str | None = None) -> tuple[dict, dict, dict]:
+    """The user message for this turn: their words, with the design as it is in their app now,
+    and the piece they tapped in the 3D view, if any (its name is read from the design, not trusted from the app)."""
     r = engine.call("load", design=design or {})
     note = f"\n(Over a limit: {r['warning']})" if r.get("warning") else ""
+    piece = next((p for p in r["design"].get("pieces", []) if p.get("id") == selected), None) if selected else None
+    tapped = (f"\nThey have tapped the piece \"{piece['name']}\" ({piece['id']}) in the 3D view: \"it\", \"this\" and "
+              f"\"that\" mean that piece unless they say otherwise. Change only that piece unless they ask for more.") if piece else ""
     content = (f"Current 3D design (they may have picked a ready design or changed it by talking): {r['state']}\n"
-               f"Its test with 30 kg: {r['test']['headline']}{note}\n\nThey say: {text}")
+               f"Its test with 30 kg: {r['test']['headline']}{note}{tapped}\n\nThey say: {text}")
     return {"role": "user", "content": content}, r["design"], r["test"]

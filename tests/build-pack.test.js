@@ -151,3 +151,27 @@ test('guardrails: unsafe and too-big requests are caught, harmless ones pass, de
   for (const k of Object.keys(S.TEMPLATES)) assert.ok(G.checkDesign(S.template(k)).ok, k);
   assert.throws(() => A.applyEdit(S.template('stool'), { add: Array.from({ length: 70 }, (_, i) => ({ name: 'p' + i, L: 100, W: 40, T: 20, pos: [i * 10, 500, 0] })) }), /60 or fewer/);
 });
+
+test('talking about a tapped piece changes only that piece', () => {
+  const DT = require('../design-talk.js'), S = require('../sim-engine.js');
+  let d = S.template('coop');
+  const perch = d.pieces.find(p => p.name === 'Perch'), post = d.pieces.find(p => /post/i.test(p.name));
+  const say = (t, id) => { const r = DT.talk(d, t, { selected: id }); if (r.design) d = r.design; return r; };
+  say('300 mm long', perch.id);
+  assert.equal(S.getP(d, perch.id).L, 300);
+  say('make it 2 cm thicker', perch.id);  // a rod: its diameter
+  assert.equal(S.getP(d, perch.id).W, S.getP(d, perch.id).T);
+  const y = S.getP(d, perch.id).pos[1];
+  say('lower it 20 mm', perch.id);
+  assert.equal(S.getP(d, perch.id).pos[1], y - 20);
+  assert.equal(S.getP(d, post.id).L, S.template('coop').pieces.find(p => p.id === post.id).L);  // the rest is untouched
+  const c = say('make a copy of it', perch.id);
+  assert.ok(c.selected && c.selected !== perch.id && S.getP(d, c.selected));
+  const n = d.pieces.length, r = say('remove it', c.selected);
+  assert.equal(d.pieces.length, n - 1); assert.equal(r.selected, null);
+  // Naming another piece, or the whole design, still works while one is tapped.
+  say('remove the floor', perch.id);
+  assert.ok(!d.pieces.some(p => p.name === 'Floor') && S.getP(d, perch.id));
+  const h = DT.size(d)[1]; say('make the whole design 10 cm taller', perch.id);
+  assert.equal(DT.size(d)[1], h + 100);
+});

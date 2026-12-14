@@ -31,6 +31,9 @@ def designer_reply(messages):
     calls = []
     if "coop" in t or "hen" in t:
         calls.append(tool_use("start_from", preset="coop", name="Hen coop"))
+    tapped = re.search(r'tapped the piece "(.+?)" \((\w+)\)', messages[-1]["content"] if isinstance(messages[-1]["content"], str) else "")
+    if tapped and "remove it" in t:
+        calls.append(tool_use("edit_design", remove=[tapped.group(1)]))
     if "perch" in t and "longer" in t:
         calls.append(tool_use("edit_design", change=[{"piece": "Perch", "L": 520}]))
     if "huge" in t:  # far past the limits
