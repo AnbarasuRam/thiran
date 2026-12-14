@@ -29,13 +29,13 @@
   // Wood properties: density kg/m³, bending strength (MOR) MPa, stiffness E GPa, crushing MPa.
   // Typical air-dry values; the test uses only a quarter of the bending strength, because children lean hard.
   const MATERIALS = {
-    teak: { n: 'Teak', density: 650, mor: 95, e: 12, comp: 55, color: [176, 122, 66] },
-    sal: { n: 'Sal', density: 850, mor: 110, e: 14, comp: 60, color: [150, 98, 58] },
+    teak: { n: 'Teak', density: 650, mor: 95, e: 12, comp: 55, color: [176, 122, 66], poorbend: 1 },
+    sal: { n: 'Sal', density: 850, mor: 110, e: 14, comp: 60, color: [150, 98, 58], poorbend: 1 },
     rubber: { n: 'Rubberwood', density: 600, mor: 70, e: 9, comp: 35, color: [222, 190, 140] },
     mango: { n: 'Mango wood', density: 650, mor: 70, e: 9, comp: 35, color: [205, 160, 105] },
     pine: { n: 'Pine', density: 500, mor: 70, e: 9, comp: 35, color: [232, 200, 150] },
-    ply: { n: 'Plywood (BWR)', density: 650, mor: 40, e: 6, comp: 25, color: [214, 178, 128] },
-    mdf: { n: 'MDF', density: 750, mor: 25, e: 2.5, comp: 15, color: [180, 150, 115] },
+    ply: { n: 'Plywood (BWR)', density: 650, mor: 40, e: 6, comp: 25, color: [214, 178, 128], nobend: 1 },
+    mdf: { n: 'MDF', density: 750, mor: 25, e: 2.5, comp: 15, color: [180, 150, 115], nobend: 1 },
   };
   const SAFETY = 4;
 
@@ -115,7 +115,7 @@
 
   // ---------- pieces ----------
   let seq = 0;
-  function newDesign(name) { return { v: 1, name: name || 'My design', pieces: [], joints: [], next: 1 }; }
+  function newDesign(name) { return { v: 1, name: name || 'My design', brief: {}, pieces: [], joints: [], next: 1 }; }
 
   function cleanPiece(p) {
     const q = {
@@ -129,7 +129,7 @@
       ops: [],
     };
     if (q.shape === 'rod') q.T = q.W = clamp(q.W, 4, 200);
-    if (q.shape === 'curve') q.rise = r0(clamp(fin(p.rise, 40), -q.L * 0.45, q.L * 0.45)) || 1;
+    if (q.shape === 'curve') { q.rise = r0(clamp(fin(p.rise, 40), -q.L * 0.45, q.L * 0.45)) || 1; q.bent = p.bent ? 1 : 0; }
     for (const o of p.ops || []) {
       if (o.type === 'hole') q.ops.push({ type: 'hole', face: ['face', 'edge', 'start', 'end'].includes(o.face) ? o.face : 'face', u: r1(fin(o.u, 0)), v: r1(fin(o.v, 0)), d: clamp(r1(fin(o.d, 8)), 1, 100), depth: clamp(r1(fin(o.depth, 0)), 0, 2440), why: o.why ? String(o.why).slice(0, 60) : undefined });
       else if (o.type === 'notch') q.ops.push({ type: 'notch', from: ['top', 'bottom', 'front', 'back'].includes(o.from) ? o.from : 'top', start: r1(fin(o.start, 0)), len: clamp(r1(fin(o.len, 20)), 1, 2440), depth: clamp(r1(fin(o.depth, 5)), 0.5, 1220), why: o.why ? String(o.why).slice(0, 60) : undefined });
@@ -435,7 +435,14 @@
         }
       }
     }
-    if (type === 'housing' || type === 'mortise') {
+    if ((type === 'housing' || type === 'mortise') && a.shape === 'rod') {
+      // A round rod goes into a round hole, as wide as the rod: the fit rule, for a circle.
+      const fb = faceTo(b, a), thick = fb === 'face' ? b.T : fb === 'edge' ? b.W : b.L;
+      const depth = r1(Math.min(thick * (type === 'mortise' ? 0.6 : 0.34), 40)), why = `round hole for ${a.name}`;
+      b.ops.push(fb === 'face' ? { type: 'hole', face: 'face', u: clamp(lb[0], a.W / 2, b.L - a.W / 2), v: clamp(lb[2], a.W / 2, b.W - a.W / 2), d: a.W, depth, why }
+        : fb === 'edge' ? { type: 'hole', face: 'edge', u: clamp(lb[0], a.W / 2, b.L - a.W / 2), v: clamp(lb[1], a.W / 2, b.T - a.W / 2), d: a.W, depth, why }
+          : { type: 'hole', face: fb, u: clamp(lb[2], a.W / 2, b.W - a.W / 2), v: clamp(lb[1], a.W / 2, b.T - a.W / 2), d: a.W, depth, why });
+    } else if (type === 'housing' || type === 'mortise') {
       // b gives up exactly what a brings in: a slot as wide as a's section where it meets b.
       const sz = contact(a, b).size, Rb = rot(b);
       const along = Math.abs(dot(col(Rb, 0), [1, 0, 0])) > 0.7 ? 0 : Math.abs(dot(col(Rb, 0), [0, 1, 0])) > 0.7 ? 1 : 2;
@@ -638,7 +645,9 @@
         const over = Math.max(s1, Lax - s2);
         if (over > 0) M = Math.max(M, (Qd * over / Lax) * over / 2);
       }
-      const u = (M / S) / (m.mor / SAFETY);
+      // A curve cut from a straight board has short grain across the bend, so it is weaker; a steam-bent one isn't.
+      const grain = p.shape === 'curve' && !p.bent ? Math.max(0.5, 1 - 2 * Math.abs(p.rise) / p.L) : 1;
+      const u = (M / S) / (m.mor * grain / SAFETY);
       const sagLimit = Math.max(span / 200, 1);
       items.push({ id: p.id, what: 'piece', name: p.name, u, why: 'bend', sag: defl, sagLimit, span });
     }
@@ -766,6 +775,13 @@
     const rack = racking(d, r.links);
     for (const k in rack) if (rack[k] === 'wobbles') issues.push({ level: 'warn', kind: 'wobbles', text: `It would wobble ${k}: its joints alone can't keep it square. Add a brace, a back panel, or cut joints (housing or mortise) at the legs.` });
     else if (rack[k] === 'slight') issues.push({ level: 'info', kind: 'wobbles', text: `A slight wobble ${k} is possible; glue in the joints or a brace makes it firm.` });
+    // Steam-bending: wood bends only so tight, and some woods hardly at all.
+    for (const p of d.pieces) if (p.shape === 'curve' && p.bent) {
+      const R = arcR(p), need = 25 * p.T, m = MATERIALS[p.material];
+      if (m.nobend) issues.push({ level: 'warn', kind: 'bend', piece: p.id, text: `${m.n} can't be steam-bent. Cut ${p.name} from a wide board instead, or glue thin strips of solid wood over a curved former.` });
+      else if (R < need) issues.push({ level: 'warn', kind: 'bend', piece: p.id, text: `${p.name} curves too tightly to steam-bend ${p.T} mm wood (radius ${r0(R)} mm; it needs about ${r0(need)} mm). Glue thinner strips over a former instead, or make the curve gentler.` });
+      else if (m.poorbend) issues.push({ level: 'info', kind: 'bend', piece: p.id, text: `${m.n} bends with difficulty; rubberwood or mango bend better, or glue thin strips over a former.` });
+    }
     // Pieces passing through each other (often after moving one by hand, or opening a door into something).
     const joinedPair = (a, b) => d.joints.some(j => (j.a === a.id && j.b === b.id) || (j.a === b.id && j.b === a.id));
     let clashes = 0;
@@ -809,13 +825,14 @@
   const sizeText = p => (p.shape === 'rod' ? `round rod Ø${p.W} × ${p.L} mm long` : `${p.L} × ${p.W} × ${p.T} mm`);
   function shapeWork(p) {
     if (p.shape !== 'curve' || !p.rise) return [];
+    if (p.bent) return [`Steam-bend it: an adult steams a ${p.W} × ${p.T} mm strip, about ${r0(arcLen(p) + 100)} mm long, for about ${Math.max(1, Math.round(p.T / 25))} hour${p.T > 37 ? 's' : ''}, bends it over a former cut to a ${r0(arcR(p))} mm radius, and clamps it to dry for a day. Then trim it to ${p.L} mm between the ends`];
     return [`Cut it to a curve from a board at least ${r0(p.W + Math.abs(p.rise))} mm wide: the middle sits ${Math.abs(p.rise)} mm off the straight line between the ends (an arc of radius about ${r0(arcR(p))} mm). Bend a thin batten through three marks to draw it`];
   }
   function cutList(d) {
     const groups = [];
     for (const p of d.pieces) {
       const work = shapeWork(p).concat(p.ops.map(o => describeOp(p, o)));
-      const key = JSON.stringify([p.material, p.shape, p.L, p.W, p.T, work]);
+      const key = JSON.stringify([p.material, p.shape, p.bent, p.L, p.W, p.T, work]);
       const g = groups.find(x => x.key === key);
       if (g) { g.qty++; g.names.push(p.name); } else groups.push({ key, qty: 1, names: [p.name], material: MATERIALS[p.material].n, shape: p.shape, L: p.L, W: p.W, T: p.T, size: sizeText(p), work });
     }
@@ -854,7 +871,7 @@
       const cut = r0(45 * Math.tan(rad(a)));
       const legs = [[0, 0, hb, 'Back left leg'], [Wd - 45, 0, hb, 'Back right leg'], [0, D - 45, hf + cut, 'Front left leg'], [Wd - 45, D - 45, hf + cut, 'Front right leg']]
         .map(([x, z, h, n]) => P(n, { orient: 'upright', turn: 1, L: h, W: 45, T: 45, pos: [x, 0, z], ops: [{ type: 'angle', end: 'end', deg: r1(a) }] }));
-      const rail = x => P(x ? 'Right side rail' : 'Left side rail', { orient: 'edge', turn: 1, L: D, W: 70, T: 20, pos: [x, hb - 70, 0], tiltX: a });
+      const rail = x => P(x > Wd / 2 ? 'Right side rail' : 'Left side rail', { orient: 'edge', turn: 1, L: D, W: 70, T: 20, pos: [x, hb - 70, 0], tiltX: a });
       const rl = rail(45), rr = rail(Wd - 65);
       join(d, rl, legs[0], { type: 'screw', count: 2, size: 40 }); join(d, rl, legs[2], { type: 'screw', count: 2, size: 40 });
       join(d, rr, legs[1], { type: 'screw', count: 2, size: 40 }); join(d, rr, legs[3], { type: 'screw', count: 2, size: 40 });
@@ -919,6 +936,18 @@
       const pull = P('Drawer pull', { shape: 'rod', orient: 'flat', L: 120, W: 18, T: 18, pos: [140, 375, z + D + t] });
       join(d, pull, dfront, { type: 'screw', count: 2, size: 30 });
       join(d, dbot, shelf, { type: 'slide', count: 1, size: 250 });
+    } else if (kind === 'toybox') {
+      d.name = 'Toy box with a lid';
+      const Wd = 500, D = 320, H = 300, t = 18;
+      const front = P('Front', { orient: 'edge', L: Wd, W: H, T: t, pos: [0, 0, D - t] });
+      const back = P('Back', { orient: 'edge', L: Wd, W: H, T: t, pos: [0, 0, 0] });
+      const ends = [0, Wd - t].map((x, i) => P(i ? 'Right end' : 'Left end', { orient: 'upright', L: H, W: D - 2 * t, T: t, pos: [x, 0, t] }));
+      for (const e of ends) { join(d, e, front, { type: 'housing' }); join(d, e, back, { type: 'housing' }); }
+      const bottom = P('Bottom', { material: 'ply', orient: 'flat', L: Wd - 2 * t, W: D - 2 * t, T: 12, pos: [t, 30, t] });
+      for (const e of ends) join(d, bottom, e, { type: 'screw', count: 3, size: 30 });
+      const lid = P('Lid', { orient: 'flat', L: Wd, W: D, T: t, pos: [0, H, 0] });
+      join(d, lid, back, { type: 'hinge', count: 2, size: 50 });
+      for (const x of [40, Wd - 82]) { const h = P(x < 100 ? 'Left handle' : 'Right handle', { shape: 'rod', orient: 'flat', turn: 1, L: 120, W: 25, T: 25, pos: [x === 40 ? -25 : Wd, 200, 100] }); join(d, h, x === 40 ? ends[0] : ends[1], { type: 'mortise' }); }
     } else if (kind === 'rocker') {
       d.name = 'Rocking stool';
       const Lr = 480, rise = -40, Wd = 280, H = 300, t = 18, run = { shape: 'curve', rise, orient: 'edge', turn: 1, L: Lr, W: 60, T: 22 };
@@ -942,7 +971,7 @@
     }
     return d;
   }
-  const TEMPLATES = { blank: 'Start empty', desk: 'Slanted writing desk', stool: 'Small stool', shelf: 'Book shelf', stand: 'Book stand', cabinet: 'Cabinet with a door and a drawer', rocker: 'Rocking stool (curved runners)' };
+  const TEMPLATES = { blank: 'Start empty', desk: 'Slanted writing desk', stool: 'Small stool', shelf: 'Book shelf', stand: 'Book stand', cabinet: 'Cabinet with a door and a drawer', toybox: 'Toy box with a lid', rocker: 'Rocking stool (curved runners)' };
 
   /* From the build kit designer (kit-agent.js): its side-view pieces become boards in 3D.
      qty 2 puts one at the back and one at the front of the object. */
@@ -978,6 +1007,7 @@
     try {
       const d = newDesign(String(raw.name || 'My design').slice(0, 60));
       d.next = Math.max(1, fin(raw.next, 1));
+      if (raw.brief && typeof raw.brief === 'object') for (const k of Object.keys(raw.brief).slice(0, 12)) { const v = raw.brief[k]; if (typeof v === 'string' || typeof v === 'number') d.brief[k] = typeof v === 'string' ? v.slice(0, 200) : v; }
       d.pieces = (raw.pieces || []).slice(0, 200).map(cleanPiece);
       const ids = new Set(d.pieces.map(p => p.id));
       const v3 = (a, dflt) => [0, 1, 2].map(i => fin((a || [])[i], dflt[i]));

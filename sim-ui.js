@@ -14,7 +14,8 @@
   const VERDICT = { holds: 'ok', wobbles: 'warn', sags: 'warn', tippy: 'warn', breaks: 'bad', tips: 'bad', falls: 'bad', empty: 'warn' };
 
   let el, cv, ctx, d, sel = null, sheet = null, res = null, undo = [], redo = [], posStep = 10, picking = false, drawn = [], dark = false;
-  let mode = 'move', together = false, drag = null, joinQ = [], sliderStart = null, frame = 0;
+  let mode = 'move', together = false, drag = null, joinQ = [], sliderStart = null, frame = 0, bare = false, hl = new Set();
+  const thumbs = {};
   const MODES = [['move', 'Move'], ['lift', 'Up / down'], ['tilt', 'Tilt'], ['spin', 'Spin']];
   let cam = { yaw: -35, pitch: 24, dist: 1600, target: [250, 150, 200], ortho: false };
   const att = { side: 'top', along: { x: 'centre', y: 'centre', z: 'centre' }, offset: { x: 0, y: 0, z: 0 }, fastener: 'screw', count: 2, size: 40, slope: true, target: null };
@@ -24,7 +25,9 @@
   const add = { name: 'Rail', stock: 'b70', material: 'teak', shape: 'board', rise: 40, L: 400, W: 70, T: 20, orient: 'edge', place: 'beside' };
 
   // ---------- state ----------
-  function save() { try { localStorage.setItem(KEY, JSON.stringify(d)); } catch (e) { /* storage full or off */ } }
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(d)); } catch (e) { /* storage full or off */ } notify(); }
+  const listeners = [];
+  function notify() { for (const f of listeners) try { f(d); } catch (e) { /* a listener's problem */ } }
   function change(fn) {
     undo.push(JSON.stringify(d)); if (undo.length > 60) undo.shift(); redo = [];
     try { fn(); } catch (e) { flash(e.message || String(e)); undo.pop(); return false; }
@@ -36,10 +39,23 @@
   function flash(t) { const f = el.querySelector('.simflash'); if (!f) return; f.textContent = t; f.hidden = false; clearTimeout(flash.t); flash.t = setTimeout(() => { f.hidden = true; }, 5000); }
 
   // ---------- camera and drawing ----------
-  function fit() {
-    const b = G.designBox(d), size = Math.max(300, ...[0, 1, 2].map(i => b.max[i] - b.min[i]));
-    cam.target = d.pieces.length ? [0, 1, 2].map(i => (b.min[i] + b.max[i]) / 2) : [0, 0, 0];
-    cam.dist = size * 1.75 + 250;
+  function fitCam(design) {
+    S.applyMotion(design);
+    const b = G.designBox(design), size = Math.max(300, ...[0, 1, 2].map(i => b.max[i] - b.min[i]));
+    return { target: design.pieces.length ? [0, 1, 2].map(i => (b.min[i] + b.max[i]) / 2) : [0, 0, 0], dist: size * 1.75 + 250 };
+  }
+  function fit() { Object.assign(cam, fitCam(d)); }
+  /* Draw any design onto any canvas (thumbnails, the build animation, the guide's cards), without
+     touching the workbench: o.cam, o.highlight (piece ids outlined), o.res (stress colours), o.dark. */
+  function renderTo(canvas, design, o) {
+    o = o || {};
+    const keep = { cv, ctx, d, sel, res, cam, drag, bare, hl, dark, drawn };
+    try {
+      cv = canvas; ctx = canvas.getContext('2d'); d = design; sel = null; res = o.res || null; drag = null; bare = true; hl = new Set(o.highlight || []);
+      cam = Object.assign({ yaw: -35, pitch: 24, ortho: false }, fitCam(design), o.cam || {});
+      if (o.dark != null) dark = o.dark;
+      draw();
+    } finally { ({ cv, ctx, d, sel, res, cam, drag, bare, hl, dark, drawn } = keep); }
   }
   function view(kind) {
     if (kind === '3d') Object.assign(cam, { yaw: -35, pitch: 24, ortho: false });
@@ -84,15 +100,24 @@
   function surfaces(p) {
     const out = [], { L, W, T } = p;
     if (p.shape === 'rod') {
-      const r = W / 2, ang = i => (i - 0.5) / RODN * Math.PI * 2 + Math.PI / 2;
-      const ring = x => Array.from({ length: RODN }, (_, i) => [x, r + Math.sin(ang(i)) * r, r + Math.cos(ang(i)) * r]);
-      const A = ring(0), B = ring(L), mid = [L / 2, r, r];
-      for (let i = 0; i < RODN; i++) out.push({ pts: [A[i], B[i], B[(i + 1) % RODN], A[(i + 1) % RODN]], f: 'side', i, inside: mid, round: true });
-      out.push({ pts: A, f: 'start', inside: mid, cap: true }); out.push({ pts: B, f: 'end', inside: mid, cap: true });
-      for (const o of p.ops) if (o.type === 'hole') {
+      // A cylinder, carved: within a slot its round outline is cut flat (clipped to what's left).
+      const r = W / 2, ang = i => (i - 0.5) / RODN * Math.PI * 2 + Math.PI / 2, C = G.cells(p);
+      const cl = (v, a, b) => Math.min(b, Math.max(a, v));
+      const ring = (x, c) => Array.from({ length: RODN }, (_, i) => [x, cl(r + Math.sin(ang(i)) * r, c.y0, c.y1), cl(r + Math.cos(ang(i)) * r, c.z0, c.z1)]);
+      const same = (a, b) => a && b && Math.abs(a.y0 - b.y0) < 0.01 && Math.abs(a.y1 - b.y1) < 0.01 && Math.abs(a.z0 - b.z0) < 0.01 && Math.abs(a.z1 - b.z1) < 0.01;
+      const tops = [];
+      C.forEach((c, k) => {
+        const A = ring(c.x0, c), B = ring(c.x1, c), mid = [(c.x0 + c.x1) / 2, (cl(r, c.y0, c.y1) + (c.y0 + c.y1) / 2) / 2, (c.z0 + c.z1) / 2];
+        tops.push(out.length);
+        for (let i = 0; i < RODN; i++) out.push({ pts: [A[i], B[i], B[(i + 1) % RODN], A[(i + 1) % RODN]], f: 'side', i, inside: mid, round: true });
+        if (k === 0 || !same(C[k - 1], c)) out.push({ pts: A, f: 'start', inside: mid, cap: true, k });
+        if (k === C.length - 1 || !same(C[k + 1], c)) out.push({ pts: B, f: 'end', inside: mid, cap: true, k });
+      });
+      const capOf = f => out.find(x => x.cap && x.f === f && (f === 'start' ? x.k === 0 : x.k === C.length - 1));
+      for (const o of p.ops) if (o.type === 'hole' && C.length) {
         const rr = o.d / 2, thru = !o.depth;
-        if (o.face === 'start' || o.face === 'end') { const x = o.face === 'start' ? 0 : L, dx = o.face === 'start' ? 1 : -1; out[RODN + (o.face === 'start' ? 0 : 1)].holes = (out[RODN + (o.face === 'start' ? 0 : 1)].holes || []).concat([{ pts: circle(x, r, r, rr, 'yz'), far: circle(x + dx * (o.depth || L), r, r, rr, 'yz'), thru }]); }
-        else { out[0].holes = (out[0].holes || []).concat([{ pts: circle(o.u, W, r, rr, 'xz'), far: circle(o.u, thru ? 0 : W - o.depth, r, rr, 'xz'), thru }]); }
+        if (o.face === 'start' || o.face === 'end') { const cap = capOf(o.face), x = o.face === 'start' ? 0 : L, dx = o.face === 'start' ? 1 : -1; if (cap) cap.holes = (cap.holes || []).concat([{ pts: circle(x, r, r, rr, 'yz'), far: circle(x + dx * (o.depth || L), r, r, rr, 'yz'), thru }]); }
+        else { const k = Math.max(0, C.findIndex(c => o.u >= c.x0 - 0.01 && o.u <= c.x1 + 0.01)), q = out[tops[k]]; q.holes = (q.holes || []).concat([{ pts: circle(o.u, C[k].y1, r, rr, 'xz'), far: circle(o.u, thru ? C[k].y0 : C[k].y1 - o.depth, r, rr, 'xz'), thru }]); }
       }
       return out;
     }
@@ -155,7 +180,7 @@
   function draw() {
     if (!cv || !cv.width) return;
     S.applyMotion(d);
-    const W = cv.width, H = cv.height, px = cv.width / cv.clientWidth || 1;
+    const W = cv.width, H = cv.height, px = cv.clientWidth ? cv.width / cv.clientWidth : Math.max(1, Math.min(W, H) / 300);
     ctx.clearRect(0, 0, W, H);
     const bg = dark ? [20, 28, 38] : [251, 248, 241];
     ctx.fillStyle = rgb(bg, 1); ctx.fillRect(0, 0, W, H);
@@ -208,7 +233,7 @@
         }
         ctx.restore();
       }
-      const isSel = f.p.id === sel || (f.moving && f.p.id !== sel), isSnap = drag && drag.snap === f.p.id;
+      const isSel = f.p.id === sel || hl.has(f.p.id) || (f.moving && f.p.id !== sel), isSnap = drag && drag.snap === f.p.id;
       ctx.strokeStyle = isSnap ? snapC : isSel ? selC : f.smooth ? f.color : (dark ? 'rgba(255,240,220,.28)' : 'rgba(60,35,15,.45)');
       ctx.lineWidth = (isSnap ? 2.6 : isSel ? (f.smooth ? 1.2 : 2.4) : 1) * px;
       poly(f.pts); ctx.stroke();
@@ -234,6 +259,7 @@
       const first = S.getP(d, res.loaded[0]);
       if (first) { const bb = G.aabb(first), a = proj([(bb.min[0] + bb.max[0]) / 2, bb.max[1] + 130, (bb.min[2] + bb.max[2]) / 2]); ctx.fillText(`${res.kg} kg`, a[0] + 6 * px, a[1]); }
     }
+    if (bare) return;
     if (sel && S.getP(d, sel)) gizmo(px);
     const dims = el.querySelector('.simdims');
     if (dims) dims.textContent = d.pieces.length ? `${r0(b.max[0] - b.min[0])} W × ${r0(b.max[2] - b.min[2])} D × ${r0(b.max[1] - b.min[1])} H mm` : 'Add a piece to start';
@@ -506,7 +532,11 @@
     el.querySelector('[data-act=redo]').disabled = !redo.length;
     modebar();
     let h = '';
-    if (sheet === 'add') {
+    if (sheet === 'presets') {
+      h = `<h3>Start from a design</h3><p class="small">Pick one to change into your own, or start empty. Your design now is kept: Undo brings it back.</p>
+      <div class="simgal">${Object.entries(S.TEMPLATES).map(([k, n]) => `<button type="button" class="simcard" data-preset="${k}"><canvas data-thumb="${k}" width="320" height="220" aria-hidden="true"></canvas><span>${esc(n)}</span></button>`).join('')}</div>
+      <div class="cbtns"><button type="button" class="btn ghost" data-act="close">Keep my design</button></div>`;
+    } else if (sheet === 'add') {
       h = `<h3>Add a piece</h3>
       ${field('Name', `<input class="t" data-a="name" value="${esc(add.name)}" maxlength="40">`)}
       ${field('Shape', `<div class="simseg">${Object.entries(S.SHAPES).map(([k, n]) => `<button type="button" class="chip" data-a="shape" data-v="${k}" aria-pressed="${add.shape === k}">${esc(n)}</button>`).join('')}</div>`)}
@@ -572,7 +602,7 @@
       <div class="simrow2">${field('Wood', `<select class="t" data-k="material">${opts(MATS(), p.material)}</select>`)}${field('Timber', `<select class="t" data-k="stock"><option value="">Pick a size…</option>${opts(S.STOCK.map(s => [s.id, s.n]), '')}</select>`)}</div>
       ${field('Shape', `<div class="simseg">${Object.entries(S.SHAPES).map(([k, n]) => `<button type="button" class="chip" data-k="shape" data-v="${k}" aria-pressed="${p.shape === k}">${esc(n)}</button>`).join('')}</div>`)}
       ${field('Length', num('L', p.L, 10), inch(p.L))}${p.shape === 'rod' ? field('Diameter', num('W', p.W, 1), inch(p.W)) : field('Width', num('W', p.W, 5), inch(p.W)) + field('Thickness', num('T', p.T, 1), inch(p.T))}
-      ${p.shape === 'curve' ? field('Curve', num('rise', p.rise, 5), `the middle sits this far off a straight line · arc radius ${r0(G.arcR(p))} mm`) : ''}
+      ${p.shape === 'curve' ? field('Curve', num('rise', p.rise, 5), `the middle sits this far off a straight line · arc radius ${r0(G.arcR(p))} mm`) + field('How it is made', `<div class="simseg"><button type="button" class="chip" data-k="bent" data-v="0" aria-pressed="${!p.bent}">Cut from a wide board</button><button type="button" class="chip" data-k="bent" data-v="1" aria-pressed="${!!p.bent}">Steam-bent</button></div>`) : ''}
       ${motionField(p)}
       ${field('How it lies', `<div class="simseg">${[['flat', 'Flat'], ['edge', 'On edge'], ['upright', 'Upright']].map(([k, n]) => `<button type="button" class="chip" data-k="orient" data-v="${k}" aria-pressed="${p.orient === k}">${n}</button>`).join('')}<button type="button" class="chip" data-k="turn" data-v="${p.turn ? 0 : 1}" aria-pressed="${!!p.turn}">Turned 90°</button></div>`)}
       <div class="simrow3">${field('Tilt front–back', num('tiltX', p.tiltX, 1, '°'))}${field('Tilt left–right', num('tiltZ', p.tiltZ, 1, '°'))}${field('Spin', num('yaw', p.yaw, 5, '°'))}</div>
@@ -591,6 +621,11 @@
         : `<p class="small">Pick a starting point above, or add your first piece. A standing line comes first: a leg, or a side.</p>`}`;
     }
     box.innerHTML = h;
+    box.querySelectorAll('canvas[data-thumb]').forEach(c => {
+      const k = c.dataset.thumb;
+      if (!thumbs[k]) { const t = document.createElement('canvas'); t.width = 320; t.height = 220; if (k !== 'blank') renderTo(t, S.template(k)); else { renderTo(t, S.newDesign()); } thumbs[k] = t; }
+      c.getContext('2d').drawImage(thumbs[k], 0, 0);
+    });
   }
 
   function motionField(p) {
@@ -629,6 +664,7 @@
       else if (k === 'stock') { const s = S.STOCK.find(x => x.id === v); if (s) S.updatePiece(d, p.id, { W: s.w, T: s.t, ...(s.m ? { material: s.m } : {}) }); }
       else if (k === 'orient') S.updatePiece(d, p.id, { orient: v });
       else if (k === 'turn') S.updatePiece(d, p.id, { turn: Number(v) });
+      else if (k === 'bent') S.updatePiece(d, p.id, { bent: Number(v) });
       else if (k === 'shape') S.updatePiece(d, p.id, v === 'rod' ? { shape: v, W: Math.min(p.W, 32), T: Math.min(p.W, 32) } : { shape: v, rise: v === 'curve' ? Math.round(p.L / 10) : 0 });
       else if (['tiltX', 'tiltZ', 'yaw'].includes(k) && Number.isFinite(n)) S.turnPiece(d, p.id, { [k]: n });
       else if (['L', 'W', 'T', 'rise'].includes(k) && Number.isFinite(n)) S.updatePiece(d, p.id, p.shape === 'rod' && k === 'W' ? { W: n, T: n } : { [k]: n });
@@ -648,6 +684,13 @@
     if (d.pieces.length === 1) fit();
     draw(); panel();
   }
+  function usePreset(k) {
+    const had = d.pieces.length;
+    change(() => { const nd = S.template(k); d.pieces = nd.pieces; d.joints = nd.joints; d.next = nd.next; d.name = nd.name; d.brief = nd.brief; sel = null; sheet = null; });
+    el.querySelector('.simtitle').value = d.name; res = null; fit(); draw(); panel();
+    if (had) flash('Started again. Undo (↶) brings your last design back.');
+    notify();
+  }
   function share(btn, text, ta) {
     (async () => {
       try { if (navigator.share) { await navigator.share({ title: d.name, text }); return; } } catch (e) { if (e && e.name === 'AbortError') return; }
@@ -663,6 +706,7 @@
       const ds = t.dataset;
       if (ds.view) { view(ds.view); return; }
       if (ds.mode) { mode = ds.mode; panel(); draw(); return; }
+      if (ds.preset) { usePreset(ds.preset); return; }
       if (ds.jp != null) {
         const q = joinQ.shift();
         if (q && ds.jp) { const ok = change(() => S.join(d, q.a, q.b, { type: ds.jp })); if (ok) flash(`${pname(q.a)} fixed to ${pname(q.b)} with ${S.FASTENERS[ds.jp].n.toLowerCase()}.`); }
@@ -702,6 +746,7 @@
       else if (act === 'list') { sheet = 'list'; panel(); }
       else if (act === 'add') placeNew();
       else if (act === 'pick') { picking = !picking; panel(); }
+      else if (act === 'presets') { sheet = sheet === 'presets' ? null : 'presets'; sel = null; panel(); draw(); }
       else if (act === 'together') { together = !together; panel(); draw(); }
       else if (act === 'drop') { let mm = 0; change(() => { mm = S.drop(d, moveIds()); }); flash(mm > 0.5 ? `It dropped ${r0(mm)} mm and rests there now.` : 'It is already resting on something.'); }
       else if (act === 'openclose') { const j = d.joints.find(x => x.id === ds.j); if (j) animateOpen(j, j.motion.open > 0 ? 0 : j.motion.kind === 'hinge' ? 90 : j.motion.max); }
@@ -740,14 +785,7 @@
       if (ds.n) { notch[ds.n] = Number(t.value); return; }
       if (ds.s) { tst[ds.s] = ds.s === 'where' ? t.value : Number(t.value); if (ds.s === 'where') panel(); return; }
       if (ds.act === 'step') { posStep = Number(t.value); panel(); return; }
-      if (t.classList.contains('simtpl')) {
-        if (!t.value) return;
-        const k = t.value; t.value = '';
-        const had = d.pieces.length;
-        change(() => { const nd = S.template(k); d.pieces = nd.pieces; d.joints = nd.joints; d.next = nd.next; d.name = nd.name; sel = null; sheet = null; });
-        el.querySelector('.simtitle').value = d.name; res = null; fit(); draw(); panel();
-        if (had) flash('Started again. Undo (↶) brings your last design back.');
-      }
+      if (t.classList.contains('simtpl')) { if (t.value) { const k = t.value; t.value = ''; usePreset(k); } }
       if (t.classList.contains('simtitle')) { d.name = t.value.slice(0, 60) || 'My design'; save(); }
     });
     el.addEventListener('input', e => {
@@ -769,14 +807,16 @@
     let saved = null;
     try { saved = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { /* ignore */ }
     d = saved ? S.load(saved) : S.template('desk');
+    if (!saved) sheet = 'presets';
     el.innerHTML = `<div class="sim">
       <div class="simbar"><input class="t simtitle" value="${esc(d.name)}" maxlength="60" aria-label="Design name">
-        <select class="t simtpl" aria-label="Start from"><option value="">Start from…</option>${opts(Object.entries(S.TEMPLATES), '')}</select>
+        <button type="button" class="chip" data-act="presets">Presets</button>
         <button type="button" class="chip" data-act="undo" aria-label="Undo">↶</button><button type="button" class="chip" data-act="redo" aria-label="Redo">↷</button></div>
       <div class="simstage"><canvas aria-label="3D view of the design. Tap a piece to choose it, then drag it to move it. Drag the background to turn the view, pinch to zoom. Arrow keys move the chosen piece."></canvas>
         <div class="simviews">${[['3d', '3D'], ['front', 'Front'], ['side', 'Side'], ['top', 'Top']].map(([k, n]) => `<button type="button" class="chip" data-view="${k}">${n}</button>`).join('')}</div>
         <div class="simdims small"></div><div class="simflash" role="status" hidden></div>
         <div class="simlive small" role="status" hidden></div><div class="simjoin" hidden></div><div class="simmodes" hidden></div></div>
+      <a class="btn simspec" href="#spec">Make the maker spec</a>
       <div class="simtools">${[['add', '+ Piece'], ['attach', 'Attach'], ['drill', 'Drill'], ['cut', 'Cut'], ['copy', 'Copy'], ['delete', 'Delete'], ['test', 'Stress test'], ['list', 'Cut list']].map(([k, n]) => `<button type="button" class="chip" data-tool="${k}">${n}</button>`).join('')}</div>
       <div class="simpanel"></div></div>`;
     cv = el.querySelector('canvas'); ctx = cv.getContext('2d');
@@ -794,5 +834,18 @@
     d = S.load(design); sel = null; sheet = null; res = S.test(d, { kg: tst.kg }); sheet = 'test';
     el.querySelector('.simtitle').value = d.name; save(); fit(); size(); panel();
   }
-  window.SimUI = { mount, open, refresh: size };
+  // The shared design: the guide reads and changes it, the maker spec page builds from it.
+  function current() { if (!d) { let saved = null; try { saved = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { /* ignore */ } d = saved ? S.load(saved) : S.template('desk'); } return d; }
+  function setDesign(nd, o) {
+    o = o || {};
+    current();
+    undo.push(JSON.stringify(d)); if (undo.length > 60) undo.shift(); redo = [];
+    const was = d.pieces.length;
+    d = S.load(JSON.parse(JSON.stringify(nd)));
+    if (sel && !S.getP(d, sel)) sel = null;
+    if (el) { if (res || o.test) res = S.test(d, testOpts()); el.querySelector('.simtitle').value = d.name; if (!was || o.fit) fit(); sheet = sheet === 'presets' ? null : sheet; draw(); panel(); }
+    try { localStorage.setItem(KEY, JSON.stringify(d)); } catch (e) { /* ignore */ }
+    notify();
+  }
+  window.SimUI = { mount, open, refresh: size, renderTo, fitCam, current, setDesign, onChange: f => listeners.push(f) };
 })();

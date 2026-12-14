@@ -27,7 +27,7 @@ The Home screen has these sections, in order (why → what and how → who):
 
 The **Ask the guide** side of Design is the build kit designer ([kit-designer.md](kit-designer.md)) on the claude.ai link: tap-to-answer questions, a side-view drawing coloured by strength after each change, and a build kit spec to share. Where Claude isn't available it shows an example conversation.
 
-The **Simulator** side of Design is a 3D workbench for building any piece of furniture board by board and stress-testing it ([simulator.md](simulator.md)).
+The **Simulator** side of Design is a 3D workbench for building any piece of furniture board by board and stress-testing it ([simulator.md](simulator.md)). It opens on presets; the guide designs on the same 3D design; and at any point the parent can make the **maker spec**, with a build animation, GIFs and a video made from it, to take to an educator near them, share with their community, or ask us for the build kit.
 
 The **Customize** screen follows the same order: customize the desk, then "Make it with your community" (free plan for the chosen desk, find a maker near you), then the options for ordering a ready kit from us.
 

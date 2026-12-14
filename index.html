@@ -392,6 +392,7 @@ select.t{min-height:48px;border-radius:10px;border:1.5px solid var(--line);backg
 .lfor{margin:0;padding-left:18px;display:grid;gap:2px}
 .btn.sm{min-height:40px;padding:0 14px;font-size:14px}
 .chip{min-height:38px;border-radius:999px;border:1.5px solid var(--line);background:var(--card);padding:0 12px;font-size:14px;cursor:pointer}
+a.chip{display:inline-flex;align-items:center;color:var(--ink);text-decoration:none;font-weight:500}
 .cbox{position:sticky;bottom:calc(64px + env(safe-area-inset-bottom));display:grid;grid-template-columns:1fr auto;gap:8px;padding:10px 0;background:var(--bg)}
 .cbox textarea{resize:none;min-height:48px;max-height:120px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);padding:12px;font:inherit;font-size:16px}
 </style>
@@ -400,6 +401,7 @@ select.t{min-height:48px;border-radius:10px;border:1.5px solid var(--line);backg
 <p class="q" style="margin:0">What will you make?</p>
 <div class="segslot"></div>
 <div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><p class="small" id="cintro" style="margin:0">Tell the guide about your child. It suggests something to make and designs it with you; switch to Customize any time.</p><button class="chip" id="cnew" type="button" style="white-space:nowrap;flex:none">New chat</button></div>
+<div id="cdes" class="cdes" hidden></div>
 <div id="clog" class="clog" aria-live="polite"></div>
 <form id="cbox" class="cbox"><label class="f" style="display:contents"><span hidden>Message</span><textarea id="cin" rows="1" placeholder="Tell me about your child…"></textarea></label><button class="btn" id="csend" type="submit">Send</button></form>
 </section>
@@ -422,8 +424,39 @@ select.t{min-height:48px;border-radius:10px;border:1.5px solid var(--line);backg
 <section class="sec">
 <p class="q" style="margin:0">What will you make?</p>
 <div class="segslot"></div>
-<p class="small" style="margin:0">Build it board by board, in millimetres: cut, drill, join, then load it and see what holds. Cutting and drilling are always done by an adult.</p>
+<p class="small" style="margin:0">Build it board by board, in millimetres, or <a href="#chat">ask the guide</a> to build it with you: it works on this same design. When it holds, make the maker spec. Cutting and drilling are always done by an adult.</p>
 <div id="simroot"></div>
+</section>
+</main>
+
+<style>
+.simgal{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px;margin:8px 0}
+.simcard{display:grid;gap:4px;padding:6px;border:1.5px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);font:inherit;font-size:14px;font-weight:600;cursor:pointer;text-align:center}
+.simcard:hover,.simcard:focus-visible{border-color:var(--blue)}
+.simcard canvas{width:100%;height:auto;aspect-ratio:320/220;border-radius:8px;display:block}
+.cdes{display:grid;grid-template-columns:96px 1fr;gap:10px;align-items:center;border:1.5px solid var(--line);border-radius:12px;padding:8px;background:var(--card)}
+.cdes canvas{width:96px;height:72px;border-radius:8px;display:block}
+.cdes .cbtns{margin-top:4px}
+.s3d canvas{width:100%;aspect-ratio:4/3;height:auto;border-radius:10px;border:1.5px solid var(--line);display:block}
+.ktest.k-ok,.k-holds{color:light-dark(#1d7a3a,#7fd49a)}.k-warn{color:light-dark(#9a5b00,#f0b45a)}.k-bad,.k-fails{color:light-dark(#b3261e,#ff8a80)}
+.spplay{position:relative}.spplay canvas{width:100%;aspect-ratio:4/3;height:auto;border-radius:12px;border:1.5px solid var(--line);display:block;background:#fbf8f1}
+.spctl{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px}
+.spsteps{display:grid;gap:6px;padding:0;margin:0;list-style:none;counter-reset:s}
+.spsteps li{border:1.5px solid var(--line);border-radius:10px;padding:8px 10px;font-size:14px;display:grid;gap:4px}
+.spsteps li[aria-current]{border-color:var(--blue);background:var(--card)}
+.spsteps button.lnk{justify-self:start;text-align:left;font-weight:600}
+.spsec{display:grid;gap:6px}.spsec h3{margin:6px 0 0;font-size:17px}
+.spsec ul,.spsec ol{margin:0;padding-left:20px;font-size:14px;display:grid;gap:3px}
+.spgifs{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px}
+.spgifs figure{margin:0;display:grid;gap:4px;font-size:12px}.spgifs img,.spgifs video{width:100%;border-radius:8px;border:1px solid var(--line)}
+.sphead{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.spnext{display:grid;gap:8px}.spnext .btn{width:100%}
+@media print{#v-spec .spplay,#v-spec .spctl,#v-spec .spmedia,#v-spec .spnext,#v-spec .segslot{display:none!important}}
+</style>
+<main class="view" id="v-spec">
+<section class="sec">
+<div class="segslot noprint"></div>
+<div id="specroot"></div>
 </section>
 </main>
 
@@ -601,6 +634,9 @@ nav.tabs svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1
 <script src="kit-agent.js"></script>
 <script src="sim-engine.js"></script>
 <script src="sim-ui.js"></script>
+<script src="maker-spec.js"></script>
+<script src="sim-course.js"></script>
+<script src="sim-agent.js"></script>
 <script>
 {
 // ---- Sample prices (₹). Edit these. ----
@@ -1110,6 +1146,12 @@ function cardHtml(c,i){
   <label class="f">Child's age<select class="t" name="age"><option>7–8 years</option><option selected>9–11 years</option></select></label>
   <p class="err" role="alert"></p><button class="btn" type="submit">Notify me</button></form>`}
  if(c.type==='ask')return `<div class="ccard"><b>${esc(c.question)}</b><div class="cbtns">${c.options.map(o=>`<button type="button" class="chip" data-say="${esc(o)}"${c.old?' disabled':''}>${esc(o)}</button>`).join('')}</div></div>`;
+ if(c.type==='s3d'){const latest=i===lastS3d();
+  return `<div class="ccard s3d"><b>${esc(c.name||'Your design')}</b><canvas data-s3d="${i}" width="640" height="480" aria-label="3D view of ${esc(c.name||'the design')}"></canvas>
+  <p class="ktest ${VCLS[c.verdict]||''}" style="margin:0">${esc(c.headline||'')}</p>${(c.issues||[]).slice(0,2).map(x=>`<p class="small" style="margin:0">! ${esc(x)}</p>`).join('')}
+  <div class="cbtns">${latest?`<a class="chip" href="#sim">Open on the workbench</a><a class="chip" href="#spec">Make the maker spec</a>`:`<button type="button" class="chip" data-usev="${i}">Go back to this version</button>`}</div></div>`}
+ if(c.type==='mspec')return `<div class="ccard"><b>Maker spec · ${esc(c.title)}</b><p class="small" style="margin:0">${esc(c.headline)} ${c.pieces} pieces, ${c.steps} build steps, with a build animation, GIFs and a video made from it.</p>
+  <div class="cbtns"><a class="btn sm" href="#spec">Open the maker spec</a><a class="btn ghost sm" href="#makers">Find educators near you</a><a class="btn ghost sm" href="#contact">Ask us for this build kit</a></div></div>`;
  if(c.type==='kdesign'){const t=c.state.test||{};
   return `<div class="ccard"><b>${esc(c.state.brief.object||'Your design')} · side view</b>${KA.svg(c.state)}<p class="ktest k-${esc(t.status||'empty')}">${esc(t.headline||'')}</p>
   ${(t.issues||[]).slice(0,3).map(x=>`<p class="small">${x.level==='fail'?'✗':'!'} ${esc(x.text)}</p>`).join('')}
@@ -1128,9 +1170,9 @@ function cardHtml(c,i){
 function renderChat(){
  const empty=!chatLog.length;
  const live=LIVE();
- $('cintro').textContent=live==='kit'?'Design it together, one piece at a time. The guide tests its strength as you go and writes a build kit spec for a carpenter near you.':'Tell the guide about your child. It suggests something to make and designs it with you; switch to Customize any time.';
+ $('cintro').textContent=live==='kit'?'Design it together in 3D, piece by piece: the same design as the Simulator, so you can change it by hand any time. Make the maker spec whenever you like.':'Tell the guide about your child. It suggests something to make and designs it with you; switch to Customize any time.';
  $('cin').placeholder=live==='kit'?'What would you like to build?':'Tell me about your child…';
- let h=live==='kit'?`<div class="bub bot">Hello! What would you like to build? We'll design it together, piece by piece: what it stands on, what steadies it, how the pieces join. I'll test its strength as we go, and at the end you'll have a build kit spec that a carpenter near you, or our team, can make.</div>`
+ let h=live==='kit'?`<div class="bub bot">Hello! What would you like to build? Pick a design to start from, or tell me your idea. We'll shape it together in 3D: what it stands on, what steadies it, how the pieces join. I'll test it as we go, and whenever you're ready, you'll get a maker spec with a build animation that an educator near you, your community, or our team can make from.</div>`
  :`<div class="bub bot">Hello! Tell me about your child: how old they are and what they love doing. I'll suggest something to make together, shape it to them, and help you make it with educators near you, like a local carpenter, potter or knitter.</div>`;
  if(!live)h+=`<p class="small" style="justify-self:center;margin:4px 0 0">Example conversation</p>
  <div class="bub me" style="opacity:.85">My 9-year-old loves drawing. We live in Peelamedu, 641004.</div>
@@ -1141,14 +1183,21 @@ function renderChat(){
  else if(chatBusy)h+=`<div class="bub bot typing" aria-label="Thinking"><i></i><i></i><i></i></div>`;
  if(empty&&live)h+=`<div class="cbtns">${(live==='kit'?KIT_STARTERS:STARTERS).map(s=>`<button type="button" class="chip" data-say="${esc(s)}">${esc(s)}</button>`).join('')}</div>`;
  $('clog').innerHTML=h;$('cin').disabled=!live||chatBusy;$('csend').disabled=!live||chatBusy;
+ $('clog').querySelectorAll('canvas[data-s3d]').forEach(cv=>{const c=cardAt(cv.dataset.s3d);if(c&&c.design&&window.SimUI)try{SimUI.renderTo(cv,SimEngine.load(c.design),{dark:isDark()})}catch(e){}});
+ renderDesStrip();
  $('clog').lastElementChild?.scrollIntoView({block:'end'});
 }
+function lastS3d(){for(let m=chatLog.length-1;m>=0;m--){const cs=chatLog[m].cards||[];for(let c=cs.length-1;c>=0;c--)if(cs[c].type==='s3d')return m+':'+c}return null}
 const saveChat=()=>{save('lbm-chat',chatLog.slice(-60));save('lbm-chat-events',chatEvents)};
+const MSP=window.MakerSpec,SC=window.SimCourse,SA=window.SimAgent;
+let specPlayer=null,specUrls=[],specMeta=load('lbm-specmeta',{});
+const isDark=()=>matchMedia('(prefers-color-scheme: dark)').matches;
+const VCLS={holds:'k-holds',wobbles:'k-warn',sags:'k-warn',tippy:'k-warn',tips:'k-bad',breaks:'k-bad',falls:'k-bad'};
 // ---- Build kit designer (kit-agent.js): on claude.ai the page asks Claude on the viewer's own account ----
 const KA=window.KitAgent;let SAMPLE=null,kitCtl=null,kitStream='',kitProgress='';
 let kitState=load('lbm-kitd',null)||(KA?KA.newState():null);
 const LIVE=()=>ADVISOR?'server':SAMPLE?'kit':null;
-const KIT_STARTERS=['A writing desk','A book stand','A small stool','Something else'];
+const KIT_STARTERS=window.SimAgent?['A writing desk','A small stool','A bookshelf','A toy box with a lid','A rocking chair','A cabinet with a drawer','Something else']:['A writing desk','A book stand','A small stool','Something else'];
 (async()=>{try{
  if(ADVISOR||!KA||!window.claude)return;
  const s=await window.claude.use('sample');if(!s)return;
@@ -1188,6 +1237,44 @@ async function sendKit(text){
  }
  kitCtl=null;chatBusy=false;saveChat();renderChat();
 }
+// The guide designing in 3D (sim-agent.js), on the one design the workbench shows.
+async function sendSim(text){
+ chatLog.push({who:'me',text});chatBusy=true;kitStream='';kitProgress='';saveChat();renderChat();
+ const S=SimEngine,cards=[];let work=S.load(JSON.parse(JSON.stringify(SimUI.current())));
+ const T=n=>{const t=SA.TOOLS.find(x=>x.name===n);return{name:t.name,description:t.description,inputSchema:t.inputSchema}};
+ const progress=t=>{kitProgress=t;const el=$('kprog');if(el)el.textContent=t};
+ const show=()=>{const t=SA.testSummary(work),c={type:'s3d',name:work.name,design:JSON.parse(JSON.stringify(work)),verdict:t.verdict,headline:t.headline,issues:t.issues.filter(x=>!x.startsWith('info')).map(x=>x.replace(/^\w+: /,''))};
+  const i=cards.findIndex(x=>x.type==='s3d');if(i>=0)cards[i]=c;else cards.unshift(c);return t};
+ const tools=[
+  {...T('ask_user'),execute:i=>{const q=String(i.question||'').slice(0,200),o=(Array.isArray(i.options)?i.options:[]).map(x=>String(x).slice(0,60)).filter(Boolean).slice(0,4);
+   if(!q||o.length<2)throw new Error('Give one question and 2 to 4 options.');cards.push({type:'ask',question:q,options:o});return 'Shown to the parent. Now end your turn with a short message.'}},
+  {...T('start_from'),execute:i=>{if(!S.TEMPLATES[i.preset])throw new Error('Unknown preset.');progress('Setting out the preset…');work=S.template(i.preset);if(i.name)work.name=String(i.name).slice(0,60);
+   SimUI.setDesign(work,{fit:1});const t=show();return{design:SA.stateForPrompt(work),test:t}}},
+  {...T('edit_design'),execute:i=>{progress('Placing the pieces…');const r=SA.applyEdit(work,i);work=r.design;SimUI.setDesign(work);const t=show();return{added:r.added,notes:r.notes,test:t,design:SA.stateForPrompt(work)}}},
+  {...T('test_design'),execute:i=>{progress('Testing its strength…');const on=i.on?SA.find(work,i.on):null;if(i.on&&!on)throw new Error(`There is no piece called "${i.on}".`);
+   const t=S.test(work,{kg:+i.kg||30,target:on?on.id:undefined,push:+i.push||0});return{verdict:t.verdict,headline:t.headline,maxKg:t.maxKg,pushToTipKg:t.pushKg,issues:t.issues.slice(0,6).map(x=>x.level+': '+x.text)}}},
+  {...T('make_maker_spec'),execute:i=>{progress('Writing the maker spec…');specMeta={name:work.name,title:i.title?String(i.title).slice(0,80):undefined,notes:i.notes?String(i.notes).slice(0,400):''};save('lbm-specmeta',specMeta);
+   const k=MSP.makeSpec(work,specMeta);cards.push({type:'mspec',title:k.title,headline:k.test.headline,pieces:k.cut.reduce((a,g)=>a+g.qty,0),steps:k.steps.length});
+   return{title:k.title,pieces:k.cut.length,joints:k.joints.length,steps:k.steps.map(s=>s.title),test:k.test.headline,shown:'The parent can open it to see the build animation, make GIFs and a video, print it, and take it to an educator.'}}},
+ ];
+ const hist=chatLog.slice(0,-1).filter(m=>m.who==='me'||m.who==='bot').slice(-16).map(m=>({role:m.who==='me'?'user':'assistant',
+  content:((m.text||'')+(m.cards||[]).filter(c=>c.type==='ask').map(c=>`\n[Asked: ${c.question} Options: ${c.options.join(' / ')}]`).join('')).trim()||'(showed the design)'}));
+ const turns=[{role:'user',content:SA.RULES},...hist,{role:'user',content:`Current 3D design (the parent may have changed it by hand): ${SA.stateForPrompt(work)}\nIts test with 30 kg: ${SA.testSummary(work).headline}\n\nThe parent says: ${text}`}];
+ kitCtl=new AbortController();
+ try{
+  const r=await SAMPLE(turns,{tools,signal:kitCtl.signal,onText:({text})=>{kitStream=text;const el=$('kstream');if(el)el.textContent=text}});
+  chatLog.push({who:'bot',text:r.text.trim()+(r.truncated?' …':''),cards});
+ }catch(e){
+  const gone=['not_granted','sampling_disabled','not_declared','capability_disabled','capability_removed','tools_unavailable'];
+  if(gone.includes(e.code))SAMPLE=null;
+  const why={not_granted:"This page wasn't allowed to use Claude, so the guide can't answer here.",sampling_disabled:"Claude isn't available on this account, so the guide can't answer here.",
+   rate_limited:'The guide is busy just now. Please try again in a minute.',session_expired:'Please sign in to Claude again, then send your message.',
+   refused:"Sorry, I can't help with that here. Let's design something to make together."}[e.code];
+  if(e.code==='cancelled')chatLog.push({who:'bot',text:((e.text||'')+' (stopped)').trim(),cards});
+  else{chatLog.push({who:'bot err',text:(e.text&&e.code!=='refused'?e.text+'\n\n':'')+(why||'Something went wrong. Tap send to try again.'),cards});if(!gone.includes(e.code))$('cin').value=text}
+ }
+ kitCtl=null;chatBusy=false;saveChat();renderChat();
+}
 async function shareSpec(btn){
  const c=cardAt(btn.dataset.copy);if(!c)return;const text=KA.specText(c.spec);
  try{if(navigator.share){await navigator.share({title:'Build kit spec',text});return}}catch(e){if(e&&e.name==='AbortError')return}
@@ -1196,7 +1283,7 @@ async function shareSpec(btn){
 }
 async function sendChat(text){
  text=text.trim();if(!text||chatBusy||!LIVE())return;
- if(LIVE()==='kit')return sendKit(text);
+ if(LIVE()==='kit')return SA&&window.SimUI?sendSim(text):sendKit(text);
  chatLog.push({who:'me',text});chatBusy=true;saveChat();renderChat();
  const events=chatEvents.slice(0,5);
  try{
@@ -1212,6 +1299,7 @@ const cardAt=k=>{const[m,c]=k.split(':').map(Number);return chatLog[m]&&chatLog[
 $('clog').addEventListener('click',e=>{
  if(e.target.closest('#kstop')){kitCtl&&kitCtl.abort();return}
  const cp=e.target.closest('[data-copy]');if(cp){shareSpec(cp);return}
+ const uv=e.target.closest('[data-usev]');if(uv){const c=cardAt(uv.dataset.usev);if(c&&c.design&&window.SimUI){SimUI.setDesign(c.design,{fit:1});location.hash='sim'}return}
  const sm=e.target.closest('[data-sim]');if(sm){const c=cardAt(sm.dataset.sim);if(c&&window.SimUI){location.hash='sim';setTimeout(()=>SimUI.open(SimEngine.fromKit(c.state)),0)}return}
  const b=e.target.closest('[data-say]');if(b&&!b.disabled){sendChat(b.dataset.say);return}
  if(e.target.closest('[data-ev=plan]')){chatEvents.push({type:'plan_opened'});saveChat()}
@@ -1317,7 +1405,97 @@ function renderJoin(){
   myMaker={name:row.name,pin:row.pin};save('lbm-maker',myMaker);renderJoin();
  });
 }
-const VIEWS=['home','chat','makers','build','sim','checkout','done','orders','progress','plan'];
+// ---- The maker spec (maker-spec.js) and its build course (sim-course.js), made from the 3D design ----
+function stopSpec(){if(specPlayer){specPlayer.stop();specPlayer=null}}
+function curDesign(){return window.SimUI?SimUI.current():null}
+function renderSpec(){
+ stopSpec();specUrls.forEach(u=>URL.revokeObjectURL(u));specUrls=[];specBlobs=[];
+ const root=$('specroot'),d=curDesign();
+ if(!d||!MSP||!d.pieces.length){root.innerHTML=`<h2>Maker spec</h2><p>There's nothing to make a spec from yet. <a href="#sim">Pick a design in the Simulator</a> or <a href="#chat">ask the guide</a> to design one with you.</p>`;return}
+ const k=MSP.makeSpec(d,specMeta.name===d.name?specMeta:{}),n=k.counts,mm=v=>Math.round(v);
+ const lineTxt=['standing','sleeping','slanting','curve'].filter(x=>n[x]).map(x=>`${n[x]} ${x==='curve'?'curve':x+' line'}${n[x]>1?'s':''}`).join(', ');
+ root.innerHTML=`<div class="sphead"><div><p class="small" style="margin:0">Maker spec</p><h2 style="margin:2px 0">${esc(k.title)}</h2>
+ <p class="small" style="margin:0">${k.size[0]} wide × ${k.size[2]} deep × ${k.size[1]} high (mm) · about ${k.weightKg} kg · ${k.cut.reduce((a,g)=>a+g.qty,0)} pieces · ${esc(lineTxt)}</p></div></div>
+ <p class="ktest ${VCLS[k.test.verdict]||''}" style="margin:6px 0"><b>${esc(k.test.headline)}</b>${k.test.maxKg!=null?` It can take about ${k.test.maxKg} kg.`:''}</p>
+ ${k.test.verdict!=='holds'&&k.test.verdict!=='wobbles'?`<p class="small">Fix this before you make it: <a href="#sim">change it on the workbench</a> or <a href="#chat">ask the guide</a>.</p>`:''}
+ <div class="spsec"><h3>The build course</h3><p class="small" style="margin:0">Made from your design: watch each step, then make GIFs or a video to share with your child and your educator.</p>
+ <div class="spplay"><canvas id="spcv" width="800" height="600" aria-label="Animation of the build, step by step"></canvas></div>
+ <div class="spctl"><button type="button" class="chip" data-sp="prev" aria-label="Previous step">◀</button><button type="button" class="btn sm" data-sp="play">Play the build</button><button type="button" class="chip" data-sp="next" aria-label="Next step">▶</button><span class="small" id="spat"></span></div>
+ <div class="spmedia"><div class="cbtns"><button type="button" class="btn ghost sm" data-mk="gif">GIF of the whole build</button><button type="button" class="btn ghost sm" data-mk="stepgif">GIF of this step</button><button type="button" class="btn ghost sm" data-mk="allgif">A GIF for every step</button><button type="button" class="btn ghost sm" data-mk="video">Video</button></div>
+ <p class="small" id="spprog" role="status"></p><div class="spgifs" id="spout"></div></div>
+ <ol class="spsteps" id="spsteps"><li data-k="0"><button type="button" class="lnk" data-go="0">Start: the finished piece</button><span class="small">${esc(k.prepare)}</span></li>
+ ${k.steps.map((s,i)=>`<li data-k="${i+1}"><button type="button" class="lnk" data-go="${i+1}">${i+1}. ${esc(s.title)}</button><span class="small">${esc(s.why)}</span>${s.joins.map(j=>`<span class="small">· ${esc(j)}</span>`).join('')}</li>`).join('')}
+ <li data-k="${k.steps.length+1}"><button type="button" class="lnk" data-go="${k.steps.length+1}">${k.steps.length+1}. Test it</button><span class="small">${esc(k.finish)}</span></li></ol>
+</div>
+ <div class="spsec"><h3>Cut list</h3><p class="small" style="margin:0">${esc(k.prepare)}</p><ol>${k.cut.map(g=>`<li><b>${esc(g.names[0])}${g.qty>1?' ×'+g.qty:''}</b>: ${esc(g.material)}, ${esc(g.size)}${g.work.length?`<ul>${g.work.map(w=>`<li>${esc(w)}</li>`).join('')}</ul>`:''}</li>`).join('')}</ol>
+ ${Object.keys(k.hardware).length?`<p class="small" style="margin:0"><b>Hardware:</b> ${Object.entries(k.hardware).map(([a,b])=>esc(a)+': '+esc(String(b))).join(' · ')}</p>`:''}</div>
+ <div class="spsec"><h3>The lines and joints</h3><ul>${k.lines.map(l=>`<li><b>${esc(l.name)}</b>: ${esc(l.what)}${l.moves?', moves':''}</li>`).join('')}</ul>
+ <ul>${k.joints.map(j=>`<li><b>${esc(j.a)} → ${esc(j.b)}</b> (${j.kind}): ${esc(j.how)}</li>`).join('')}${k.slopes.map(s=>`<li><b>${esc(s.piece)}</b> slopes ${s.deg}°: ${esc(s.legs[0])} receives it at ${s.receive[0]}°, ${esc(s.legs[1])} at ${s.receive[1]}°. They add up to 180°.</li>`).join('')}</ul></div>
+ <div class="spsec"><h3>What your child learns</h3><ul>${k.skills.map(x=>`<li>${esc(x)}</li>`).join('')}</ul><h3>Tools</h3><ul>${k.tools.map(x=>`<li>${esc(x)}</li>`).join('')}</ul><h3>Safety</h3><ul>${k.safety.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>
+ <div class="spsec spnext"><h3>Make it</h3><p class="small" style="margin:0">You don't need us to make it. Take this spec to an educator near you, a local carpenter, and make it with your child; share it with your community; or ask us for the build kit.</p>
+ <a class="btn" href="#makers">Find an educator near you</a><button type="button" class="btn ghost" data-sp="share">Share with your community</button><a class="btn ghost" href="#contact">Ask us for this build kit</a>
+ <div class="cbtns"><button type="button" class="chip" data-sp="print">Print or save PDF</button><button type="button" class="chip" data-sp="copy">Copy as text</button><a class="chip" href="#sim">Change the design</a><a class="chip" href="#chat">Ask the guide</a></div>
+ <textarea class="t" id="spcopy" hidden readonly rows="8" aria-label="Maker spec as text"></textarea></div>`;
+ root._spec=k;
+ if(SC){
+  const steps=$('spsteps'),count=k.steps.length+2;
+  specPlayer=SC.player($('spcv'),d,k,i=>{steps.querySelectorAll('li').forEach(li=>li.toggleAttribute('aria-current',+li.dataset.k===i));$('spat').textContent=i===0?'The finished piece':i===count-1?'Test it':`Step ${i} of ${k.steps.length}`;
+   const pb=root.querySelector('[data-sp=play]');if(pb)pb.textContent=specPlayer&&specPlayer.playing?'Pause':'Play the build'});
+ }
+}
+function specFile(blob,name,label){
+ const u=URL.createObjectURL(blob);specUrls.push(u);const out=$('spout');if(!out)return;
+ const media=blob.type.startsWith('video')?`<video src="${u}" controls playsinline muted loop></video>`:`<img src="${u}" alt="${esc(label)}">`;
+ specBlobs.push({blob,name});
+ out.insertAdjacentHTML('beforeend',`<figure>${media}<figcaption>${esc(label)} · <button type="button" class="lnk" data-save="${specBlobs.length-1}">Save</button></figcaption></figure>`);
+}
+let specMaking=false,specBlobs=[],DL=null;
+if(window.claude&&window.claude.use)window.claude.use('downloads').then(x=>{DL=x}).catch(()=>{});
+async function saveBlob(btn){
+ const f=specBlobs[+btn.dataset.save];if(!f)return;
+ if(DL){try{await DL.save({filename:f.name,data:f.blob});btn.textContent='Saved'}catch(e){btn.textContent=e&&e.code==='declined'?'Save':e&&e.code==='host_unavailable'?'Open on a computer to save':'Saving isn\'t available here'}return}
+ if(window.claude){btn.textContent='Saving isn\'t available here';return}
+ const a=document.createElement('a');a.href=URL.createObjectURL(f.blob);a.download=f.name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+}
+async function makeMedia(kind){
+ const root=$('specroot'),k=root._spec,d=curDesign();if(!k||!d||specMaking||!SC)return;
+ const prog=$('spprog'),slug=(k.title||'build').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,40)||'build';
+ specMaking=true;root.querySelectorAll('[data-mk]').forEach(b=>b.disabled=true);
+ try{
+  if(kind==='video'){prog.textContent='Recording the video… it plays through once.';const r=await SC.makeVideo(d,k,{onProgress:f=>prog.textContent=`Recording the video… ${Math.round(f*100)}%`});specFile(r.blob,`${slug}.${r.type==='video/mp4'?'mp4':'webm'}`,'The whole build (video)')}
+  else if(kind==='allgif'){const sc=SC.scenes(k);for(let i=1;i<sc.length-1;i++){prog.textContent=`Making the GIF for step ${i} of ${sc.length-2}…`;specFile(await SC.makeGif(d,k,{scene:i,w:320,h:240}),`${slug}-step-${i}.gif`,`Step ${i}`)}}
+  else{const one=kind==='stepgif',sc=specPlayer?specPlayer.scene:0;
+   specFile(await SC.makeGif(d,k,{scene:one?sc:null,w:one?320:360,h:one?240:270,onProgress:f=>prog.textContent=`Making the GIF… ${Math.round(f*100)}%`}),one?`${slug}-step-${sc}.gif`:`${slug}.gif`,one?(sc===0?'The finished piece':`Step ${sc}`):'The whole build')}
+  prog.textContent='Ready. Tap Save to keep it, or share it with your educator.';
+ }catch(e){prog.textContent=e.message||'That didn\'t work on this browser.'}
+ specMaking=false;root.querySelectorAll('[data-mk]').forEach(b=>b.disabled=false);
+}
+$('specroot').addEventListener('click',async e=>{
+ const root=$('specroot'),k=root._spec;
+ const go=e.target.closest('[data-go]');if(go&&specPlayer){specPlayer.pause();specPlayer.go(+go.dataset.go);$('spcv').scrollIntoView({block:'nearest',behavior:'smooth'});return}
+ const mk=e.target.closest('[data-mk]');if(mk){makeMedia(mk.dataset.mk);return}
+ const sv=e.target.closest('[data-save]');if(sv){saveBlob(sv);return}
+ const b=e.target.closest('[data-sp]');if(!b)return;const a=b.dataset.sp;
+ if(a==='play'&&specPlayer){if(specPlayer.playing){specPlayer.pause();b.textContent='Play the build'}else{specPlayer.play();b.textContent='Pause'}}
+ else if(a==='prev'&&specPlayer){specPlayer.pause();specPlayer.go(specPlayer.scene-1)}
+ else if(a==='next'&&specPlayer){specPlayer.pause();specPlayer.go(specPlayer.scene+1)}
+ else if(a==='print')print();
+ else if(a==='share'||a==='copy'){const text=MSP.specText(k);
+  if(a==='share')try{if(navigator.share){await navigator.share({title:'Maker spec: '+k.title,text});return}}catch(x){if(x&&x.name==='AbortError')return}
+  try{await navigator.clipboard.writeText(text);b.textContent='Copied';return}catch(x){}
+  const ta=$('spcopy');ta.hidden=false;ta.value=text;ta.focus();ta.select();b.textContent='Copy the text below'}
+});
+// The design strip on the guide: the same design as the workbench.
+function renderDesStrip(){
+ const box=$('cdes'),d=curDesign();if(!box)return;
+ if(!d||!d.pieces.length){box.hidden=true;return}
+ const t=SimEngine.test(d,{kg:30});box.hidden=false;
+ box.innerHTML=`<canvas width="192" height="144" aria-hidden="true"></canvas><div><b>${esc(d.name)}</b><p class="small ${VCLS[t.verdict]||''}" style="margin:0">${esc(t.headline)}</p>
+ <div class="cbtns"><a class="chip" href="#sim">Workbench</a><a class="chip" href="#spec">Make the maker spec</a></div></div>`;
+ SimUI.renderTo(box.querySelector('canvas'),d,{dark:isDark()});
+}
+if(window.SimUI)SimUI.onChange(()=>{if($('v-chat').classList.contains('on'))renderDesStrip()});
+const VIEWS=['home','chat','makers','build','sim','spec','checkout','done','orders','progress','plan'];
 // Design = the guide (chat) and Customize in one tab. Without a connected guide, Design opens on Customize; the guide side says it isn't live yet.
 let designSeg=load('lbm-design','chat');
 function renderSeg(v){document.querySelectorAll('.segslot').forEach(el=>{el.innerHTML=`<nav class="dseg" aria-label="Design">${[['chat','Ask the guide'],['build','Customize'],['sim','Simulator']].map(([k,n])=>`<a href="#${k}" ${k===v?'aria-current="page"':''}>${n}</a>`).join('')}</nav>`})}
@@ -1327,13 +1505,13 @@ function route(){
  if(v==='design')v=designSeg;
  const toFarm=v==='contact';if(toFarm)v='makers';
  if(!VIEWS.includes(v))v='home';
- if(v==='chat'||v==='build'||v==='sim'){designSeg=v;save('lbm-design',v);renderSeg(v)}
+ if(v==='chat'||v==='build'||v==='sim'){designSeg=v;save('lbm-design',v)}if(['chat','build','sim','spec'].includes(v))renderSeg(v);if(v!=='spec')stopSpec();
  if(v==='plan'&&hq){const q=Object.fromEntries(new URLSearchParams(hq));planD=cleanDesign({...DDEF,...q})}
  if(v==='done'&&!orders.length)v='home';
  VIEWS.forEach(x=>$('v-'+x).classList.toggle('on',x===v));
- const tab=['chat','build','sim','checkout','done'].includes(v)?'design':v==='plan'?'progress':v;
+ const tab=['chat','build','sim','spec','checkout','done'].includes(v)?'design':v==='plan'?'progress':v;
  document.querySelectorAll('nav.tabs a').forEach(a=>{a.classList.toggle('on',a.dataset.t===tab);a.toggleAttribute('aria-current',a.dataset.t===tab)});
- if(v==='build')renderPath();if(v==='checkout')lines();if(v==='orders'){renderOrders();refreshStatus()}if(v==='progress')renderProg();if(v==='plan'){renderPlan();if(/(^|&)print=1/.test(hq||''))setTimeout(print,400)}if(v==='chat')renderChat();if(v==='sim'&&window.SimUI){if(!simOn){SimUI.mount($('simroot'));simOn=1}SimUI.refresh()}if(v==='makers'){renderJoin();if(hq==='join')setTimeout(()=>$('mkJoin').scrollIntoView(),0);if(toFarm)setTimeout(()=>$('farm').scrollIntoView(),0)}
+ if(v==='build')renderPath();if(v==='checkout')lines();if(v==='orders'){renderOrders();refreshStatus()}if(v==='progress')renderProg();if(v==='plan'){renderPlan();if(/(^|&)print=1/.test(hq||''))setTimeout(print,400)}if(v==='chat')renderChat();if(v==='sim'&&window.SimUI){if(!simOn){SimUI.mount($('simroot'));simOn=1}SimUI.refresh()}if(v==='spec')renderSpec();if(v==='makers'){renderJoin();if(hq==='join')setTimeout(()=>$('mkJoin').scrollIntoView(),0);if(toFarm)setTimeout(()=>$('farm').scrollIntoView(),0)}
  renderOrders();if(!(v==='makers'&&(hq||toFarm)))window.scrollTo(0,0);
 }
 addEventListener('hashchange',route);route();
