@@ -118,3 +118,24 @@ test('design by talking: a hen coop from plain words, then resized, re-wooded an
     assert.ok(['holds', 'wobbles'].includes(S.test(x).verdict), k);
   }
 });
+
+test('talking adds pieces: shelves fit between the sides, joined, with no clashes', () => {
+  const T = require('../design-talk.js');
+  for (const k of ['shelf', 'cabinet', 'coop', 'stool']) {
+    const r = T.talk(S.template(k), 'add a shelf');
+    assert.ok(r.design, k + ': ' + r.reply);
+    const d = r.design, sh = d.pieces[d.pieces.length - 1];
+    assert.ok(d.joints.some(j => j.a === sh.id), k + ': the shelf is joined');
+    const t = S.test(d);
+    assert.ok(!t.issues.some(i => i.kind === 'clash'), k + ': no clash');
+    assert.strictEqual(t.verdict, 'holds', k);
+  }
+  const at = T.talk(S.template('shelf'), 'add a shelf at 45 cm');
+  assert.match(at.reply, /45 cm up/);
+  assert.match(T.talk(S.template('coop'), 'add a back panel').reply, /already has a back panel/);
+  const st = T.talk(S.template('stool'), 'add a back panel');
+  assert.ok(st.design.pieces.some(p => p.name === 'Back panel' && p.material === 'ply'));
+  const rm = T.talk(S.template('shelf'), 'remove the middle shelf');
+  assert.ok(!rm.design.pieces.some(p => p.name === 'Middle shelf'));
+  assert.match(T.talk(S.template('shelf'), 'remove the perch').reply, /no piece called/);
+});

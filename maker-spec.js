@@ -161,7 +161,7 @@
     L.push('', 'WHAT YOU LEARN'); for (const s of k.skills) L.push(`- ${s}`);
     L.push('', 'TOOLS'); for (const t of k.tools) L.push(`- ${t}`);
     L.push('', 'SAFETY'); for (const t of k.safety) L.push(`- ${t}`);
-    L.push('', 'Take this to a maker near you (a local carpenter or workshop) to build it, build it yourself, share it with your community, or order the materials and process from Learning by Making.');
+    L.push('', 'To build it, ask Learning by Making to arrange a maker near you (we deal with the maker for you), or to send you everything in this spec as one kit. Or share it with a carpenter you know.');
     return L.join('\n');
   }
 

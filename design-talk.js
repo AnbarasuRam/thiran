@@ -70,6 +70,88 @@
     return { design: nd, preset: k, reply: `Here's a ${S.TEMPLATES[k].toLowerCase().replace(/ \(.*\)/, '')} to start from: ${sizeText(nd)}.${extra} ${h.text} Tell me what to change: "make it 20 cm taller", "900 mm wide", "use pine". When it looks right, make the spec.` };
   }
 
+
+  // ---------- adding and removing pieces ----------
+  const NUM = { a: 1, an: 1, one: 1, another: 1, two: 2, three: 3, four: 4, '1': 1, '2': 2, '3': 3, '4': 4 };
+  // The main wood of a design: its most used solid timber.
+  function mainWood(d) {
+    const n = {};
+    for (const p of d.pieces) if (!S.MATERIALS[p.material].nobend) n[p.material] = (n[p.material] || 0) + 1;
+    return Object.keys(n).sort((a, b) => n[b] - n[a])[0] || 'teak';
+  }
+  // A moving part (a door, a lid, a drawer): only hinged or sliding, never fixed.
+  const moving = (d, p) => d.joints.some(j => j.a === p.id && (j.type === 'hinge' || j.type === 'slide'));
+  // The frame's sides: tall pieces on the left and right (legs, posts, side panels).
+  function sides(d) {
+    const b = G.designBox(d), W = b.max[0] - b.min[0], H = b.max[1] - b.min[1], mid = (b.min[0] + b.max[0]) / 2;
+    const up = d.pieces.filter(p => { const a = G.aabb(p); return !S.isMesh(p) && !moving(d, p) && a.max[1] - a.min[1] >= 0.5 * H && a.max[0] - a.min[0] <= 0.3 * W; });
+    const L = up.filter(p => { const a = G.aabb(p); return (a.min[0] + a.max[0]) / 2 < mid; }), R = up.filter(p => !L.includes(p));
+    return { b, L, R, up };
+  }
+  const clashes = (d, id) => { const p = S.getP(d, id); return d.pieces.filter(q => q.id !== p.id && G.gap(p, q) < -1); };
+
+  function addShelf(d0, atY, name) {
+    const d = clone(d0), { L, R, up } = sides(d);
+    if (!L.length || !R.length) return { error: "I can't find two sides to hold a shelf in this design." };
+    const box = up.map(G.aabb);
+    const x0 = Math.max(...L.map(p => G.aabb(p).max[0])), x1 = Math.min(...R.map(p => G.aabb(p).min[0]));
+    const z0 = Math.min(...box.map(a => a.min[2])), z1 = Math.max(...box.map(a => a.max[2]));
+    const yLo = Math.max(...box.map(a => a.min[1])), yHi = Math.min(...box.map(a => a.max[1]));
+    if (x1 - x0 < 100 || z1 - z0 < 80) return { error: 'There is no room for a shelf between the sides.' };
+    const T = 18;
+    // Free heights between the pieces already across the inside.
+    const across = d.pieces.filter(p => !up.includes(p) && !S.isMesh(p)).map(G.aabb)
+      .filter(a => a.max[0] > x0 + 5 && a.min[0] < x1 - 5 && a.max[2] > z0 + 5 && a.min[2] < z1 - 5)
+      .map(a => [a.min[1], a.max[1]]).sort((a, b) => a[0] - b[0]);
+    const gaps = []; let y = yLo;
+    for (const [a, b] of across) { if (a > y) gaps.push([y, a]); y = Math.max(y, b); }
+    if (yHi > y) gaps.push([y, yHi]);
+    const fit = gaps.filter(([a, b]) => b - a >= T + 120);
+    let tries = atY != null ? [atY] : fit.sort((a, b) => (b[1] - b[0]) - (a[1] - a[0])).map(([a, b]) => r0((a + b - T) / 2));
+    if (!tries.length) return { error: 'There is no free height left for a shelf: it would be too close to the other pieces.' };
+    for (const yy of tries) {
+      if (yy < yLo + 20 || yy + T > yHi) continue;
+      const t = clone(d);
+      const id = S.addPiece(t, { name: name || 'Shelf', material: mainWood(t), orient: 'flat', L: r0(x1 - x0), W: r0(z1 - z0), T, pos: [r0(x0), r0(yy), r0(z0)] });
+      if (clashes(t, id).length) continue;
+      const sp = S.getP(t, id);
+      for (const q of t.pieces) if (q.id !== id && up.some(u => u.id === q.id) && G.touching(sp, q)) {
+        const panel = Math.min(q.W, q.T) < 30 && Math.max(q.W, q.T) >= 100;
+        S.join(t, id, q.id, panel ? { type: 'housing' } : { type: 'screw', count: 2, size: 50 });
+      }
+      if (!t.joints.some(j => j.a === id || j.b === id)) continue;
+      return { design: S.load(t), y: r0(yy) };
+    }
+    return { error: atY != null ? `A shelf at ${r0(atY / 10)} cm would hit another piece. Try another height.` : 'Every free height I tried hits another piece.' };
+  }
+
+  function addBack(d0) {
+    const d = clone(d0), { L, R, up } = sides(d);
+    if (!L.length || !R.length) return { error: "I can't find the sides to fix a back panel to." };
+    const b = G.designBox(d), box = up.map(G.aabb);
+    const zb = Math.min(...box.map(a => a.min[2])), wide = Math.max(...box.map(a => a.max[0])) - Math.min(...box.map(a => a.min[0]));
+    if (d.pieces.some(p => !S.isMesh(p) && p.orient === 'edge' && Math.min(p.W, p.T) <= 18 && G.aabb(p).min[2] <= zb + 50 && p.L >= wide * 0.7 && G.aabb(p).max[1] - G.aabb(p).min[1] >= (b.max[1] - b.min[1]) * 0.5)) return { error: 'It already has a back panel.' };
+    const x0 = Math.min(...box.map(a => a.min[0])), x1 = Math.max(...box.map(a => a.max[0]));
+    const y0 = Math.max(0, Math.min(...box.map(a => a.min[1]))), y1 = Math.min(...box.map(a => a.max[1]));
+    const t = clone(d), z = Math.min(...box.map(a => a.min[2])) - 6;
+    const id = S.addPiece(t, { name: 'Back panel', material: 'ply', orient: 'edge', L: r0(x1 - x0), W: r0(y1 - y0), T: 6, pos: [r0(x0), r0(y0), r0(z)] });
+    if (clashes(t, id).length) return { error: 'A back panel would hit another piece at the back.' };
+    const sp = S.getP(t, id);
+    for (const q of t.pieces) if (q.id !== id && !S.isMesh(q) && !moving(t, q) && G.touching(sp, q)) S.join(t, id, q.id, { type: 'nail', count: 4, size: 30 });
+    return { design: S.load(t) };
+  }
+
+  function removeNamed(d0, words) {
+    const w = words.replace(/^(the|a|an|one|that|this)\s+/, '').replace(/s$/, '').trim();
+    if (!w) return { error: 'Which piece? Say its name, like "remove the middle shelf".' };
+    const exact = d0.pieces.find(p => p.name.toLowerCase() === w);
+    const like = d0.pieces.filter(p => p.name.toLowerCase().includes(w));
+    const p = exact || like[like.length - 1];
+    if (!p) return { error: `There's no piece called "${w}". The pieces are: ${d0.pieces.map(x => x.name).slice(0, 12).join(', ')}.` };
+    const d = clone(d0); S.removePiece(d, p.id);
+    return { design: S.load(d), name: p.name };
+  }
+
   /* What they said → a changed design and a short reply.
      Returns { design?, reply, preset?, go? } — design is set only when something changed. */
   function talk(d, text) {
@@ -87,7 +169,26 @@
     }
     if (empty) return { reply: 'What would you like to build? Pick a ready design above, or say something like "a hen coop", "a bookshelf" or "a small stool".' };
 
-    let nd = d, did = [], stuck = [];
+    let nd = d, did = [], stuck = [], errs = [];
+    // Add pieces: "add a shelf", "two more shelves", "a shelf at 40 cm", "add a back panel"
+    const addm = s.match(/\b(?:add|put|fit|want|need|give it|with)\b[^.]*?\b(a|an|one|another|two|three|four|1|2|3|4)?\s*(?:more\s+)?(?:extra\s+)?(shel(?:f|ves)|back(?: panel| board)?)\b(?:[^.]*?\bat\s+(\d+(?:\.\d+)?)\s*(mm|cm|m)?)?/);
+    if (addm) {
+      if (/^back/.test(addm[2])) { const r = addBack(nd); if (r.error) errs.push(r.error); else { nd = r.design; did.push('added a plywood back panel, nailed on'); } }
+      else {
+        const n = NUM[addm[1]] || (addm[2] === 'shelves' ? 2 : 1), at = addm[3] ? toMm(+addm[3], addm[4] || 'cm') : null;
+        let added = 0, last = null;
+        for (let i = 0; i < n; i++) {
+          const nm = d.pieces.some(p => /^shelf/i.test(p.name)) || i ? `Shelf ${nd.pieces.filter(p => /^shelf/i.test(p.name)).length + 1}` : 'Shelf';
+          const r = addShelf(nd, i === 0 ? at : null, nm);
+          if (r.error) { errs.push(added ? `There was room for only ${added} more shel${added > 1 ? 'ves' : 'f'}.` : r.error); break; }
+          nd = r.design; added++; last = r.y;
+        }
+        if (added) did.push(`added ${added > 1 ? added + ' shelves' : `a shelf ${r0(last / 10)} cm up`}, joined to the sides`);
+      }
+    }
+    // Remove: "remove the middle shelf", "take away the perch"
+    const rmm = s.match(/\b(?:remove|delete|take (?:away|out|off)|get rid of|drop)\s+(.{2,40}?)(?:[.,!?]|$| and )/);
+    if (rmm) { const r = removeNamed(nd, rmm[1]); if (r.error) errs.push(r.error); else { nd = r.design; did.push(`removed ${r.name}`); } }
     const nice = k => S.MATERIALS[k].n.replace(/ \(.*\)/, '').replace(/ sheet$/, '').toLowerCase();
     // A sloped or curved piece can't simply grow: then leave that size as it is, and say why.
     const apply = (a, dmm) => { const r = stretch(nd, a, dmm); if (r.stuck.length) { stuck.push(...r.stuck); return false; } nd = r.design; return true; };
@@ -142,16 +243,17 @@
       const kg = kgm ? +kgm[1] : 30, h = holdsText(nd, kg);
       if (!did.length) return { reply: `With ${kg} kg on it: ${h.text}${h.t.issues.filter(i => i.level !== 'info').slice(0, 2).map(i => ' ' + i.text).join('')}` };
     }
-    const why = stuck.length ? `Its sloped or curved pieces (${[...new Set(stuck)].slice(0, 3).join(', ')}) can't simply stretch that way, so I left that size as it is. ` : '';
+    let why = stuck.length ? `Its sloped or curved pieces (${[...new Set(stuck)].slice(0, 3).join(', ')}) can't simply stretch that way, so I left that size as it is. ` : '';
+    if (!did.length && errs.length) return { reply: errs.join(' ') };
     if (!did.length && why) return { reply: why + 'The full guide can reshape them when you open this in Claude.' };
-    if (!did.length) return { reply: 'I can change its size ("make it 20 cm taller", "900 mm wide", "a bit deeper"), its wood ("use pine", "plywood"), the wire mesh ("chicken wire"), or start from another ready design ("a bookshelf instead"). Adding new pieces is something the full guide can do when you open this in Claude.' };
+    if (!did.length) return { reply: 'I can change its size ("make it 20 cm taller", "900 mm wide", "a bit deeper"), its wood ("use pine", "plywood"), the wire mesh ("chicken wire"), or start from another ready design ("a bookshelf instead"). You can also add a shelf ("a shelf at 40 cm", "two more shelves"), a back panel, or remove a piece ("remove the perch"). Doors and other new parts need the full guide, when you open this in Claude.' };
 
     const real = did.filter(x => !x.startsWith('('));
     if (!real.length) { const t = did.join(' ').replace(/[()]/g, ''); return { reply: t[0].toUpperCase() + t.slice(1) + '.' }; }
     const h = holdsText(nd);
-    return { design: nd, reply: `${why}Done: ${did.join(', ').replace(/[()]/g, '')}. It's now ${sizeText(nd)}. ${h.text}` };
+    return { design: nd, reply: `${why}Done: ${did.join(', ').replace(/[()]/g, '')}. It's now ${sizeText(nd)}. ${h.text}${errs.length ? ' ' + errs.join(' ') : ''}` };
   }
 
-  const api = { talk, start, stretch, size, sizeText, PRESETS };
+  const api = { talk, start, stretch, addShelf, addBack, removeNamed, size, sizeText, PRESETS };
   if (typeof module === 'object' && module.exports) module.exports = api; else root.DesignTalk = api;
 })(typeof window !== 'undefined' ? window : this);
