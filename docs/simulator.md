@@ -131,5 +131,5 @@ Each spec comes with its own course, made on the device from the design (sim-cou
 
 ## Not yet
 
-- Wood only; clay, knit and others are coming.
+- Wood, plywood and wire mesh only; clay, metal, knit and others are coming.
 - The course is drawn, not filmed: a real build video by a maker would add a lot.
