@@ -90,7 +90,7 @@ Connecting children with adults they don't know is the biggest responsibility in
 | Phase | What | App and advisor | Proves |
 | --- | --- | --- | --- |
 | **0. Now** | Free plans and learning materials; local-first wording | Guide leads with making it locally; kit kept quiet (done) | Families take the local route |
-| **1. Matching by hand** | Recruit 5–10 makers around Coimbatore (carpenters first, then a potter and a farmer). The team matches requests by hand | `local_help`, `request_connection`; a `connections` table in Supabase | Makers want to teach; families get connected and finish their makes |
+| **1. Matching by hand** | Recruit 5–10 makers around Coimbatore and Annur (carpenters first, then a potter and a farmer). The team matches requests by hand | `local_help`, `request_connection`; a `connections` table in Supabase | Makers want to teach; families get connected and finish their makes |
 | **2. Maker profiles** (built early) | Makers join from the **Makers** screen; the team visits and approves them; families find approved makers by PIN code and ask to meet one | `find_makers`; a `makers` table and `makers_near` search; the Makers screen | Families find makers themselves; we only make the introduction |
 | **3. Communities** | First 3–5 groups, anchored on makers | `find_community`; a `communities` table; gatherings list | Bonds form; families come back for the next make |
 

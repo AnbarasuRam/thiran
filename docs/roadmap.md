@@ -14,7 +14,7 @@ The immediate goal is a priced, tested desk kit and a pilot with three families.
    - Run one live session with them.
 5. **Make the app real.** Shared order storage, payment, admin status updates, session booking. See [product.md](product.md).
 6. **Validate Knit and Clay.** Expert review of the draft steps and kit contents; open sign-ups.
-7. **First farm workshop day** in Coimbatore, for pilot families and people who signed up.
+7. **First farm build day** near Annur, Coimbatore, for pilot families and people who signed up.
 8. **Launch in Coimbatore,** then widen to Tamil Nadu and South India.
 
 ## Decisions to make along the way

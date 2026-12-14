@@ -187,7 +187,7 @@ button,input,select{font:inherit;color:inherit}
 <a class="fopt ours" href="#spec">
 <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7l9-4 9 4v10l-9 4-9-4z"/><path d="M3 7l9 4 9-4M12 11v10"/></svg>
 <h4>Or order the materials and process from us</h4><p>Pick how much you want to do:</p>
-<ol class="flv"><li><b>Cut and drilled</b> you assemble</li><li><b>Marked</b> you cut and assemble</li><li><b>Plans and templates</b> you do the rest</li></ol><span class="go">Order from us</span></a>
+<ol class="flv"><li><b>Cut and drilled</b> you assemble</li><li><b>Marked</b> you cut and assemble</li><li><b>Plans and templates</b> free for now; you do the rest</li></ol><span class="go">Order from us</span></a>
 </div>
 <svg class="flink" viewBox="0 0 24 48" aria-hidden="true"><path class="fl" d="M12 2V38"/><path d="M5 33l7 9 7-9"/></svg>
 <a class="fnode" href="#spec" role="listitem"><span class="fnum">4</span><span><h3>Build it, and be done.</h3>
@@ -199,7 +199,7 @@ button,input,select{font:inherit;color:inherit}
 <p class="q" style="color:#e2a25a">Who builds</p>
 <h2 style="color:#fff">Meet the makers near you.</h2>
 <p class="lead">The carpenter down the road, the potter at the edge of town, the farmer who grows your food. They know how to turn a spec into a real thing, and many love to show you how.</p>
-<ul class="who3"><li><b>Near you</b>In their workshop, yard or farm. Bring the spec; they bring the know-how.</li><li><b>Our team</b>Where no one is nearby, our workshop prepares the materials and guides you online.</li><li><b>Our farm</b>Build things outdoors in Coimbatore, on your own or with your children.</li></ul>
+<ul class="who3"><li><b>Near you</b>In their workshop, yard or farm. Bring the spec; they bring the know-how.</li><li><b>Our team</b>Where no one is nearby, our workshop prepares the materials and guides you online.</li><li><b>Our farm</b>Build things outdoors near Annur, Coimbatore, on your own or with your children.</li></ul>
 <div class="cta"><a class="btn" href="#makers">Find makers near you</a><a class="btn ghost" href="#makers?join" style="color:#fff;border-color:#e2a25a">Join as a maker</a><a class="btn ghost" href="#contact" style="color:#fff;border-color:#e2a25a">Contact us &amp; the farm</a></div>
 </section>
 
@@ -624,7 +624,7 @@ textarea.t{min-height:84px;resize:vertical;font:inherit}
 </svg>
 <h2 style="font-size:30px">Contact us.</h2>
 <h2 style="margin-top:-4px">Make it at the farm.</h2>
-<p class="lead">We're not only an app. We're people who make things, on a real farm in Coimbatore: open sky, real tools, and children building side by side. Come and see us before you decide anything.</p>
+<p class="lead">We're not only an app. We're people who make things, on a real farm near Annur, Coimbatore: open sky, real tools, and people of every age building side by side. Come and see us before you decide anything.</p>
 <dl class="csheet" id="farmSheet" aria-label="Farm contact sheet"></dl>
 <div id="farmForm"></div>
 <p style="color:#dcefdc;font-size:14px;margin:0">Asked us for a build kit? <a href="#orders" style="color:#fff;font-weight:600">See your requests</a></p>
@@ -660,10 +660,10 @@ nav.tabs svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1
 <script>
 {
 // ---- Sample prices (₹). Edit these. ----
-const PRICES={kit:{flat:2400,slope:2900,both:3400},ease:{cut:0,mark:-600},print:250,manual:{pdf:0,box:150},sib:250,wax:80,sub:1000};
+const PRICES={kit:{flat:2400,slope:2900,both:3400},ease:{cut:0,mark:-600},print:0,manual:{pdf:0,box:150},sib:250,wax:80,sub:1000};
 const KIT=[{id:'flat',n:'Flat desk',d:'Equal legs, level top. The simplest build.'},{id:'slope',n:'Slanted writing desk',d:'8" front and 10" rear legs, notched shoulder joints.'},{id:'both',n:'Flat + Slope (convertible)',d:'Both leg sets: build it flat first, convert to slanted later.'}];
 // Kit levels (stored as cfg.ease): how much the family does themselves.
-const EASE=[{id:'cut',n:'Level 1 · We cut, you assemble',s:'Level 1',d:'Every piece cut and drilled in our workshop. Your child sands, fits, screws and waxes.'},{id:'mark',n:'Level 2 · We mark, you cut and assemble',s:'Level 2',d:'Timber with every cut and hole marked. An adult saws on the lines; your child sands, fits and screws.'},{id:'print',n:'Level 3 · Get the print, you cut and fix',s:'Level 3',d:'We send the full-size printed plan. You get the timber locally; an adult cuts, your child fixes it together.'}];
+const EASE=[{id:'cut',n:'Level 1 · We cut, you assemble',s:'Level 1',d:'Every piece cut and drilled in our workshop. Your child sands, fits, screws and waxes.'},{id:'mark',n:'Level 2 · We mark, you cut and assemble',s:'Level 2',d:'Timber with every cut and hole marked. An adult saws on the lines; your child sands, fits and screws.'},{id:'print',n:'Level 3 · Get the print, you cut and fix',s:'Level 3',d:'Free for now: we send the full-size printed plan and templates. You get the timber locally; an adult cuts, then build it together.'}];
 const lvl=id=>(EASE.find(e=>e.id===id)||EASE[0]).s;
 const FIN=[{id:'wax',n:'Beeswax',c:'#d9a066'},{id:'oil',n:'Natural oil',c:'#b9783e'},{id:'raw',n:'Unfinished',c:'#ead2a8'}];
 const MAN=[{id:'pdf',n:'Print-at-home PDF',d:'Download instantly from this app. Lowest cost.'},{id:'box',n:'Printed manual in the box',d:'Illustrated, ready at the bench.'}];
@@ -1063,9 +1063,9 @@ function renderSoon(){
  <div class="lv2"><h3>In the first build kit</h3><p style="font-size:15px">${p.kit} Live online sessions with our team are included.</p><p class="small">${p.note}</p></div>
  ${done?`<div class="lv2" role="status"><h3>You're on the list</h3><p style="font-size:15px">We'll contact ${esc(done.name)} at ${esc(done.phone)} when ${p.n.toLowerCase()} build kits are ready.</p></div>`:
  `<form id="iform" novalidate style="display:grid;gap:12px"><h3 style="font-size:20px">Join the list</h3>
- <label class="f">Parent's name<input class="t" id="i-name" autocomplete="name"></label>
+ <label class="f">Your name<input class="t" id="i-name" autocomplete="name"></label>
  <label class="f">Mobile number<input class="t" id="i-phone" inputmode="tel" autocomplete="tel"></label>
- <label class="f">Child's age<select class="t" id="i-age"><option>7–8 years</option><option selected>9–11 years</option></select></label>
+ <label class="f">Child's age <span class="small">(optional)</span><select class="t" id="i-age"><option value="" selected>Prefer not to say</option><option>Under 7</option><option>7–8 years</option><option>9–11 years</option><option>12 or older</option><option>No child, it's for me</option></select></label>
  <p class="err" id="ierr" role="alert"></p>
  <button class="btn" type="submit">Notify me</button>
  <p class="small">${ONLINE?'We use your number only to tell you about this build kit.':'Prototype: saved on this device only, nothing is sent.'}</p></form>`}`;
@@ -1092,7 +1092,7 @@ document.querySelectorAll('#v-home [data-preset]').forEach(b=>b.onclick=()=>{if(
 {const F=window.LBM_FARM||{},ic=d=>`<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`,blank=t=>`<span class="blank">${t}</span>`,num=p=>{const d=phone10(String(p||''));return /^[6-9]\d{9}$/.test(d)?d:''};
  const ph=num(F.phone),wa=num(F.whatsapp),team=Array.isArray(F.team)?F.team.filter(t=>t&&t.name):[];
  const rows=[
-  ['Where',ic('<path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/>'),`${esc(F.place||'Our farm, Coimbatore, Tamil Nadu')}${F.address?'<br>'+esc(F.address):''}${/^https:\/\//.test(F.map||'')?`<br><a href="${esc(F.map)}" target="_blank" rel="noopener">Open in Maps</a>`:F.address?'':'<br>'+blank('Full address to be added')}`],
+  ['Where',ic('<path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/>'),`${esc(F.place||'Our farm near Annur, Coimbatore, Tamil Nadu')}${F.address?'<br>'+esc(F.address):''}${/^https:\/\//.test(F.map||'')?`<br><a href="${esc(F.map)}" target="_blank" rel="noopener">Open in Maps</a>`:F.address?'':'<br>'+blank('Full address to be added')}`],
   ['Call',ic('<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/>'),ph?`<a href="tel:+91${ph}">+91 ${ph.slice(0,5)} ${ph.slice(5)}</a>`:blank('Phone number to be added')],
   ['WhatsApp',ic('<path d="M4 20l1.3-4A8 8 0 1 1 8 18.7z"/>'),wa?`<a href="https://wa.me/91${wa}" target="_blank" rel="noopener">Message us</a> · +91 ${wa.slice(0,5)} ${wa.slice(5)}`:blank('WhatsApp number to be added')],
   ['Email',ic('<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/>'),F.email?`<a href="mailto:${esc(F.email)}">${esc(F.email)}</a>`:blank('Email to be added')],
@@ -1107,10 +1107,10 @@ function renderFarm(){
  if(farm){h.innerHTML=`<div role="status" style="background:rgba(255,255,255,.14);border-radius:14px;padding:16px"><b>${farm.kind==='visit'?'Visit request sent.':"You're on the farm list."}</b><p style="color:#dcefdc;font-size:15px">${farm.kind==='visit'?`We'll call ${esc(farm.name)} at ${esc(farm.phone)} to pick a day to come.`:`We'll contact ${esc(farm.name)} at ${esc(farm.phone)} when dates are set.`}</p></div>`;return}
  h.innerHTML=`<form id="fform" novalidate style="display:grid;gap:12px;background:rgba(255,255,255,.12);border-radius:14px;padding:16px">
  <h3 style="font-size:20px">Come to the farm</h3>
- <label class="f">What would you like?<select class="t" id="f-kind"><option value="visit">Visit the farm with my child</option><option value="farm">Hear when workshop dates open</option></select></label>
- <label class="f">Parent's name<input class="t" id="f-name" autocomplete="name"></label>
+ <label class="f">What would you like?<select class="t" id="f-kind"><option value="visit">Visit the farm</option><option value="farm">Hear when build days open</option></select></label>
+ <label class="f">Your name<input class="t" id="f-name" autocomplete="name"></label>
  <label class="f">Mobile number<input class="t" id="f-phone" inputmode="tel" autocomplete="tel"></label>
- <label class="f">Children coming<select class="t" id="f-n"><option>1</option><option>2</option><option>3</option></select></label>
+ <label class="f">Children coming<select class="t" id="f-n"><option>0</option><option selected>1</option><option>2</option><option>3</option></select></label>
  <p id="ferr" role="alert" style="min-height:1em;color:#ffd5cc;font-size:14px"></p>
  <button class="btn" type="submit">Send</button>
  <p style="font-size:13px;color:#dcefdc">${ONLINE?'We use your number only to arrange your visit or tell you about farm dates.':'Prototype: saved on this device only, nothing is sent.'}</p></form>`;

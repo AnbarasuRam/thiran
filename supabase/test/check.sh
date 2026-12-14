@@ -32,6 +32,7 @@ expect "app cannot list orders"              401 GET   "orders?select=*"
 expect "app cannot change an order"          401 PATCH "orders?id=eq.LBM-ABC234" '{"status":3}'
 expect "app cannot delete orders"            401 DELETE "orders?id=eq.LBM-ABC234"
 expect "app adds a knit sign-up"             201 POST  signups '{"kind":"knit","parent_name":"A","phone":"9876543210","child_age":"9–11 years"}'
+expect "a sign-up without a child's age"     201 POST  signups '{"kind":"clay","parent_name":"A","phone":"9876543210"}'
 expect "app adds a farm sign-up"             201 POST  signups '{"kind":"farm","parent_name":"B","phone":"8765432109","children":2}'
 expect "app adds a connection request"      201 POST  signups '{"kind":"connect","parent_name":"D","phone":"9876543211","path":"wood","pin":"641004"}'
 expect "bad PIN code is refused"            400 POST  signups '{"kind":"connect","parent_name":"E","phone":"9876543212","path":"wood","pin":"12"}'

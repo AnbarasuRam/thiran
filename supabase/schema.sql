@@ -37,8 +37,8 @@ create table if not exists public.signups (
   kind         text not null check (kind in ('knit', 'clay', 'farm', 'visit', 'connect')),
   parent_name  text not null check (length(parent_name) between 1 and 80),
   phone        text not null check (phone ~ '^[6-9][0-9]{9}$'),
-  child_age    text check (child_age in ('7–8 years', '9–11 years')),
-  children     smallint check (children between 1 and 3),
+  child_age    text check (child_age in ('Under 7', '7–8 years', '9–11 years', '12 or older', 'No child, it''s for me')),  -- optional
+  children     smallint check (children between 0 and 3),
   path         text check (path in ('wood', 'knit', 'clay')),
   pin          text check (pin ~ '^[1-9][0-9]{5}$'),
   contacted    boolean not null default false

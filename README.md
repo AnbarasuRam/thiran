@@ -7,7 +7,7 @@
 3. **Build it with the makers in your community,** or become the maker yourself.
 4. **Order the materials and process from us,** if you'd rather. Then you're done.
 
-Anyone with an idea can use it. Building with children is one way to use it, and then our child-safety rules apply: children never use saws or power tools, an adult cuts and drills. Based in Coimbatore, Tamil Nadu, with a farm where people build outdoors.
+Anyone with an idea can use it. Building with children is one way to use it, and then our child-safety rules apply: children never use saws or power tools, an adult cuts and drills. Based in Coimbatore, Tamil Nadu, with a farm near Annur where people build outdoors.
 
 ## Three paths
 

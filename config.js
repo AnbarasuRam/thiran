@@ -15,7 +15,7 @@ window.LBM_DB = {
 // phone and whatsapp: 10-digit Indian mobile numbers. map: a Google Maps share link.
 // team: the people a family will meet, e.g. [{name: 'Anbu', role: 'Woodwork, founder'}]
 window.LBM_FARM = {
-  place: 'Our farm, Coimbatore, Tamil Nadu',
+  place: 'Our farm near Annur, Coimbatore, Tamil Nadu',
   address: '',
   map: '',
   phone: '',

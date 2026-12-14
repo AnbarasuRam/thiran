@@ -23,7 +23,7 @@
     level: {
       cut: { n: 'Cut and drilled', d: 'The maker cuts every piece, cuts every slot and angle, drills every hole and labels each piece. You sand, fit, join and finish it.' },
       mark: { n: 'Marked, you cut', d: 'The maker supplies the timber with every cut and hole marked. You saw and drill on the lines, then build it.' },
-      print: { n: 'Plans only', d: 'The maker prints the full-size plan and templates. You buy the timber with the list below, cut, drill and build it.' },
+      print: { n: 'Plans only', d: 'The full-size plan and templates, printed (free from us for now). You buy the timber with the list below, cut, drill and build it.' },
     },
     tools: {
       maker: { n: 'At the maker\'s workshop', d: 'Build it with the maker, using their tools.' },

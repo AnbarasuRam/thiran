@@ -19,7 +19,7 @@ New ideas are recorded in the [idea log](idea-log.md) first; adopted ones are re
 - **Offer:** a free design guide and 3D simulator, a free complete maker spec, introductions to makers near you, and materials and process to order from us. Wood is ready now; clay, metal and others come later.
 - **Difference:** a spec complete enough that anyone can build from it, tested for strength before a single cut, and handed to a real maker nearby.
 - **Market:** Coimbatore first, then Tamil Nadu, then South India.
-- **Price point:** the design and the spec are free; materials, preparation, farm days and introductions are where money is made (open, see Revenue).
+- **Price point:** the design, the spec, and the printed plans and templates are free for now; materials, preparation, farm days and introductions are where money is made (open, see Revenue).
 - **Status:** the 3D design tool, the guide, the maker spec with its build course, and send-to-a-maker are built as a prototype; the database is designed but not connected.
 
 ## Why this matters
@@ -81,7 +81,7 @@ Details and phases: [ecosystem.md](ecosystem.md).
 3. **The makers in your community.** A real carpenter, potter or workshop near you, not a factory far away. An online-only competitor can't copy this.
 4. **Designed with you.** The guide shapes the idea to your space, your use and your height, and you can change anything by hand.
 5. **Building with children, safely.** One mode: children mark, sand, fit and finish; an adult always cuts and drills.
-6. **Our farm in Coimbatore:** build days outdoors, and training days for makers.
+6. **Our farm near Annur, Coimbatore:** build days outdoors, and training days for makers.
 
 ## Revenue
 
@@ -111,7 +111,7 @@ Every kit is cut to order, so the app shows **no prices**. Families send a quote
 | Flat + Slope convertible kit | ₹3,400 |
 | Level 1 kit: we cut, you assemble | Kit price |
 | Level 2 kit: we mark, you cut and assemble | −₹600 |
-| Level 3: full-size print only; you cut and fix | ₹250 |
+| Level 3: full-size plans and templates; you cut and fix | Free for now |
 | Printed manual | +₹150 |
 | Sibling tool set | +₹250 |
 | Extra beeswax coin | +₹80 |
