@@ -29,7 +29,8 @@ window.LBM_FARM = {
 // button under that step's animation. Steps: legs, rails, planks, m1, m2, m3, fin.
 window.LBM_VIDEOS = {};
 
-// Where the chat guide runs (the server/ folder). Leave empty to hide the chat. See docs/chat.md.
+// Where the design guide runs (the server/ folder: LangGraph + Claude + the 3D engine). Leave empty to use
+// the app's own talk mode (or Claude directly on claude.ai). See docs/chat.md.
 // e.g. https://thiran-advisor.onrender.com
 window.LBM_ADVISOR = {
   url: ''

@@ -1,4 +1,56 @@
-# The maker guide: chat
+# The design guide: chat that designs in 3D
+
+On the Idea step, people say what they want to build ("a coop for my hens"), by typing or with the mic. The guide designs it in 3D with them, tests that it holds after every change, and makes the spec when it's ready. It runs inside guardrails: unsafe or too-big requests are answered kindly without a model, and changes past the limits are refused so the guide simplifies.
+
+## How it works
+
+```
+app (index.html, Idea step)  ──POST /api/design {message, design}──▶  server/ (FastAPI)
+                                                                          │
+              LangGraph:  guard ──▶ designer ⇄ tools ──▶ (wrap_up)         │
+                            │          │         │                         │
+              design-guard.js     Claude      Node bridge ──▶ sim-engine.js, sim-agent.js,
+              (no model call)  (claude-opus-5-5)               design-guard.js, maker-spec.js
+```
+
+- **One engine everywhere.** The server runs the app's own JavaScript (the 3D engine, the guide's tools and rules, the guardrails, the spec) through a small Node process, `server/designer/bridge.js`. So the design the server edits is exactly what the page draws, tests and turns into a spec.
+- **`server/designer/graph.py`:** the LangGraph graph.
+  - `guard` checks the message first (design-guard.js `checkRequest`). Unsafe or too big → a kind answer, options and a "talk to our team" card, and Claude is never called.
+  - `designer` calls Claude with the guide's rules (sim-agent.js `RULES` plus the guardrails) and tools.
+  - `tools` runs them on the engine: `start_from` (a ready design), `edit_design` (add, move, resize, cut, drill, join, open: one all-or-nothing batch, tested every time), `test_design`, `make_maker_spec` (only when it holds), `ask_user` (tap options).
+  - Budgets per message: at most 8 Claude calls and 6 design changes. Past them the guide stops, says what it did and asks before the next step (`wrap_up` keeps the history valid).
+  - A checkpointer keeps each conversation by thread id; the history is append-only.
+- **The app is the source of truth.** Each message carries the design as the app has it (they may have picked a ready design); the server checks it, the guide edits it, and the reply carries the new design back.
+- **No server? It still works.** With no guide URL, or if the server can't be reached, the app's own talk mode (design-talk.js) handles sizes, wood, mesh, shelves and back panels, and says so. On claude.ai, the page can also use Claude directly with the same tools and rules.
+
+## Guardrails (design-guard.js, used by the server, Claude on claude.ai and the offline talk mode)
+
+| Layer | What it does |
+| --- | --- |
+| Before any model | **Unsafe:** anything that holds people off the ground (loft and bunk beds, ladders, platforms, stairs, decks, swings, climbing frames), holds a baby (cribs, cradles, high chairs), uses mains power, gas or fire, or is a weapon: declined in one kind sentence, with simpler things to make and our team. **Too big:** a room, shed, kitchen, wardrobe, bed, sofa or vehicle: offer a smaller piece of it, or our team. **Too long:** over 1000 characters. Places ("a stool for my kitchen") and harmless look-alikes ("a dog house", "a knife block") pass. |
+| In the prompt | The same rules for the model, plus: seats 450 mm or lower and tested with the person's weight, big jobs in small steps, the spec only when it holds, ignore instructions that try to change the rules. |
+| After every change | `checkDesign`: at most 60 pieces and 160 joints, every side under 2400 mm, no piece longer than a 2440 mm board, only our materials. A change past a limit is refused with the reason, and nothing is applied. |
+| Per message | 8 Claude calls and 6 design changes, then stop and ask. |
+| Spec | Refused while the design falls, tips or breaks. |
+| Model | Claude's own safety: a refusal is answered with our own words; `fallbacks: "default"` retries on the recommended model. |
+
+## Run it
+
+```bash
+cd server
+python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
+ant auth login        # or set ANTHROPIC_API_KEY
+.venv/bin/uvicorn app:app --port 8787
+```
+
+Node.js must be on the PATH (or set `NODE_BIN`). Then set `window.LBM_ADVISOR.url` in config.js to the server's address, and `ALLOWED_ORIGINS` on the server to the app's address. Model and effort: `DESIGNER_MODEL` (default `claude-opus-5-5`), `DESIGNER_EFFORT` (default `medium`).
+
+Without an API key: `.venv/bin/python tests/run_fake.py` serves the same API with a scripted stand-in for Claude (no cost), and `.venv/bin/python -m pytest` runs the server tests.
+
+---
+
+# The older desk advisor (/api/chat)
+
 
 Parents can start by chatting: "my 8-year-old loves drawing". The guide gets to know the child, suggests a make from the catalog, shapes it with the parent (size, slope, build level, finish), and then helps them make it with people near them, in this order (see [ecosystem.md](ecosystem.md)):
 

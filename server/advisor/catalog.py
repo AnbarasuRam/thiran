@@ -8,7 +8,7 @@ chat learns about it. Prices must match PRICES in index.html (tests/test_catalog
 PRICES = {
     "kit": {"flat": 2400, "slope": 2900, "both": 3400},
     "ease": {"cut": 0, "mark": -600},
-    "print": 250,
+    "print": 0,  # plans and templates are free for now
     "manual": {"pdf": 0, "box": 150},
     "sib": 250,
     "wax": 80,

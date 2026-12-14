@@ -691,6 +691,7 @@ nav.tabs svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1
 <script src="sim-ui.js"></script>
 <script src="maker-spec.js"></script>
 <script src="sim-course.js"></script>
+<script src="design-guard.js"></script>
 <script src="sim-agent.js"></script>
 <script src="design-talk.js"></script>
 <script src="build-pack.js"></script>
@@ -1216,6 +1217,7 @@ function cardHtml(c,i){
   <label class="f">Mobile number<input class="t" name="phone" inputmode="tel" autocomplete="tel"></label>
   <label class="f">Child's age<select class="t" name="age"><option>7–8 years</option><option selected>9–11 years</option></select></label>
   <p class="err" role="alert"></p><button class="btn" type="submit">Notify me</button></form>`}
+ if(c.type==='handoff')return `<div class="ccard"><b>Our team can help with this</b><p class="small" style="margin:0">${c.topic?`A ${esc(c.topic)} needs`:'This needs'} people who can look at it with you. Tell us about it, or come and see us at the farm near Annur.</p><div class="cbtns"><a class="btn sm" href="#contact">Talk to our team</a></div></div>`;
  if(c.type==='ask')return `<div class="ccard"><b>${esc(c.question)}</b><div class="cbtns">${c.options.map(o=>`<button type="button" class="chip" data-say="${esc(o)}"${c.old?' disabled':''}>${esc(o)}</button>`).join('')}</div></div>`;
  if(c.type==='s3d'){const latest=i===lastS3d();
   return `<div class="ccard s3d"><b>${esc(c.name||'Your design')}</b><canvas data-s3d="${i}" width="640" height="480" aria-label="3D view of ${esc(c.name||'the design')}"></canvas>
@@ -1241,9 +1243,10 @@ function cardHtml(c,i){
 function renderChat(){
  const empty=!chatLog.length;
  const live=LIVE();
- $('cintro').textContent=live==='kit'?'Tell the guide what to build or change: it adds and shapes the pieces in the picture above.':live==='talk'?'Say what to build or change, by typing or with the mic. The picture above changes as you talk.':'Tell the guide your idea. It designs it with you and makes the spec to build it.';
+ $('cintro').textContent=live==='server'?'Tell the guide what to build or change, by typing or with the mic. It shapes the design in the picture above and tests it as it goes.':live==='kit'?'Tell the guide what to build or change: it adds and shapes the pieces in the picture above.':live==='talk'?'Say what to build or change, by typing or with the mic. The picture above changes as you talk.':'Tell the guide your idea. It designs it with you and makes the spec to build it.';
  $('cin').placeholder='Say or type your idea';
- let h=live==='talk'?`<div class="bub bot">Hello! What would you like to build? Pick a ready design above, or tell me your idea: "a coop for my hens", "a bookshelf for the corner". Then tell me what to change, and make the spec when it looks right.</div>`
+ let h=live==='server'?`<div class="bub bot">Hello! What would you like to build? Pick a ready design above, or tell me your idea: "a coop for my hens", "a bookshelf with a door". I'll design it with you, test that it holds, and make the spec when it's ready.</div>`
+ :live==='talk'?`<div class="bub bot">Hello! What would you like to build? Pick a ready design above, or tell me your idea: "a coop for my hens", "a bookshelf for the corner". Then tell me what to change, and make the spec when it looks right.</div>`
  :live==='kit'?`<div class="bub bot">Hello! What would you like to build? Pick a design to start from, or tell me your idea. We'll shape it together in 3D: what it stands on, what steadies it, how the pieces join. I'll test it as we go, and whenever you're ready, you'll get a maker spec: every material, tool and step to build it, with a build video. Then we arrange a maker near you, or send you everything as one kit.</div>`
  :`<div class="bub bot">Hello! What's your idea? Tell me what you'd like to build, where it goes and who uses it. I'll design it with you, test that it holds, and make the spec to build it, with a maker we arrange or by yourself.</div>`;
  if(!live)h+=`<p class="small" style="justify-self:center;margin:4px 0 0">Example conversation</p>
@@ -1253,7 +1256,7 @@ function renderChat(){
  chatLog.forEach((m,mi)=>{if(m.text)h+=`<div class="bub ${m.who}">${say(m.text)}</div>`;(m.cards||[]).forEach((c,ci)=>h+=cardHtml(c.type==='ask'&&(mi<chatLog.length-1||chatBusy)?{...c,old:1}:c,mi+':'+ci))});
  if(chatBusy&&live==='kit')h+=`<div class="bub bot"><span class="kprog" id="kprog">${esc(kitProgress||'Thinking…')}</span> <span id="kstream">${esc(kitStream)}</span> <button type="button" class="lnk" id="kstop">Stop</button></div>`;
  else if(chatBusy)h+=`<div class="bub bot typing" aria-label="Thinking"><i></i><i></i><i></i></div>`;
- if(empty&&live)h+=`<div class="cbtns">${(live==='talk'?TALK_STARTERS:live==='kit'?KIT_STARTERS:STARTERS).map(s=>`<button type="button" class="chip" data-say="${esc(s)}">${esc(s)}</button>`).join('')}</div>`;
+ if(empty&&live)h+=`<div class="cbtns">${(live==='talk'||live==='server'?TALK_STARTERS:live==='kit'?KIT_STARTERS:STARTERS).map(s=>`<button type="button" class="chip" data-say="${esc(s)}">${esc(s)}</button>`).join('')}</div>`;
  $('clog').innerHTML=h;$('cin').disabled=!live||chatBusy;$('csend').disabled=!live||chatBusy;
  $('clog').querySelectorAll('canvas[data-s3d]').forEach(cv=>{const c=cardAt(cv.dataset.s3d);if(c&&c.design&&window.SimUI)try{SimUI.renderTo(cv,SimEngine.load(c.design),{dark:isDark()})}catch(e){}});
  renderDesStrip();
@@ -1397,20 +1400,35 @@ async function shareSpec(btn){
  try{await navigator.clipboard.writeText(text);btn.textContent='Copied';return}catch(e){}
  const ta=btn.closest('.kspec').querySelector('.kcopy');ta.hidden=false;ta.value=text;ta.focus();ta.select();btn.textContent='Copy the text below';
 }
+// Guardrails before any guide sees it (design-guard.js); the server runs the same check.
+function guardChat(text){
+ const g=window.DesignGuard&&LIVE()!=='server'?DesignGuard.checkRequest(text):null;if(!g)return false;
+ const cards=[];if(g.options)cards.push({type:'ask',question:'What would you like to do?',options:g.options});if(g.block!=='long')cards.push({type:'handoff',topic:g.topic||''});
+ chatLog.push({who:'me',text},{who:'bot',text:g.reply,cards});chatScroll=true;saveChat();renderChat();return true;
+}
 async function sendChat(text){
  text=text.trim();if(!text||chatBusy||!LIVE())return;
+ if(guardChat(text))return;
+ if(LIVE()==='server')return sendServer(text);
  if(LIVE()==='talk')return sendTalk(text);
  if(LIVE()==='kit')return SA&&window.SimUI?sendSim(text):sendKit(text);
+}
+// The design guide on our server (server/designer: LangGraph + Claude + the 3D engine, with guardrails).
+async function sendServer(text){
  chatLog.push({who:'me',text});chatBusy=true;saveChat();renderChat();
- const events=chatEvents.slice(0,5);
  try{
-  const r=await fetch(ADVISOR+'/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({thread_id:thread,message:text,events})});
+  const r=await fetch(ADVISOR+'/api/design',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({thread_id:thread,message:text,design:window.SimUI?SimUI.current():null})});
   const j=await r.json().catch(()=>({}));
-  if(!r.ok)throw new Error(j.detail||'');
-  chatEvents=chatEvents.slice(events.length);
+  if(!r.ok)throw Object.assign(new Error(typeof j.detail==='string'?j.detail:''),{status:r.status});
+  if(j.design&&window.SimUI)SimUI.setDesign(j.design,{fit:1,test:1});
   chatLog.push({who:'bot',text:j.reply||'',cards:j.cards||[]});
- }catch(err){chatLog.push({who:'bot err',text:(err.message||NET_ERR)+' Tap send to try again.'});$('cin').value=text}
- chatBusy=false;saveChat();renderChat();
+ }catch(err){
+  if(!err.status&&DT&&window.SimUI){  // the guide can't be reached: do what the app can on its own
+   const t=DT.talk(SimUI.current(),text);if(t.design)SimUI.setDesign(t.design,{fit:1,test:1});
+   chatLog.push({who:'bot',text:"The guide can't be reached just now, so I've done what I can here. "+t.reply});if(t.go)location.hash=t.go;
+  }else{chatLog.push({who:'bot err',text:(err.message||NET_ERR)+' Tap send to try again.'});$('cin').value=text}
+ }
+ chatBusy=false;chatScroll=true;saveChat();renderChat();renderPicks();
 }
 const cardAt=k=>{const[m,c]=k.split(':').map(Number);return chatLog[m]&&chatLog[m].cards[c]};
 $('clog').addEventListener('click',e=>{
@@ -1418,7 +1436,7 @@ $('clog').addEventListener('click',e=>{
  const cp=e.target.closest('[data-copy]');if(cp){shareSpec(cp);return}
  const uv=e.target.closest('[data-usev]');if(uv){const c=cardAt(uv.dataset.usev);if(c&&c.design&&window.SimUI){SimUI.setDesign(c.design,{fit:1});location.hash='sim'}return}
  const sm=e.target.closest('[data-sim]');if(sm){const c=cardAt(sm.dataset.sim);if(c&&window.SimUI){location.hash='sim';setTimeout(()=>SimUI.open(SimEngine.fromKit(c.state)),0)}return}
- const b=e.target.closest('[data-say]');if(b&&!b.disabled){sendChat(b.dataset.say);return}
+ const b=e.target.closest('[data-say]');if(b&&!b.disabled){if(/^talk to our team$/i.test(b.dataset.say)){location.hash='contact';return}sendChat(b.dataset.say);return}
  if(e.target.closest('[data-ev=plan]')){chatEvents.push({type:'plan_opened'});saveChat()}
 });
 $('clog').addEventListener('submit',async e=>{
