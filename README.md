@@ -1,5 +1,7 @@
 # Thiran — Learning by Making
 
+**Bring out the maker in you.** Building software is a commodity now; the future belongs to people who can build in the physical world: a coop for your hens, a bed to grow your food, a shelf for your home. A maker first designs, then builds, and we bring that out in everyone, piece by piece.
+
 **Have an idea? Let's build it.** Everybody has ideas; the hard part is everything in between: what exactly to make, which materials, which process, who can help. Learning by Making bridges the gap between an idea and a built thing.
 
 1. **Bring your idea:** tell the guide, or start from a ready design.

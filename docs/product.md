@@ -19,9 +19,9 @@ A mobile-first web app, built as one self-contained file: [`index.html`](../inde
 
 The Home screen has these sections, in order (idea → spec → build):
 
-1. **Hero:** "Have an idea?" / "Let's build it.", the animated blueprint drawing, one line (everybody has ideas; we turn yours into a spec, then you build it with the makers in your community, or become the maker yourself), and two buttons: Start with your idea, Find makers near you.
-2. **Most ideas stop at the questions:** how big, will it hold, what to buy, who cuts it; five chips.
-3. **From idea to built:** the flow chart. 1 Bring your idea (ready designs: writing desk, book shelf, or your own idea for the guide) → 2 Build the spec with us → 3 Build it with your community, or become the maker; or order the materials and process from us (cut and drilled, marked, plans and templates) → 4 Build it, and be done.
+1. **Hero:** "You have the idea. Who makes it real?" / "Bring out the maker in you.", the animated blueprint drawing, one line (a coop for your hens, a bed to grow your food, a shelf for your home; we help you design and build it, piece by piece, with the makers in your community, until you're the maker), and two buttons: Start with your idea, Find makers near you.
+2. **The future belongs to people who can build:** software is easy now; the real thing is still hard. Four idea buttons (a coop for my hens, a bed to grow food, a shelf for my home, a desk to build with my child) open the guide with the idea typed in.
+3. **Piece by piece, the maker in you:** 1 Bring your idea (ready designs or the guide) → 2 Design it, like a maker → 3 Build it, beside a maker; or order the materials and process from us → 4 Build the next one yourself.
 4. **Meet the makers near you:** near you, our team, our farm; buttons to find makers, join as a maker, or contact us.
 5. **Knowledge that stays in the neighbourhood:** small, close communities; Start with your idea.
 

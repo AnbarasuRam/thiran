@@ -6,7 +6,11 @@ Every product and business idea, newest first, with where it stands. When an ide
 
 ## The central idea
 
-> **We bridge the gap between an idea and a built thing.**
+> **Bring out the maker in everyone, systematically, piece by piece.**
+>
+> Building software is a commodity now. The natural next step is what gets built in the real world: a coop for your hens, a bed to grow your food, a shelf for your home. The future belongs to people who can build in the physical world. You have the idea; who makes it alive? A maker first designs, then builds. We help you do both, one piece at a time, until you are the maker in your own craft.
+>
+> **How: we bridge the gap between an idea and a built thing.**
 >
 > Everybody has ideas. What stops them is everything between the idea and the object: what exactly to make, what it takes, which materials, which process, who can help. We turn your idea into a spec, and help you build it, with the makers in your community or by becoming the maker yourself.
 >
@@ -17,7 +21,7 @@ Every product and business idea, newest first, with where it stands. When an ide
 >
 > The design tool and the spec builder exist for this. Learning (and families making with children) is one powerful use, not the problem we are solving; we are not selling a school kit.
 
-*Adopted 14 December 2026. It supersedes "an ecosystem for learning, rooted in local communities" (13 December), whose local-first, community order of making it carries over.*
+*The maker-in-you idea added 14 December 2026 (evening) as the grand idea; idea → spec → build is how we do it. Adopted 14 December 2026. It supersedes "an ecosystem for learning, rooted in local communities" (13 December), whose local-first, community order of making it carries over.*
 
 Design: [ecosystem.md](ecosystem.md).
 
@@ -25,6 +29,7 @@ Design: [ecosystem.md](ecosystem.md).
 
 | Idea | Status | Notes |
 | --- | --- | --- |
+| **The maker inside every one of us, brought out piece by piece** | Central | Software is a commodity now; the natural extension is building in the real world. Everyone has ideas (a hen coop, growing food, something for the home) but who makes them alive? We all want to become makers in our own craft. A maker first designs, then builds, and we bring that out systematically, piece by piece. The future belongs to people who can build in the physical world. Home page rebuilt around it: "Bring out the maker in you", "The future belongs to people who can build", idea chips (hen coop, raised bed, shelf, desk) that open the guide with the idea typed in, and a piece-by-piece flow ending in "Build the next one yourself". |
 | **Keep it simple: three tabs** | Built | Home (what we do) · **Idea → Spec → Maker** in the middle · **Who we are** on the right. The middle tab's icon is a bulb → a spec sheet → a maker, with arrows, and inside it the same three steps lead the way. The Idea step joins the conversation and the design in one place: the 3D workbench on top, the guide's conversation under it, and its message box pinned at the bottom of the screen; both work on the same design. Spec is the maker spec; Maker is sending it to a maker near you. Who we are says who we are (a small team in Coimbatore with a farm near Annur), then contact and the farm, then finding and joining makers. The separate Build tab and the writing desk configurator left the tabs (their old links still open). |
 | **Plans and templates are free for now** | Adopted | Level 3 (the full-size printed plan and templates, you cut and fix) costs nothing initially. The suggested price for it is ₹0 and the app and guide say "free for now". |
 | **A child's age is optional** | Built | Sign-up forms ask for a child's age only as an option ("Prefer not to say" is the default, and "No child, it's for me" is a choice). The guide still asks height, never age. Farm visits can have no children coming. |

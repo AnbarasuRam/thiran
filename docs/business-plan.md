@@ -1,5 +1,7 @@
 # Business plan
 
+**The grand idea: bring out the maker inside every one of us, systematically, piece by piece.** Building software is a commodity now; the natural extension is what gets built in the real world, and the future belongs to people who can build there: grow their food, make things for their home, a coop for their hens. A maker first designs, then builds.
+
 Learning by Making bridges the gap between an idea and a built thing. Everybody has ideas; few know how to turn one into something real: the exact design, whether it will hold, which materials and how much, which process, and who can help. We turn the idea into a complete **maker spec**, and people build it with the makers in their community, build it themselves, or order the materials and process from us.
 
 > **The central idea (adopted 14 December 2026): idea → spec → build.**
