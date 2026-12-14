@@ -99,6 +99,10 @@
   const RODN = 16;
   function surfaces(p) {
     const out = [], { L, W, T } = p;
+    if ((S.MATERIALS[p.material] || {}).mesh) {  // wire mesh: one see-through sheet, drawn from either side
+      const mid = [L / 2, T / 2, W / 2];
+      return [{ pts: [[0, T, 0], [L, T, 0], [L, T, W], [0, T, W]], f: 'top', inside: mid, mesh: true }, { pts: [[0, 0, 0], [L, 0, 0], [L, 0, W], [0, 0, W]], f: 'bottom', inside: mid, mesh: true }];
+    }
     if (p.shape === 'rod') {
       // A cylinder, carved: within a slot its round outline is cut flat (clipped to what's left).
       const r = W / 2, ang = i => (i - 0.5) / RODN * Math.PI * 2 + Math.PI / 2, C = G.cells(p);
@@ -196,6 +200,7 @@
     // Shadows on the floor.
     ctx.fillStyle = dark ? 'rgba(0,0,0,.35)' : 'rgba(60,40,20,.10)';
     for (const p of d.pieces) {
+      if ((S.MATERIALS[p.material] || {}).mesh) continue;  // light passes through mesh
       const hull = hull2(G.verts(p).map(v => proj([v[0], 0, v[2]])).map(q => [q[0], q[1]]));
       if (hull.length > 2) { poly(hull); ctx.fill(); }
     }
@@ -215,7 +220,7 @@
         const toCam = cam.ortho ? [0, 0, 1] : subv([0, 0, cam.dist], fc);
         if (dotv(n, toCam) <= 0) continue;
         const shade = 0.55 + 0.45 * Math.max(0, dotv(n, light)), endGrain = sf.f === 'start' || sf.f === 'end';
-        faces.push({ p, sf, depth: -fc[2], pts: q.map(screen), color: rgb(base, shade * (endGrain ? 0.84 : 1)), R, grain: !endGrain && u == null && !sf.round && sf.f !== 'side', smooth, moving: mv.has(p.id) });
+        faces.push({ p, sf, depth: -fc[2], pts: q.map(screen), color: rgb(base, shade * (endGrain ? 0.84 : 1)), R, grain: !endGrain && u == null && !sf.round && !sf.mesh && sf.f !== 'side', smooth, moving: mv.has(p.id) });
       }
     }
     faces.sort((a, b2) => b2.depth - a.depth);
@@ -223,7 +228,15 @@
     const selC = dark ? '#ffb45e' : '#c25e00', snapC = dark ? '#8ab4ff' : '#1e5aa8';
     for (const f of faces) {
       poly(f.pts);
-      ctx.fillStyle = f.color; ctx.fill();
+      if (f.sf.mesh) {  // a faint sheet, and the wires across it
+        ctx.save(); ctx.globalAlpha = 0.16; ctx.fillStyle = f.color; ctx.fill(); ctx.restore();
+        const m = S.MATERIALS[f.p.material], y = f.sf.pts[0][1], P2 = v => proj(G.toWorld(f.p, f.R, v));
+        const sx = Math.max(m.hole, f.p.L / 48), sz = Math.max(m.hole, f.p.W / 48);
+        ctx.strokeStyle = dark ? 'rgba(200,210,220,.55)' : 'rgba(80,90,100,.6)'; ctx.lineWidth = 0.8 * px; ctx.beginPath();
+        for (let x = sx; x < f.p.L - 1; x += sx) { const a = P2([x, y, 0]), b2 = P2([x, y, f.p.W]); ctx.moveTo(a[0], a[1]); ctx.lineTo(b2[0], b2[1]); }
+        for (let z = sz; z < f.p.W - 1; z += sz) { const a = P2([0, y, z]), b2 = P2([f.p.L, y, z]); ctx.moveTo(a[0], a[1]); ctx.lineTo(b2[0], b2[1]); }
+        ctx.stroke();
+      } else { ctx.fillStyle = f.color; ctx.fill(); }
       if (f.grain) {  // a few grain lines along the length
         ctx.save(); ctx.clip(); ctx.strokeStyle = 'rgba(90,55,25,.13)'; ctx.lineWidth = 1 * px;
         const [a, b2, c, e] = f.pts;
@@ -544,7 +557,7 @@
       ${field('Name', `<input class="t" data-a="name" value="${esc(add.name)}" maxlength="40">`)}
       ${field('Shape', `<div class="simseg">${Object.entries(S.SHAPES).map(([k, n]) => `<button type="button" class="chip" data-a="shape" data-v="${k}" aria-pressed="${add.shape === k}">${esc(n)}</button>`).join('')}</div>`)}
       ${field('Timber', `<select class="t" data-a="stock">${opts(S.STOCK.filter(x => (x.shape === 'rod') === (add.shape === 'rod')).map(x => [x.id, x.n]).concat([['custom', 'Custom size']]), add.stock)}</select>`)}
-      ${field('Wood', `<select class="t" data-a="material">${opts(MATS(), add.material)}</select>`)}
+      ${field('Material', `<select class="t" data-a="material">${opts(MATS(), add.material)}</select>`)}
       ${add.shape === 'rod' ? `<div class="simrow2">${field('Length', `<input class="t" type="number" inputmode="decimal" data-a="L" value="${add.L}">`, 'mm')}${field('Diameter', `<input class="t" type="number" inputmode="decimal" data-a="W" value="${add.W}">`, 'mm')}</div>`
         : `<div class="simrow3">${field('Length', `<input class="t" type="number" inputmode="decimal" data-a="L" value="${add.L}">`, 'mm')}${field('Width', `<input class="t" type="number" inputmode="decimal" data-a="W" value="${add.W}">`, 'mm')}${field('Thickness', `<input class="t" type="number" inputmode="decimal" data-a="T" value="${add.T}">`, 'mm')}</div>`}
       ${add.shape === 'curve' ? field('Curve', `<input class="t" type="number" inputmode="decimal" data-a="rise" value="${add.rise}">`, 'mm the middle sits off a straight line (minus curves the other way)') : ''}
@@ -602,7 +615,7 @@
     } else if (p) {
       const js = d.joints.filter(j => j.a === p.id || j.b === p.id);
       h = `<div class="simhead"><input class="t simname" data-k="name" value="${esc(p.name)}" maxlength="40" aria-label="Piece name"><button type="button" class="chip" data-act="deselect">All pieces</button></div>
-      <div class="simrow2">${field('Wood', `<select class="t" data-k="material">${opts(MATS(), p.material)}</select>`)}${field('Timber', `<select class="t" data-k="stock"><option value="">Pick a size…</option>${opts(S.STOCK.map(s => [s.id, s.n]), '')}</select>`)}</div>
+      <div class="simrow2">${field('Material', `<select class="t" data-k="material">${opts(MATS(), p.material)}</select>`)}${field('Timber', `<select class="t" data-k="stock"><option value="">Pick a size…</option>${opts(S.STOCK.map(s => [s.id, s.n]), '')}</select>`)}</div>
       ${field('Shape', `<div class="simseg">${Object.entries(S.SHAPES).map(([k, n]) => `<button type="button" class="chip" data-k="shape" data-v="${k}" aria-pressed="${p.shape === k}">${esc(n)}</button>`).join('')}</div>`)}
       ${field('Length', num('L', p.L, 10), inch(p.L))}${p.shape === 'rod' ? field('Diameter', num('W', p.W, 1), inch(p.W)) : field('Width', num('W', p.W, 5), inch(p.W)) + field('Thickness', num('T', p.T, 1), inch(p.T))}
       ${p.shape === 'curve' ? field('Curve', num('rise', p.rise, 5), `the middle sits this far off a straight line · arc radius ${r0(G.arcR(p))} mm`) + field('How it is made', `<div class="simseg"><button type="button" class="chip" data-k="bent" data-v="0" aria-pressed="${!p.bent}">Cut from a wide board</button><button type="button" class="chip" data-k="bent" data-v="1" aria-pressed="${!!p.bent}">Steam-bent</button></div>`) : ''}

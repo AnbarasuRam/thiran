@@ -85,9 +85,10 @@
     });
 
     // ---- Timber: what to buy, by section ----
-    const solid = {}, sheets = {}, rods = {};
+    const solid = {}, sheets = {}, rods = {}, meshes = {};
     for (const p of P) {
       const m = M[p.material], sheet = !!m.nobend;
+      if (m.mesh) { const k = p.material; (meshes[k] = meshes[k] || { m, area: 0, n: 0, names: [], wide: 0 }); const x = meshes[k]; x.area += (p.L + 50) * (p.W + 50); x.n++; x.names.push(p.name); x.wide = Math.max(x.wide, Math.min(p.L, p.W) + 50); continue; }
       let L = p.L, W = p.W, T = p.T, how = '';
       if (p.shape === 'curve' && p.bent) { L = r0(G.arcLen(p) + 100); how = 'steam-bent strip'; }
       else if (p.shape === 'curve') { W = r0(p.W + Math.abs(p.rise)); how = 'curve cut from it'; }
@@ -119,12 +120,18 @@
       else if (j.type === 'bolt') { const L = up(Math.min(a.T, a.W) + Math.min(b.T, b.W) + 15, 5); add(`Carriage bolts, M${j.size} × ${L} mm, with a nut and two washers each`, j.count, where); }
       else if (j.type === 'hinge') { add(`Butt hinges, ${j.size} mm, with their screws (No.6 × 16 mm)`, j.count, where); }
       else if (j.type === 'slide') { add(`Drawer runners (telescopic), ${up(j.size, 50)} mm, a pair, with screws`, 1, where, 'pair'); }
+      else if (j.type === 'staple') add(`Galvanised fencing staples (U-nails), ${j.size} mm`, j.count, where);
       else if (j.type === 'glue' || j.type === 'housing' || j.type === 'mortise') glueJoints++;
     }
-    const hardware = Object.values(hw).map(h => ({ what: h.what, qty: h.unit === 'pair' ? `${h.n} pair${h.n > 1 ? 's' : ''}` : `${spare(h.n)} (${h.n} + spares)`, for: h.for.size > 3 ? `${h.for.size} joints, like ${[...h.for][0]}` : [...h.for].join('; '), by: supplier('hardware') }));
+    // Wire mesh is sold by the roll, in standard widths (900 mm, 1200 mm); buy the length that covers every panel.
+    const meshBuy = Object.values(meshes).map(x => {
+      const rollW = x.wide <= 900 ? 900 : 1200, len = Math.ceil(x.area * 1.1 / rollW / 100) / 10;
+      return { what: `${x.m.n}, a roll ${rollW} mm wide`, qty: `${len.toFixed(1)} m of roll (about ${(x.area / 1e6).toFixed(1)} m² with folds)`, for: `${x.n} panel${x.n > 1 ? 's' : ''}: ${x.names.join(', ')}`, by: supplier('hardware') };
+    });
+    const hardware = meshBuy.concat(Object.values(hw).map(h => ({ what: h.what, qty: h.unit === 'pair' ? `${h.n} pair${h.n > 1 ? 's' : ''}` : `${spare(h.n)} (${h.n} + spares)`, for: h.for.size > 3 ? `${h.for.size} joints, like ${[...h.for][0]}` : [...h.for].join('; '), by: supplier('hardware') })));
 
     // ---- Glue, sanding and finish, from the joints and the surface ----
-    const area = P.reduce((s, p) => s + 2 * (p.L * p.W + p.L * p.T + p.W * p.T), 0) / 1e6;  // m²
+    const area = P.filter(p => !M[p.material].mesh).reduce((s, p) => s + 2 * (p.L * p.W + p.L * p.T + p.W * p.T), 0) / 1e6;  // m² of wood
     const finish = [];
     if (glueJoints) finish.push({ what: 'Wood glue (PVA, white), non-toxic', qty: `${Math.max(50, up(glueJoints * 6, 25))} ml`, for: `${glueJoints} glued joint${glueJoints > 1 ? 's' : ''}`, by: supplier('hardware') });
     const sheetsOf = r => Math.max(1, Math.ceil(area / r));
@@ -153,6 +160,8 @@
     if (types.has('screw') || types.has('hinge') || types.has('slide')) child.push('Screwdriver to fit the screws (No.2 cross-head)');
     if (types.has('nail') || types.has('dowel')) child.push('Small hammer (8 oz) or a wooden mallet');
     if (types.has('bolt')) child.push('Spanner to fit the nuts');
+    const hasMesh = Object.keys(meshes).length > 0;
+    if (types.has('staple') && !types.has('nail') && !types.has('dowel')) child.push('Claw hammer for the staples');
     const clamps = glueJoints ? Math.max(2, Math.min(4, glueJoints)) : 0;
     const adult = [];
     if (home) {
@@ -162,6 +171,7 @@
       if (P.some(p => p.shape === 'curve' && !p.bent)) adult.push('Coping saw or jigsaw for the curves, and a thin batten to draw them');
       if (P.some(p => p.bent)) adult.push('A steamer (a pipe and a kettle) and clamps, for the bent pieces');
     }
+    if (hasMesh) adult.push('Tin snips (aviation snips) or wire cutters, and pliers to fold and bend the cut ends');
     const tools = [
       ...(clamps ? [{ what: 'Quick clamps', qty: `${clamps}`, for: 'holding glued joints', by: o.tools === 'own' ? 'you' : 'maker' }] : []),
       ...child.map(t => ({ what: t, qty: o.tools === 'kit' ? `${N}` : '1', for: kids ? 'the children' : 'building', by: o.tools === 'kit' ? 'maker' : o.tools === 'maker' ? 'maker (at the workshop)' : 'you' })),
@@ -171,6 +181,7 @@
       { what: 'Safety glasses', qty: `${N + (kids ? 1 : 0)}`, for: 'everyone, while hammering, drilling or sanding', by: o.tools === 'own' ? 'you' : 'maker' },
       { what: 'Dust masks', qty: `${(N + (kids ? 1 : 0)) * 2}`, for: 'while sanding', by: o.tools === 'own' ? 'you' : 'maker' },
       { what: 'A small first-aid kit (plasters, antiseptic)', qty: '1', for: 'splinters and scrapes', by: o.tools === 'own' ? 'you' : 'maker' },
+      ...(hasMesh ? [{ what: 'Thick work gloves (leather or cut-resistant)', qty: `${N + (kids ? 1 : 0)}`, for: 'handling wire mesh: its cut ends are sharp', by: o.tools === 'own' ? 'you' : 'maker' }] : []),
     ];
 
     // ---- Learning materials ----
@@ -200,6 +211,7 @@
         if (bendN) prep.push({ task: `Steam-bend ${bendN} piece${bendN > 1 ? 's' : ''} over the former; leave a day to dry`, who: 'maker', min: bendN * mins.bend });
         if (notchN) prep.push({ task: `Cut ${notchN} slot${notchN > 1 ? 's' : ''}: test each against the piece that goes in (the fit rule: snug, not forced)`, who: 'maker', min: notchN * mins.notch });
         if (holeN) prep.push({ task: `Drill ${holeN} hole${holeN > 1 ? 's' : ''} (pilot holes countersunk)`, who: 'maker', min: holeN * mins.hole });
+        if (hasMesh) { const n = Object.values(meshes).reduce((a, x) => a + x.n, 0); prep.push({ task: `Cut ${n} wire mesh panel${n > 1 ? 's' : ''} with tin snips, 25 mm bigger on each side, and roll them for carrying`, who: 'maker', min: n * 8 }); }
         prep.push({ task: 'Take the sharp corners off every edge (a light pass with 80 grit)', who: 'maker', min: Math.max(5, cutN) });
         prep.push({ task: 'Dry-fit the whole build without glue or screws, then take it apart', who: 'maker', min: Math.max(10, cutN * 2) });
       }
@@ -208,8 +220,16 @@
     if (o.hardware || o.finish) prep.push({ task: `Count the ${[o.hardware && 'hardware and glue', o.finish && 'sandpaper and finish'].filter(Boolean).join(', ')} into the bag, with a few spares`, who: 'maker', min: 10 });
     if (o.learning === 'print' && o.level !== 'print') prep.push({ task: 'Print the maker spec, step cards, measuring sheet and templates at 100%', who: 'maker', min: 10 });
     const jMin = { screw: 1.5, nail: 1, dowel: 4, bolt: 4, glue: 4, housing: 5, mortise: 5, hinge: 10, slide: 15 };
-    const stepMin = spec.steps.map(s => {
-      const js = d.joints.filter(j => s.ids.includes(j.a) || s.ids.includes(j.b));
+    // The joints made in each step: those whose two pieces are both in place by then, and not made before.
+    const placedB = new Set(), madeB = new Set();
+    const stepJ = spec.steps.map(s => {
+      s.ids.forEach(id => placedB.add(id));
+      const js = d.joints.filter(j => !madeB.has(j.id) && placedB.has(j.a) && placedB.has(j.b));
+      js.forEach(j => madeB.add(j.id));
+      return js;
+    });
+    const stepMin = spec.steps.map((s, i) => {
+      const js = stepJ[i];
       return Math.max(10, 5 + s.ids.length * 2 + js.reduce((m, j) => m + (jMin[j.type] || 4) * (j.type === 'screw' || j.type === 'nail' ? Math.min(j.count, 4) : 1), 0));
     });
     const sessions = [];
@@ -248,10 +268,11 @@
       slanting: 'Measure the angle at each end of the slope. What do the two angles add up to?',
       curve: 'Rock it gently. Where does it come to rest, and why there?',
       moving: 'Open and close it. What turns or slides, and what stays still?',
+      mesh: 'Push the mesh gently. Does it hold the frame up, or does the frame hold it? What gets through the holes, and what can\'t?',
     };
     const WORDS = {
       standing: ['standing line', 'load path'], sleeping: ['sleeping line', 'brace'], slanting: ['slanting line', 'angle', 'complementary angles'],
-      curve: ['curve', 'radius'], moving: ['hinge', 'runner'],
+      curve: ['curve', 'radius'], moving: ['hinge', 'runner'], mesh: ['wire mesh', 'enclosure'], staple: ['staple'],
       screw: ['pilot hole', 'countersink'], nail: ['nail'], dowel: ['dowel'], glue: ['glue line'], housing: ['internal joint', 'fit rule'], mortise: ['mortise', 'fit rule'], bolt: ['bolt', 'washer'],
     };
     const GLOSS = {
@@ -263,11 +284,12 @@
       'glue line': 'the thin layer of glue between two pieces', 'internal joint': 'one piece gives up part of itself to let the other in', 'fit rule': 'a slot is exactly as big as what goes into it: no more, no less',
       mortise: 'a hole cut for another piece to fit into', bolt: 'a rod with a thread and a nut that clamps pieces together', washer: 'a flat ring that spreads the pressure of a nut',
       'external joint': 'pieces held together from outside, by screws, nails or bolts',
+      'wire mesh': 'a net of thin steel wires, welded or twisted, that keeps animals in and out', enclosure: 'a space closed in on every side, with air and light passing through', staple: 'a U-shaped nail that holds a wire against wood',
     };
     const used = new Set();
     const cards = spec.steps.map((s, i) => {
       const kind = s.title.startsWith('Fit the moving') ? 'moving' : lineOf[s.ids[0]].kind;
-      const js = d.joints.filter(j => s.ids.includes(j.a) || s.ids.includes(j.b));
+      const js = stepJ[i];
       const words = [...new Set([...(WORDS[kind] || []), ...js.flatMap(j => WORDS[j.type] || [])])].slice(0, 4);
       words.forEach(w => used.add(w));
       const child = [], adultDo = [];
@@ -275,11 +297,12 @@
       if (js.some(j => j.type === 'nail')) { child.push('tap in the nails'); adultDo.push('start each nail'); }
       if (js.some(j => ['housing', 'mortise', 'dowel', 'glue'].includes(j.type))) child.push('spread the glue and fit the pieces');
       if (js.some(j => j.type === 'hinge' || j.type === 'slide')) { child.push('hold the moving part square'); adultDo.push('line it up and start the screws'); }
+      if (js.some(j => j.type === 'staple')) { child.push('hold the mesh tight against the frame, wearing gloves'); adultDo.push('hammer in the staples and bend the cut ends inward'); }
       if (!child.length) child.push('place the pieces');
       return {
         n: i + 1, title: s.title, pieces: s.ids.map(id => pieces.find(x => x.id === id).n), why: s.why, mins: up(stepMin[i], 5),
         child: kids ? `Children: ${child.join(', ')}.` : `You: ${[...adultDo, ...child].join(', ')}.`, adult: kids ? (adultDo.length ? `The adult: ${adultDo.join(', ')}.` : 'The adult: hold and help.') : '',
-        words, ask: ASK[kind], askLabel: kids ? 'Ask' : 'Think about it', check: kind === 'standing' ? 'Check it stands straight with the try square.' : kind === 'moving' ? 'Check it opens and closes smoothly.' : 'Check nothing wobbles.',
+        words, ask: ASK[kind], askLabel: kids ? 'Ask' : 'Think about it', check: kind === 'mesh' ? 'Check the mesh is tight and no sharp wire sticks out.' : kind === 'standing' ? 'Check it stands straight with the try square.' : kind === 'moving' ? 'Check it opens and closes smoothly.' : 'Check nothing wobbles.',
       };
     });
     ['internal joint', 'external joint', 'fit rule', 'load path'].forEach(w => { if (w === 'external joint' ? d.joints.some(j => ['screw', 'nail', 'bolt'].includes(j.type)) : w !== 'internal joint' || d.joints.some(j => j.type === 'housing' || j.type === 'mortise')) used.add(w); });

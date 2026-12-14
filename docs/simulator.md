@@ -98,9 +98,11 @@ Light enough to run on a phone with every change, but with real engineering behi
 
 ## Presets
 
-The Simulator opens on a gallery of designs to start from: a slanted writing desk, a small stool, a book shelf, a book stand, a cabinet with a door and a drawer, a toy box with a lid, and a rocking stool. **Presets** brings the gallery back at any time; your design is kept in Undo. The guide starts from the same presets.
+The Simulator opens on a gallery of designs to start from: a slanted writing desk, a small stool, a book shelf, a book stand, a cabinet with a door and a drawer, a toy box with a lid, a rocking stool, and a hen coop with wire mesh. **Presets** brings the gallery back at any time; your design is kept in Undo. The guide starts from the same presets.
 
 ## Shapes this round
+
+- **Wire mesh:** two mesh materials, welded wire mesh (galvanised, 25 mm squares) and chicken wire. A mesh piece is a thin panel (1–3 mm) with no holes or slots, drawn as see-through wire. It encloses (animals in, predators out, air and light through) but carries no load: the stress test skips it, never puts the test load on it, and doesn't count it as bracing, so the frame must stand and stay square on its own. It fixes to wood with **fencing staples**. In the spec it is bought by the roll (900 or 1200 mm wide, with 25 mm folds on every side), cut with tin snips, and comes with thick gloves and a sharp-ends warning; only an adult cuts mesh.
 
 - **Steam-bent curves:** a curve can be *cut from a wide board* or *steam-bent*. A bent curve needs only a strip as wide as the piece, keeps its long grain (so it is stronger than a cut curve, whose short grain is counted against it), and its cut list says how an adult steams and bends it over a former. MDF and plywood can't be bent; a bend tighter than about 25 × the wood's thickness is flagged; teak and sal bend with difficulty.
 - **Round holes for round rods:** a rod joined into a board with a housing or mortise gets a round hole as wide as the rod (the fit rule, for a circle), not a square mortise.

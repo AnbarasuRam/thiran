@@ -46,3 +46,7 @@ Print or save PDF prints the whole pack. The labels, templates, step cards and w
 - Checking that a printer really printed at 100% (the 100 mm bar is there for that).
 - Timber prices and shop availability: deliberately left out; the maker confirms with the family.
 - Choosing a particular maker from the directory when sending (the team introduces one by PIN code).
+
+## Wire mesh
+
+Mesh panels are bought by the roll, not as timber: the pack picks a 900 or 1200 mm wide roll that fits the widest panel plus 25 mm folds, and the length to cover every panel with 10% spare. Fencing staples come from the staple joints. Mesh adds tin snips and pliers (adult), a claw hammer for the staples, thick work gloves for everyone, a mesh-cutting task in the maker's preparation, and step cards that say who holds the mesh and who staples it.

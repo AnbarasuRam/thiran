@@ -25,7 +25,9 @@
     for (const j of dc.joints) if (j.motion) for (const p of S.movingGroup(dc, j)) moving.add(p.id);
 
     // The Maker Spec's primitives: what kind of line each piece is.
+    const mesh = p => !!S.MATERIALS[p.material].mesh;
     const kindOf = p => {
+      if (mesh(p)) return 'mesh';
       if (p.shape === 'curve') return 'curve';
       const dir = G.col(G.rot(p), 0), up = Math.abs(dir[1]);
       if (up > 0.95) return 'standing';
@@ -35,7 +37,7 @@
       if (p.shape !== 'rod' && t < 0.2 && w < 0.2) return 'standing';
       return 'sleeping';
     };
-    const KIND = { standing: 'standing line', sleeping: 'sleeping line', slanting: 'slanting line', curve: 'curve (slanting and sleeping lines knitted together)' };
+    const KIND = { standing: 'standing line', sleeping: 'sleeping line', slanting: 'slanting line', curve: 'curve (slanting and sleeping lines knitted together)', mesh: 'wire mesh (it encloses; it carries no load)' };
     const lines = P.map(p => ({ id: p.id, name: p.name, kind: kindOf(p), what: KIND[kindOf(p)] + (p.shape === 'rod' ? ', round' : ''), moves: moving.has(p.id) }));
     const kindById = Object.fromEntries(lines.map(l => [l.id, l.kind]));
 
@@ -56,6 +58,7 @@
         mortise: `${b.name} has ${cutTxt || 'a mortise'} that ${a.name} goes into: the fit rule, no more and no less. Fit it with glue.`,
         hinge: `${j.count} hinges, ${j.size} mm. ${a.name} swings open. Hold it square while the screws go in.`,
         slide: `A pair of drawer runners, ${j.size} mm. ${a.name} slides out, with everything fixed to it.`,
+        staple: `${j.count} fencing staples, ${j.size} mm. Pull the mesh tight, fold the extra 25 mm over the frame, and hammer a staple over a wire every 100 mm or so. Bend every cut end inward so no sharp wire sticks out.`,
       }[j.type];
       return { id: j.id, a: a.name, b: b.name, type: j.type, kind: MOVING[j.type] ? 'moving' : INTERNAL[j.type] ? 'internal' : 'external', how };
     }).filter(Boolean);
@@ -96,12 +99,13 @@
       g.ids.forEach(id => placed.add(id));
       const js = dc.joints.filter(j => !usedJ.has(j.id) && placed.has(j.a) && placed.has(j.b) && (g.ids.includes(j.a) || g.ids.includes(j.b)));
       js.forEach(j => usedJ.add(j.id));
-      const verb = moving.has(ps[0].id) ? 'Fit the moving part:' : kind === 'standing' ? (lv(ps[0]) === 0 ? 'Stand up' : 'Stand') : kind === 'slanting' ? 'Lay the slope:' : moving.has(ps[0].id) ? 'Fit the moving part:' : kind === 'curve' ? 'Set' : 'Lay';
+      const verb = moving.has(ps[0].id) ? 'Fit the moving part:' : kind === 'mesh' ? 'Staple on' : kind === 'standing' ? (lv(ps[0]) === 0 ? 'Stand up' : 'Stand') : kind === 'slanting' ? 'Lay the slope:' : moving.has(ps[0].id) ? 'Fit the moving part:' : kind === 'curve' ? 'Set' : 'Lay';
       const list = names.length > 2 ? `${names.length} pieces (${names.join(', ')})` : names.join(' and ');
       const why = kind === 'standing' && lv(ps[0]) === 0 ? 'Standing lines come first: they carry the load down to the ground.'
         : kind === 'sleeping' ? 'A sleeping line steadies the standing lines and spreads the load.'
           : kind === 'slanting' ? 'The slanting line meets the sleeping and standing lines to make the slope.'
-            : kind === 'curve' ? 'The curve is many slanting lines knitted together.' : '';
+            : kind === 'curve' ? 'The curve is many slanting lines knitted together.'
+              : kind === 'mesh' ? 'Wire mesh encloses the space: it keeps animals in and predators out, but carries no load, so the frame must stand without it.' : '';
       const joinTxt = js.map(j => { const x = joints.find(y => y.id === j.id); return `${x.a} → ${x.b}: ${x.how}`; });
       steps.push({ n: steps.length + 1, title: `${verb} ${list}`, ids: g.ids.slice(), why, joins: joinTxt });
     }
@@ -116,12 +120,14 @@
     if (types.has('hinge') || types.has('slide')) skills.push('Lining up a moving part so it opens smoothly');
     if (slopes.length) skills.push('Reading an angle: two angles that add up to 180°');
     if (P.some(p => p.shape === 'curve')) skills.push('Drawing a curve with a bent batten');
+    if (P.some(mesh)) skills.push('Cutting wire mesh and stapling it tight to a frame');
     skills.push('Checking it stands square, and testing it with a load');
     const tools = ['Pencil, ruler, try square', 'Sandpaper (120 and 240) on a block'];
     if (types.has('screw') || types.has('hinge') || types.has('slide')) tools.push('Screwdriver');
     if (types.has('nail')) tools.push('Small hammer');
     if (types.has('glue') || types.has('housing') || types.has('mortise') || types.has('dowel')) tools.push('Wood glue and two clamps');
     if (types.has('bolt')) tools.push('Spanner');
+    if (P.some(mesh)) tools.push('Tin snips or wire cutters, pliers, a hammer for the staples, and thick work gloves');
     tools.push('For the adult only: saw, drill and bits' + (ops.some(x => x.type === 'notch') ? ', chisel' : '') + (P.some(p => p.bent) ? ', a steamer and a curved former' : ''));
 
     return {
@@ -130,10 +136,10 @@
       test: { headline: test.headline, verdict: test.verdict, maxKg: test.maxKg, limit: test.limit, pushKg: test.pushKg, kg, issues: test.issues.filter(i => i.level !== 'info').map(i => i.text).slice(0, 6) },
       lines, counts: lines.reduce((m, l) => { m[l.kind] = (m[l.kind] || 0) + 1; return m; }, {}),
       cut: cut.groups, hardware: cut.hardware, joints, slopes,
-      prepare: 'Cut every piece to the cut list, cut the slots and angled ends, and drill the holes. Mark each piece with its number and name, and sand every edge smooth.',
+      prepare: 'Cut every piece to the cut list, cut the slots and angled ends, and drill the holes. Mark each piece with its number and name, and sand every edge smooth.' + (P.some(mesh) ? ' Cut the wire mesh with tin snips, wearing gloves, 25 mm larger on each side than its panel.' : ''),
       steps, finish: `Test it: lean on it, then load it with about ${kg} kg. Then finish it with beeswax or a food-safe oil.`,
       skills, tools,
-      safety: ['Wear safety glasses when cutting, drilling and hammering, and a dust mask when sanding.', 'If children build it: children never use saws or power tools; an adult cuts and drills.', 'Sand every edge and corner round before use.', 'Use a safe finish: beeswax or food-safe oil.'],
+      safety: ['Wear safety glasses when cutting, drilling and hammering, and a dust mask when sanding.', 'If children build it: children never use saws or power tools; an adult cuts and drills.', ...(P.some(mesh) ? ['Wire mesh has sharp ends: wear thick gloves, bend every cut end inward, and only an adult cuts mesh.'] : []), 'Sand every edge and corner round before use.', 'Use a safe finish: beeswax or food-safe oil.'],
     };
   }
 

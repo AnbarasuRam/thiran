@@ -36,7 +36,12 @@
     pine: { n: 'Pine', density: 500, mor: 70, e: 9, comp: 35, color: [232, 200, 150] },
     ply: { n: 'Plywood (BWR)', density: 650, mor: 40, e: 6, comp: 25, color: [214, 178, 128], nobend: 1 },
     mdf: { n: 'MDF', density: 750, mor: 25, e: 2.5, comp: 15, color: [180, 150, 115], nobend: 1 },
+    // Wire mesh: a thin panel stapled to a frame. It keeps animals in (and out) but carries no load,
+    // so the test skips it. Its density is for a 2 mm panel: about 0.6 kg/m² welded, 0.3 kg/m² chicken wire.
+    mesh: { n: 'Welded wire mesh (galvanised, 25 mm squares)', density: 300, mor: 0, e: 0, comp: 0, color: [150, 160, 170], mesh: 1, hole: 25, nobend: 1 },
+    chicken: { n: 'Chicken wire (hexagonal, 25 mm)', density: 150, mor: 0, e: 0, comp: 0, color: [165, 172, 178], mesh: 1, hole: 25, nobend: 1 },
   };
+  const isMesh = p => !!(MATERIALS[p.material] || {}).mesh;
   const SAFETY = 4;
 
   // Stock sizes from a timber shop: width × thickness.
@@ -52,6 +57,8 @@
     { id: 'r18', n: 'Round rod Ø18', w: 18, t: 18, shape: 'rod' },
     { id: 'r25', n: 'Round rod Ø25 (a rung)', w: 25, t: 25, shape: 'rod' },
     { id: 'r32', n: 'Round rod Ø32 (a rail or handle)', w: 32, t: 32, shape: 'rod' },
+    { id: 'mesh', n: 'Wire mesh panel (welded, 25 mm)', w: 600, t: 2, m: 'mesh' },
+    { id: 'chick', n: 'Chicken wire panel (25 mm)', w: 600, t: 2, m: 'chicken' },
   ];
   const SHAPES = { board: 'Board', rod: 'Round rod', curve: 'Curved (cut to an arc)' };
 
@@ -65,6 +72,7 @@
     mortise: { n: 'Mortise and tenon', count: 1, size: 0, unit: '', each: 3500 },
     hinge: { n: 'Hinges', count: 2, size: 50, unit: 'mm long', each: 450, moves: true },
     slide: { n: 'Drawer runners (pairs)', count: 1, size: 300, unit: 'mm long', each: 400, moves: true },
+    staple: { n: 'Fencing staples (for wire mesh)', count: 8, size: 20, unit: 'mm long', each: 80 },
   };
 
   const SIDES = ['top', 'bottom', 'left', 'right', 'front', 'back'];
@@ -128,6 +136,7 @@
       yaw: r1(wrap(fin(p.yaw, 0))), shape: SHAPES[p.shape] ? p.shape : 'board', rise: 0,
       ops: [],
     };
+    if (MATERIALS[q.material].mesh) { q.shape = 'board'; q.T = clamp(r1(fin(p.T, 2)), 1, 3); q.W = Math.max(q.W, 50); q.L = Math.max(q.L, 50); }
     if (q.shape === 'rod') q.T = q.W = clamp(q.W, 4, 200);
     if (q.shape === 'curve') { q.rise = r0(clamp(fin(p.rise, 40), -q.L * 0.45, q.L * 0.45)) || 1; q.bent = p.bent ? 1 : 0; }
     for (const o of p.ops || []) {
@@ -135,6 +144,7 @@
       else if (o.type === 'notch') q.ops.push({ type: 'notch', from: ['top', 'bottom', 'front', 'back'].includes(o.from) ? o.from : 'top', start: r1(fin(o.start, 0)), len: clamp(r1(fin(o.len, 20)), 1, 2440), depth: clamp(r1(fin(o.depth, 5)), 0.5, 1220), why: o.why ? String(o.why).slice(0, 60) : undefined });
       else if (o.type === 'angle') q.ops.push({ type: 'angle', end: o.end === 'start' ? 'start' : 'end', deg: clamp(r1(fin(o.deg, 0)), -60, 60) });
     }
+    if (MATERIALS[q.material].mesh) q.ops = [];  // mesh is cut with snips, never drilled or slotted
     return q;
   }
 
@@ -543,7 +553,8 @@
     const top = Math.max(...P.map(p => BB[p.id].max[1]));
     let loaded = [];
     if (opts.target && byId(opts.target)) loaded = [byId(opts.target)];
-    else loaded = P.filter(p => !isColumn(p) && BB[p.id].max[1] >= top - 20);
+    else loaded = P.filter(p => !isColumn(p) && !isMesh(p) && BB[p.id].max[1] >= top - 20);
+    if (!loaded.length) loaded = P.filter(p => !isMesh(p) && BB[p.id].max[1] >= top - 20);
     if (!loaded.length) loaded = P.filter(p => BB[p.id].max[1] >= top - 20);
     const areaOf = p => { const b = BB[p.id]; return Math.max(1, (b.max[0] - b.min[0]) * (b.max[2] - b.min[2])); };
     const totalArea = loaded.reduce((s, p) => s + areaOf(p), 0);
@@ -589,6 +600,7 @@
     // Each piece: bending (and sag) for beams, crushing and buckling for columns.
     for (const p of P) {
       const m = MATERIALS[p.material], E = m.e * 1000;
+      if (m.mesh) continue;  // mesh only encloses: it carries no load
       if (isColumn(p)) {
         // The thinnest place decides: a slot cut into a leg leaves less wood to carry the load.
         let k = 1;
@@ -723,11 +735,12 @@
       if (Math.max(...cs) - Math.min(...cs) < 100) { out[k] = 'n/a'; continue; }
       const fixedJ = p => links.filter(l => l.j && (l.a === p || l.b === p)).length;
       const panel = P.some(p => {
+        if (isMesh(p)) return false;  // mesh is too floppy to keep a frame square
         const R = rot(p), tAx = col(R, 1);
         const vert = Math.abs(tAx[1]) < 0.3 && Math.abs(tAx[i]) < 0.3;  // panel stands in the plane of this direction
         return vert && Math.min(p.L, p.W) >= 150 && fixedJ(p) >= 2;
       });
-      const brace = P.some(p => { const dir = col(rot(p), 0); return Math.abs(dir[1]) >= 0.3 && Math.abs(dir[1]) <= 0.95 && Math.abs(dir[i]) >= 0.3 && fixedJ(p) >= 2; });
+      const brace = P.some(p => { if (isMesh(p)) return false; const dir = col(rot(p), 0); return Math.abs(dir[1]) >= 0.3 && Math.abs(dir[1]) <= 0.95 && Math.abs(dir[i]) >= 0.3 && fixedJ(p) >= 2; });
       let firm = 0, some = 0;
       for (const l of links) if (l.j) {
         const c = isColumn(l.a) ? l.a : isColumn(l.b) ? l.b : null, beam = c === l.a ? l.b : l.a;
@@ -822,7 +835,7 @@
     if (o.type === 'angle') return `Cut the ${o.end === 'start' ? 'start' : 'far'} end at ${Math.abs(o.deg)}° (${o.deg > 0 ? 'top' : 'bottom'} corner off)`;
     return '';
   }
-  const sizeText = p => (p.shape === 'rod' ? `round rod Ø${p.W} × ${p.L} mm long` : `${p.L} × ${p.W} × ${p.T} mm`);
+  const sizeText = p => (p.shape === 'rod' ? `round rod Ø${p.W} × ${p.L} mm long` : isMesh(p) ? `${p.L} × ${p.W} mm panel, cut from a roll` : `${p.L} × ${p.W} × ${p.T} mm`);
   function shapeWork(p) {
     if (p.shape !== 'curve' || !p.rise) return [];
     if (p.bent) return [`Steam-bend it: an adult steams a ${p.W} × ${p.T} mm strip, about ${r0(arcLen(p) + 100)} mm long, for about ${Math.max(1, Math.round(p.T / 25))} hour${p.T > 37 ? 's' : ''}, bends it over a former cut to a ${r0(arcR(p))} mm radius, and clamps it to dry for a day. Then trim it to ${p.L} mm between the ends`];
@@ -831,7 +844,7 @@
   function cutList(d) {
     const groups = [];
     for (const p of d.pieces) {
-      const work = shapeWork(p).concat(p.ops.map(o => describeOp(p, o)));
+      const work = isMesh(p) ? [`Cut with tin snips, wearing gloves; leave 25 mm extra on each side to fold over the frame, and bend the cut ends inward`] : shapeWork(p).concat(p.ops.map(o => describeOp(p, o)));
       const key = JSON.stringify([p.material, p.shape, p.bent, p.L, p.W, p.T, work]);
       const g = groups.find(x => x.key === key);
       if (g) { g.qty++; g.names.push(p.name); } else groups.push({ key, qty: 1, names: [p.name], material: MATERIALS[p.material].n, shape: p.shape, L: p.L, W: p.W, T: p.T, size: sizeText(p), work });
@@ -857,6 +870,7 @@
     for (const j of d.joints) { const a = getP(d, j.a), b = getP(d, j.b); if (a && b) L.push(`- ${a.name} → ${b.name}: ${FASTENERS[j.type].n.toLowerCase()}${j.count > 1 && j.type !== 'glue' ? ` ×${j.count}` : ''}${j.motion ? (j.motion.kind === 'hinge' ? ` (opens up to ${j.motion.max}°)` : ` (pulls out up to ${j.motion.max} mm)`) : ''}`); }
     if (t) { L.push('', `Stress test: ${t.headline}`); if (t.maxKg !== null) L.push(`It can take about ${t.maxKg} kg before ${t.limit} gives way.`); }
     L.push('', 'Cutting and drilling are always done by an adult. Designed in the Learning by Making simulator.');
+    if (d.pieces.some(isMesh)) L.splice(L.length - 1, 0, 'Wire mesh has sharp ends: wear gloves, and bend every cut end inward.');
     return L.join('\n');
   }
 
@@ -948,6 +962,42 @@
       const lid = P('Lid', { orient: 'flat', L: Wd, W: D, T: t, pos: [0, H, 0] });
       join(d, lid, back, { type: 'hinge', count: 2, size: 50 });
       for (const x of [40, Wd - 82]) { const h = P(x < 100 ? 'Left handle' : 'Right handle', { shape: 'rod', orient: 'flat', turn: 1, L: 120, W: 25, T: 25, pos: [x === 40 ? -25 : Wd, 200, 100] }); join(d, h, x === 40 ? ends[0] : ends[1], { type: 'mortise' }); }
+    } else if (kind === 'coop') {
+      d.name = 'Hen coop';
+      const Wd = 900, D = 600, H = 800, b = 45, yb = 150, yt = H - 70;
+      const posts = [[0, 0, 'Back left post'], [Wd - b, 0, 'Back right post'], [0, D - b, 'Front left post'], [Wd - b, D - b, 'Front right post']]
+        .map(([x, z, n]) => P(n, { orient: 'upright', L: H, W: b, T: b, pos: [x, 0, z] }));
+      // Rails, bottom and top: front and back screwed, the sides in mortises so it can't lean front to back.
+      for (const [y, lvl] of [[yb, 'Bottom'], [yt, 'Top']]) {
+        const bk = P(`${lvl} back rail`, { orient: 'edge', L: Wd - 2 * b, W: 70, T: 20, pos: [b, y, 12.5] });
+        const fr = P(`${lvl} front rail`, { orient: 'edge', L: Wd - 2 * b, W: 70, T: 20, pos: [b, y, D - b + 12.5] });
+        join(d, bk, posts[0], { type: 'screw', count: 2, size: 60 }); join(d, bk, posts[1], { type: 'screw', count: 2, size: 60 });
+        join(d, fr, posts[2], { type: 'screw', count: 2, size: 60 }); join(d, fr, posts[3], { type: 'screw', count: 2, size: 60 });
+        const sl = P(`${lvl} left rail`, { orient: 'edge', turn: 1, L: D - 2 * b, W: 70, T: 20, pos: [12.5, y, b] });
+        const sr = P(`${lvl} right rail`, { orient: 'edge', turn: 1, L: D - 2 * b, W: 70, T: 20, pos: [Wd - b + 12.5, y, b] });
+        join(d, sl, posts[0], { type: 'mortise' }); join(d, sl, posts[2], { type: 'mortise' });
+        join(d, sr, posts[1], { type: 'mortise' }); join(d, sr, posts[3], { type: 'mortise' });
+        if (lvl === 'Bottom') {
+          const floor = P('Floor', { material: 'ply', orient: 'flat', L: Wd - 2 * b, W: D - 50, T: 12, pos: [b, yb + 70, 25] });
+          join(d, floor, bk, { type: 'screw', count: 3, size: 30 }); join(d, floor, fr, { type: 'screw', count: 3, size: 30 });
+        } else {
+          const roof = P('Roof', { material: 'ply', orient: 'flat', L: Wd + 100, W: D + 100, T: 18, pos: [-50, H, -50] });
+          join(d, roof, bk, { type: 'screw', count: 4, size: 30 }); join(d, roof, fr, { type: 'screw', count: 4, size: 30 });
+          join(d, roof, sl, { type: 'screw', count: 3, size: 30 }); join(d, roof, sr, { type: 'screw', count: 3, size: 30 });
+          for (const q of posts) join(d, roof, q, { type: 'screw', count: 1, size: 60 });
+        }
+      }
+      const back = P('Back panel', { material: 'ply', orient: 'edge', L: Wd, W: H, T: 12, pos: [0, 0, -12] });
+      join(d, back, posts[0], { type: 'nail', count: 6, size: 30 }); join(d, back, posts[1], { type: 'nail', count: 6, size: 30 });
+      const mh = H - yb - 70;  // mesh from the floor up to the roof
+      const front = P('Front mesh', { material: 'mesh', orient: 'edge', L: Wd, W: mh, T: 2, pos: [0, yb + 70, D] });
+      join(d, front, posts[2], { type: 'staple', count: 10, size: 20 }); join(d, front, posts[3], { type: 'staple', count: 10, size: 20 });
+      const left = P('Left side mesh', { material: 'mesh', orient: 'upright', L: mh, W: D, T: 2, pos: [-2, yb + 70, 0] });
+      join(d, left, posts[0], { type: 'staple', count: 8, size: 20 }); join(d, left, posts[2], { type: 'staple', count: 8, size: 20 });
+      const door = P('Side door', { material: 'ply', orient: 'upright', L: mh - 10, W: D, T: 12, pos: [Wd, yb + 72, 0] });  // a gap under the roof so it swings
+      join(d, door, posts[1], { type: 'hinge', count: 2, size: 75 });
+      const perch = P('Perch', { shape: 'rod', orient: 'flat', L: Wd - 2 * b, W: 32, T: 32, pos: [b, 420, 6.5] });
+      join(d, perch, posts[0], { type: 'mortise' }); join(d, perch, posts[1], { type: 'mortise' });
     } else if (kind === 'rocker') {
       d.name = 'Rocking stool';
       const Lr = 480, rise = -40, Wd = 280, H = 300, t = 18, run = { shape: 'curve', rise, orient: 'edge', turn: 1, L: Lr, W: 60, T: 22 };
@@ -971,7 +1021,7 @@
     }
     return d;
   }
-  const TEMPLATES = { blank: 'Start empty', desk: 'Slanted writing desk', stool: 'Small stool', shelf: 'Book shelf', stand: 'Book stand', cabinet: 'Cabinet with a door and a drawer', toybox: 'Toy box with a lid', rocker: 'Rocking stool (curved runners)' };
+  const TEMPLATES = { blank: 'Start empty', desk: 'Slanted writing desk', stool: 'Small stool', shelf: 'Book shelf', stand: 'Book stand', cabinet: 'Cabinet with a door and a drawer', toybox: 'Toy box with a lid', rocker: 'Rocking stool (curved runners)', coop: 'Hen coop (wire mesh)' };
 
   /* From the build kit designer (kit-agent.js): its side-view pieces become boards in 3D.
      qty 2 puts one at the back and one at the front of the object. */
@@ -1031,7 +1081,7 @@
     MATERIALS, STOCK, SHAPES, FASTENERS, SIDES, TEMPLATES, newDesign, addPiece, updatePiece, removePiece, duplicatePiece, getP,
     addHole, addNotch, setAngle, removeOp, attach, join, unjoin, test, cutList, cutText, describeOp, template, fromKit, load,
     moveBy, spinBy, turnPiece, drop, applyMotion, setOpen, motionOf, movingGroup,
-    geom: { rot, org, verts, parts, cells, localVerts, FACES, aabb, centre, designBox, gap, touching, contact, mass, toWorld, toLocal, isColumn, col, bendZ, arcR, arcLen },
+    isMesh, geom: { rot, org, verts, parts, cells, localVerts, FACES, aabb, centre, designBox, gap, touching, contact, mass, toWorld, toLocal, isColumn, col, bendZ, arcR, arcLen },
   };
   if (typeof module === 'object' && module.exports) module.exports = api; else root.SimEngine = api;
 })(typeof window !== 'undefined' ? window : this);

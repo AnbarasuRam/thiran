@@ -167,7 +167,7 @@ button,input,select{font:inherit;color:inherit}
 <p class="lead">Anyone can make an app today. What's still hard is the real thing: how do you grow something, or make something for your home? The natural next step after software is what gets built in the real world, by hand. We all want to become makers in our own craft.</p>
 <p class="small" style="margin:4px 0 0">Start with an idea like these:</p>
 <div class="ideas5">
-<button type="button" class="idea5" data-idea="A small coop for my hens"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M6 20L20 9l14 11"/><path d="M9 18v14h22V18"/><path d="M15 32v-7h10v7"/><path d="M9 25h22" stroke-dasharray="2 3"/></svg><b>A coop for my hens</b></button>
+<button type="button" class="idea5" data-idea="A small coop for my hens" data-preset="coop"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M6 20L20 9l14 11"/><path d="M9 18v14h22V18"/><path d="M15 32v-7h10v7"/><path d="M9 25h22" stroke-dasharray="2 3"/></svg><b>A coop for my hens</b></button>
 <button type="button" class="idea5" data-idea="A raised bed to grow vegetables"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M5 24h30v8H5z"/><path d="M12 24c0-5 2-8 2-8s2 3 2 8M24 24c0-6 3-10 3-10s2 4 1 10"/><path d="M14 16c-3-1-5-3-5-5 3 0 5 2 5 5zM27 14c2-2 5-3 6-2-1 2-3 3-6 2z"/></svg><b>A bed to grow food</b></button>
 <button type="button" class="idea5" data-idea="A shelf for my home"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M8 6v28M32 6v28M8 14h24M8 24h24M8 33h24"/><path d="M12 14V9h3v5M17 14V8h3v6M24 24v-6l4 1-1 5"/></svg><b>A shelf for my home</b></button>
 <button type="button" class="idea5" data-idea="A desk my child and I can build together"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M6 15l28-4M6 18l28-4"/><path d="M10 17v17M30 14v20M10 26h20"/></svg><b>A desk to build with my child</b></button>
@@ -181,7 +181,7 @@ button,input,select{font:inherit;color:inherit}
 
 <div class="fnode" role="listitem" style="cursor:default"><span class="fnum">1</span><span><h3>Bring your idea.</h3>
 <p>Tell the guide what you want to make, or start from a ready design.</p>
-<span class="mkchips"><button type="button" class="mkchip" data-preset="desk"><b>Writing desk</b>Ready design</button><button type="button" class="mkchip" data-preset="shelf"><b>Book shelf</b>Ready design</button><a class="mkchip" href="#chat" style="text-decoration:none"><b>My own idea</b>Ask the guide</a></span></span></div>
+<span class="mkchips"><button type="button" class="mkchip" data-preset="desk"><b>Writing desk</b>Ready design</button><button type="button" class="mkchip" data-preset="coop"><b>Hen coop</b>Ready design</button><a class="mkchip" href="#chat" style="text-decoration:none"><b>My own idea</b>Ask the guide</a></span></span></div>
 <svg class="flink" viewBox="0 0 24 48" aria-hidden="true"><path class="fl" d="M12 2V38"/><path d="M5 33l7 9 7-9"/></svg>
 <a class="fnode" href="#idea" role="listitem"><span class="fnum">2</span><span><h3>Design it, like a maker.</h3>
 <p>Shape it in 3D with the guide or by hand, piece by piece, and test that it holds. You get the complete spec: every material, the tools, the process step by step, full-size templates and a build video. Free.</p><span class="go">Design it</span></span></a>
@@ -612,7 +612,8 @@ textarea.t{min-height:84px;resize:vertical;font:inherit}
 </svg>
 <p class="q" style="color:#e2a25a">Who we are</p>
 <h1>Real people, a real workshop, a real farm.</h1>
-<p class="lead">We're Learning by Making, a small team in Coimbatore with a farm near Annur. We design, build and test what we put here ourselves: the writing desk was built and given to a child before it became a design in this app. Around us are the makers: carpenters, potters, knitters, farmers and small workshops who build from your spec, with you or for you.</p>
+<p class="lead">We're a group of computer science engineers who strongly believe the future belongs to people who build things, in the present. Not to prepare for the end of the world, but because building is what it takes to be human: to act, and to make an impact on the physical world.</p>
+<p class="lead" style="margin-top:0">We work from Coimbatore, with a farm near Annur. Around us are the makers: carpenters, potters, knitters, farmers and small workshops who build from your spec, with you or for you.</p>
 <div class="cta"><a class="btn" href="#contact">Contact us</a><a class="btn ghost" href="#makers?find" style="color:#fff;border-color:#e2a25a">Find makers near you</a><a class="btn ghost" href="#makers?join" style="color:#fff;border-color:#e2a25a">Join as a maker</a></div>
 </section>
 
@@ -1109,9 +1110,11 @@ function renderPath(){
 $('pickMake').onchange=e=>{path=e.target.value;renderPath()};
 document.querySelectorAll('[data-path]').forEach(b=>b.onclick=()=>{path=b.dataset.path;save('lbm-path',path);location.hash='build'});
 // Home: an idea opens the guide with it typed in, ready to send.
-document.querySelectorAll('#v-home [data-idea]').forEach(b=>b.onclick=()=>{location.hash='chat';setTimeout(()=>{const c=$('cin');c.value=b.dataset.idea;c.focus();c.dispatchEvent(new Event('input',{bubbles:true}))},60)});
+// Open the workbench first (it starts up on the Idea step), then load the design into it.
+const openPreset=k=>{if(window.SimUI&&k)setTimeout(()=>SimUI.setDesign(SimEngine.template(k),{fit:1}),40)};
+document.querySelectorAll('#v-home [data-idea]').forEach(b=>b.onclick=()=>{location.hash='chat';openPreset(b.dataset.preset);setTimeout(()=>{const c=$('cin');c.value=b.dataset.idea;c.focus();c.dispatchEvent(new Event('input',{bubbles:true}))},60)});
 // Home: a ready design opens on the workbench.
-document.querySelectorAll('#v-home [data-preset]').forEach(b=>b.onclick=()=>{if(window.SimUI){SimUI.setDesign(SimEngine.template(b.dataset.preset),{fit:1});location.hash='sim'}});
+document.querySelectorAll('#v-home .mkchip[data-preset]').forEach(b=>b.onclick=()=>{location.hash='sim';openPreset(b.dataset.preset)});
 
 // ---- The farm's contact sheet (details in config.js, LBM_FARM) ----
 {const F=window.LBM_FARM||{},ic=d=>`<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`,blank=t=>`<span class="blank">${t}</span>`,num=p=>{const d=phone10(String(p||''));return /^[6-9]\d{9}$/.test(d)?d:''};

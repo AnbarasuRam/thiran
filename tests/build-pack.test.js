@@ -72,3 +72,27 @@ test('anyone can build it; children are a mode with their own wording and safety
   assert.ok(spec.safety.some(s => /children never use saws or power tools/i.test(s)));
   assert.strictEqual(B.cleanOpts({ children: 3 }).people, 3);   // older saved choices still work
 });
+
+test('a hen coop: wire mesh encloses, carries no load, and is bought by the roll with staples', () => {
+  const d = S.template('coop'), t = S.test(d), spec = M.makeSpec(d), p = B.makePack(d, spec, {});
+  assert.strictEqual(t.verdict, 'holds');
+  const mesh = d.pieces.filter(S.isMesh);
+  assert.strictEqual(mesh.length, 2);
+  assert.ok(mesh.every(m => t.pieces[m.id] === undefined), 'mesh is not stress-tested');
+  assert.ok(mesh.every(m => m.T <= 3 && m.ops.length === 0));
+  assert.ok(p.buy.hardware.some(x => /wire mesh.*a roll 900 mm wide/i.test(x.what)));
+  assert.ok(p.buy.hardware.some(x => /fencing staples/.test(x.what)));
+  assert.ok(!p.buy.timber.some(x => /mesh/i.test(x.what)));
+  assert.ok(p.buy.tools.some(x => /tin snips/i.test(x.what)));
+  assert.ok(p.buy.safety.some(x => /gloves/i.test(x.what)));
+  assert.ok(spec.steps.some(s => s.title.startsWith('Staple on')));
+  assert.ok(spec.safety.some(s => /sharp ends/.test(s)));
+  // Mesh can't brace a frame: a frame held square only by mesh still wobbles.
+  const f = S.newDesign();
+  const legs = [[0, 0], [600, 0], [0, 400], [600, 400]].map(([x, z]) => S.addPiece(f, { orient: 'upright', L: 500, W: 45, T: 45, pos: [x, 0, z] }));
+  const top = S.addPiece(f, { orient: 'flat', L: 645, W: 445, T: 18, pos: [0, 500, 0] });
+  for (const l of legs) S.join(f, top, l, { type: 'screw', count: 1, size: 60 });
+  const m = S.addPiece(f, { material: 'mesh', orient: 'edge', L: 645, W: 500, T: 2, pos: [0, 0, 445] });
+  S.join(f, m, legs[2], { type: 'staple' }); S.join(f, m, legs[3], { type: 'staple' });
+  assert.ok(S.test(f).issues.some(i => i.kind === 'wobbles' && /left-right/.test(i.text)));
+});
