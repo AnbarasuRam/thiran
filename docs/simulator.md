@@ -121,7 +121,7 @@ The goal is not to keep working in the app: it is to take a **maker spec** to an
 - the build order from the ground up (standing lines, then sleeping lines, then slopes, then moving parts from the hinge or runner outward), saying who does what;
 - what the child learns, the tools, and safety.
 
-It can be printed, saved as PDF, shared as text, or taken to an educator.
+It is also the complete **build kit pack**: every material, hardware, finish, template, tool and safety item with who supplies it, the build sessions, step cards and other learning materials, and the educator's work order. See [build-pack.md](build-pack.md).
 
 ## The build course: animation, GIFs and video
 

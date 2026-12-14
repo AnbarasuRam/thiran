@@ -1,0 +1,61 @@
+// Tests for the build kit pack (build-pack.js): everything to make a design, for the educator and the family.
+const test = require('node:test');
+const assert = require('node:assert');
+const S = require('../sim-engine.js');
+const M = require('../maker-spec.js');
+const B = require('../build-pack.js');
+const pack = (k, o) => { const d = S.template(k); return B.makePack(d, M.makeSpec(d), o); };
+
+test('every preset gives a complete pack: timber, hardware, finish, tools, safety, learning', () => {
+  for (const k of Object.keys(S.TEMPLATES).filter(k => k !== 'blank')) {
+    const p = pack(k);
+    for (const sec of ['timber', 'finish', 'tools', 'safety', 'learning']) assert.ok(p.buy[sec].length, `${k}: ${sec}`);
+    assert.strictEqual(p.pieces.length, S.template(k).pieces.length, `${k}: every piece numbered`);
+    assert.deepStrictEqual(p.pieces.map(x => x.n), p.pieces.map((_, i) => i + 1));
+    assert.strictEqual(p.learning.cards.length, M.makeSpec(S.template(k)).steps.length);
+    assert.ok(p.handover.packing.length && p.handover.acceptance.length && p.handover.qc.length);
+    assert.match(p.code, /^MS-[A-Z0-9]{6}$/);
+    assert.match(B.packText(p), /BUILD KIT PACK/);
+  }
+});
+
+test('hardware comes from the joints, with spares; hinges and runners for the cabinet', () => {
+  const p = pack('cabinet'), hw = p.buy.hardware.map(h => h.what).join(' | ');
+  assert.match(hw, /Butt hinges, 50 mm/);
+  assert.match(hw, /Drawer runners/);
+  assert.match(hw, /screws/);
+  const desk = pack('desk'), sc = desk.buy.hardware.find(h => /screws/.test(h.what));
+  const n = S.template('desk').joints.filter(j => j.type === 'screw').reduce((a, j) => a + j.count, 0);
+  assert.match(sc.qty, new RegExp(`\\(${n} \\+ spares\\)`));
+});
+
+test('the kit choices change who supplies what and what the educator does', () => {
+  const cut = pack('desk', { level: 'cut' }), plans = pack('desk', { level: 'print', hardware: false, tools: 'own' });
+  assert.ok(cut.buy.timber.every(t => t.by === 'educator'));
+  assert.ok(plans.buy.timber.every(t => t.by === 'you'));
+  assert.ok(plans.buy.hardware.every(t => t.by === 'you'));
+  assert.ok(plans.buy.tools.some(t => /saw/i.test(t.what)), 'an adult at home needs a saw');
+  assert.ok(!cut.buy.tools.some(t => /saw/i.test(t.what)), 'no saw needed at home when it comes cut');
+  assert.ok(cut.handover.educatorDoes.some(t => /^Cut \d+ piece/.test(t)));
+  assert.ok(!plans.handover.educatorDoes.some(t => /^Cut \d+ piece/.test(t)));
+  assert.ok(cut.handover.packing.some(x => /labelled pieces/.test(x.item)));
+});
+
+test('curves get full-size templates, slopes get angle guides, sessions stay child-sized', () => {
+  const r = pack('rocker');
+  assert.strictEqual(r.buy.templates.filter(t => t.curve).length, 2);
+  assert.ok(pack('desk').buy.templates.some(t => t.angle && t.angle.receive[0] + t.angle.receive[1] === 180));
+  for (const k of ['desk', 'stool', 'shelf']) for (const s of pack(k).process.sessions) assert.ok(s.mins <= 60, `${k}: ${s.title} ${s.mins}`);
+});
+
+test('the same design always has the same code, and a design code opens it again', async () => {
+  const d = S.template('toybox');
+  assert.strictEqual(B.specCode(d), B.specCode(S.template('toybox')));
+  assert.notStrictEqual(B.specCode(d), B.specCode(S.template('desk')));
+  const code = await B.designCode(d);
+  assert.match(code, /^LBM1\.[A-Za-z0-9_-]+$/);
+  const back = await B.readDesignCode(`Here's the pack…\n${code}\nThanks`);
+  assert.strictEqual(back.pieces.length, d.pieces.length);
+  assert.strictEqual(B.specCode(back), B.specCode(d));
+  await assert.rejects(B.readDesignCode('hello'), /design code/);
+});

@@ -76,8 +76,33 @@ alter table public.orders  enable row level security;
 alter table public.signups enable row level security;
 alter table public.makers  enable row level security;
 
+-- ── Build kit pack requests ──────────────────────────────────────────────
+-- A family sends the maker spec's build kit pack to an educator near them (or to our workshop).
+-- The team introduces an educator, who prepares and delivers it. The pack holds everything to
+-- make it (timber, hardware, finish, templates, tools, learning materials, the work order); the
+-- design code opens the exact 3D design in the app's Simulator.
+create table if not exists public.spec_requests (
+  id           text primary key check (id ~ '^LBM-[A-Z0-9]{6}$'),
+  created_at   timestamptz not null default now(),
+  spec_code    text not null check (spec_code ~ '^MS-[A-Z0-9]{6}$'),
+  parent_name  text not null check (length(parent_name) between 1 and 80),
+  phone        text not null check (phone ~ '^[6-9][0-9]{9}$'),
+  area         text check (length(area) <= 80),
+  pin          text not null check (pin ~ '^[1-9][0-9]{5}$'),
+  send_to      text not null check (send_to in ('educator', 'us')),
+  maker_id     bigint references public.makers (id) on delete set null,
+  title        text not null check (length(title) between 1 and 80),
+  notes        text check (length(notes) <= 300),
+  options      jsonb not null check (jsonb_typeof(options) = 'object' and pg_column_size(options) < 2000),
+  pack         jsonb not null check (jsonb_typeof(pack) = 'object' and pg_column_size(pack) < 80000),
+  design_code  text not null check (design_code ~ '^LBM[01]\.[A-Za-z0-9_-]+$' and length(design_code) <= 60000),
+  status       smallint not null default 0 check (status between 0 and 3),  -- 0 sent, 1 educator found, 2 preparing, 3 delivered
+  team_notes   text
+);
+alter table public.spec_requests enable row level security;
+
 -- Supabase grants the public roles everything on new tables by default; take that back.
-revoke all on public.orders, public.signups, public.makers from anon, authenticated;
+revoke all on public.orders, public.signups, public.makers, public.spec_requests from anon, authenticated;
 
 -- The app may insert only these columns (so it can never set status or team notes) …
 grant insert (id, parent_name, phone, address, city, pin, child_name, options, total_inr, monthly_inr)
@@ -86,6 +111,8 @@ grant insert (kind, parent_name, phone, child_age, children, path, pin, maker_id
   on public.signups to anon, authenticated;
 grant insert (name, craft, craft_note, area, pin, phone, about, teaches_children, agreed_code)
   on public.makers to anon, authenticated;
+grant insert (id, spec_code, parent_name, phone, area, pin, send_to, maker_id, title, notes, options, pack, design_code)
+  on public.spec_requests to anon, authenticated;
 
 -- … and row level security lets those inserts through, nothing else.
 drop policy if exists "app can place orders" on public.orders;
@@ -99,6 +126,22 @@ create policy "app can add sign-ups" on public.signups
 drop policy if exists "makers can join" on public.makers;
 create policy "makers can join" on public.makers
   for insert to anon, authenticated with check (approved = false and team_notes is null);
+
+drop policy if exists "app can send build kit packs" on public.spec_requests;
+create policy "app can send build kit packs" on public.spec_requests
+  for insert to anon, authenticated with check (status = 0 and team_notes is null);
+
+-- Status of one build kit pack request, only when its number and phone match.
+create or replace function public.spec_request_status(p_id text, p_phone text)
+returns smallint
+language sql stable security definer
+set search_path = ''
+as $$
+  select r.status from public.spec_requests r where r.id = p_id and r.phone = p_phone
+$$;
+
+revoke execute on function public.spec_request_status(text, text) from public, anon, authenticated;
+grant execute on function public.spec_request_status(text, text) to anon, authenticated;
 
 -- ── Order status lookup ───────────────────────────────────────────────────
 -- Returns only the status number, and only when the order number and phone match.

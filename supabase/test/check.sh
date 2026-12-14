@@ -37,6 +37,13 @@ expect "app adds a connection request"      201 POST  signups '{"kind":"connect"
 expect "bad PIN code is refused"            400 POST  signups '{"kind":"connect","parent_name":"E","phone":"9876543212","path":"wood","pin":"12"}'
 expect "unknown sign-up kind is refused"     400 POST  signups '{"kind":"spam","parent_name":"C","phone":"8765432109"}'
 expect "app cannot list sign-ups"            401 GET   "signups?select=*"
+SPEC='{"id":"LBM-SPC234","spec_code":"MS-ABC234","parent_name":"Test Parent","phone":"9876543210","pin":"641004","send_to":"educator","title":"Writing desk","options":{"level":"cut"},"pack":{"pieces":[]},"design_code":"LBM1.abc_-"}'
+expect "app sends a build kit pack"          201 POST  spec_requests "$SPEC"
+expect "pack cannot set its status"          401 POST  spec_requests "$(echo "$SPEC" | sed 's/SPC234/SPC235/; s/}$/,"status":2}/')"
+expect "bad design code is refused"          400 POST  spec_requests "$(echo "$SPEC" | sed 's/SPC234/SPC236/; s/LBM1.abc_-/<script>/')"
+expect "unknown recipient is refused"        400 POST  spec_requests "$(echo "$SPEC" | sed 's/SPC234/SPC237/; s/"educator"/"anyone"/')"
+expect "app cannot list pack requests"       401 GET   "spec_requests?select=*"
+expect "pack status needs the phone"         200 POST  rpc/spec_request_status '{"p_id":"LBM-SPC234","p_phone":"9876543210"}'
 MAKER='{"name":"Murugan","craft":"wood","craft_note":"Furniture carpenter","area":"RS Puram","pin":"641002","phone":"9876543299","about":"30 years of furniture.","agreed_code":true}'
 expect "a maker joins"                       201 POST  makers "$MAKER"
 expect "a maker cannot approve themselves"   401 POST  makers "$(echo "$MAKER" | sed 's/}$/,"approved":true}/')"

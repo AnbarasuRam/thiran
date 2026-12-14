@@ -451,7 +451,26 @@ a.chip{display:inline-flex;align-items:center;color:var(--ink);text-decoration:n
 .spgifs figure{margin:0;display:grid;gap:4px;font-size:12px}.spgifs img,.spgifs video{width:100%;border-radius:8px;border:1px solid var(--line)}
 .sphead{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
 .spnext{display:grid;gap:8px}.spnext .btn{width:100%}
-@media print{#v-spec .spplay,#v-spec .spctl,#v-spec .spmedia,#v-spec .spnext,#v-spec .segslot{display:none!important}}
+.spbox{border:1.5px solid var(--line);border-radius:14px;padding:12px;display:grid;gap:8px;background:var(--card)}
+.spbox h3,.spsec h3{margin:0;font-size:17px;display:inline}.spsec h4{margin:8px 0 2px;font-size:15px}
+.spseg{display:flex;flex-wrap:wrap;gap:6px}.spseg .chip[aria-pressed=true]{background:var(--blue);color:#fff;border-color:var(--blue)}
+details.spsec{border-top:1.5px solid var(--line);padding-top:10px}details.spsec summary{cursor:pointer;list-style:revert}
+.sptw{overflow-x:auto}.sptab{width:100%;border-collapse:collapse;font-size:14px}.sptab td,.sptab th{border-bottom:1px solid var(--line);padding:6px 4px;vertical-align:top;text-align:left}.sptab td:nth-child(2){white-space:nowrap}
+.spitems{list-style:none;padding:0!important;margin:0;display:grid;gap:0!important}.spitem{border-bottom:1px solid var(--line);padding:6px 0;display:grid;gap:2px;font-size:14px}.spit1{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
+.sptag{display:inline-block;font-size:12px;border-radius:999px;padding:2px 8px;background:var(--card);border:1px solid var(--line);white-space:nowrap}.sptag.sp-educator{background:light-dark(#e6f0fb,#1d3150)}.sptag.sp-you{background:light-dark(#fff1dc,#3d2c12)}
+.spmeas td{min-width:30px}.spmeas td:nth-child(4){min-width:80px}
+.splabs{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px}.splab{border:1.5px dashed var(--line);border-radius:8px;padding:6px 8px;display:grid;gap:1px;font-size:14px}.splab b{font-size:22px;line-height:1}
+.spcards{display:grid;gap:8px}.spcard{border:1.5px solid var(--line);border-radius:12px;padding:10px;display:grid;gap:4px;font-size:14px}
+.spwords{display:grid;grid-template-columns:auto 1fr;gap:4px 10px;margin:0;font-size:14px}.spwords dt{font-weight:700}.spwords dd{margin:0}
+.spticks{list-style:none;padding-left:0!important}.spticks li::before{content:"☐ ";font-size:16px}
+.sptpls{overflow-x:auto}.sptile{margin:6px 0}.sptile svg{max-width:100%;height:auto;border:1px solid var(--line)}
+@media print{#v-spec .spplay,#v-spec .spctl,#v-spec .spmedia,#v-spec .spnext,#v-spec .segslot,#v-spec .noprint{display:none!important}
+ #v-spec .sptile svg{max-width:none;width:180mm;height:250mm;border:0}#v-spec .sptile{break-after:page;margin:0}
+ #v-spec .splabs{grid-template-columns:repeat(3,63mm);gap:0}#v-spec .splab{height:38mm;box-sizing:border-box;border-radius:0}
+ #v-spec .spcard{break-inside:avoid}#v-spec .spsec,#v-spec .spcards{color:#000}
+ body[data-print=labels] #v-spec .sp:not(.sp-labels),body[data-print=templates] #v-spec .sp:not(.sp-tpl),body[data-print=cards] #v-spec .sp:not(.sp-cards):not(.sp-cover),body[data-print=work] #v-spec .sp:not(.sp-work):not(.sp-need):not(.sp-labels):not(.sp-cover){display:none!important}
+ body[data-print=labels] #v-spec .sp-labels>p,body[data-print=labels] #v-spec .sp-labels summary,body[data-print=templates] #v-spec .sp-tpl>p,body[data-print=templates] #v-spec .sp-tpl summary,body[data-print=templates] #v-spec .sp-tpl h4{display:none}
+ body[data-print=all] #v-spec .sp-course{display:none}}
 </style>
 <main class="view" id="v-spec">
 <section class="sec">
@@ -637,6 +656,7 @@ nav.tabs svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1
 <script src="maker-spec.js"></script>
 <script src="sim-course.js"></script>
 <script src="sim-agent.js"></script>
+<script src="build-pack.js"></script>
 <script>
 {
 // ---- Sample prices (₹). Edit these. ----
@@ -775,14 +795,22 @@ $('cform').addEventListener('submit',async e=>{
 const STAT=['Requested','Price agreed','Making','Delivered'];
 // Ask the database for the latest status of this phone's orders (the team moves them along).
 async function refreshStatus(){
+ if(window.__specReqs&&ONLINE){const R=window.__specReqs().filter(r=>r.synced);if(R.length){const got=await Promise.all(R.map(r=>dbPost('rpc/spec_request_status',{p_id:r.id,p_phone:r.phone}).catch(()=>null)));
+  let ch=false;R.forEach((r,i)=>{if(Number.isInteger(got[i])&&got[i]!==r.status){r.status=got[i];ch=true}});if(ch){window.__saveSpecReqs();renderOrders()}}}
  const mine=orders.filter(o=>o.synced&&o.phone);if(!ONLINE||!mine.length)return;
  const got=await Promise.all(mine.map(o=>dbPost('rpc/order_status',{p_id:o.id,p_phone:o.phone}).catch(()=>null)));
  let changed=false;mine.forEach((o,i)=>{if(Number.isInteger(got[i])&&got[i]!==o.status){o.status=got[i];changed=true}});
  if(changed){save('lbm-orders',orders);renderOrders()}
 }
+const SSTAT=['Sent','Educator found','Preparing','Delivered'];
+function specReqHtml(){const R=window.__specReqs?window.__specReqs():[];return R.map(r=>`<div class="ord"><h3>${esc(r.title)}</h3>
+ <p class="small">Maker spec ${esc(r.code)} · ${esc(r.id)} · ${esc(r.date)} · ${r.to==='us'?'Learning by Making workshop':'an educator near '+esc(r.pin)}</p>
+ <div class="track">${SSTAT.map((x,i)=>`<div class="${i<=r.status?'ok':''}">${x}</div>`).join('')}</div></div>`).join('')}
 function renderOrders(){
+ const sr=specReqHtml();
+ if(!orders.length&&sr){$('olist').innerHTML=sr;return}
  if(!orders.length){$('olist').innerHTML=`<div class="empty"><p>No build kit requests yet.</p><a class="btn" href="#build">Customize a build kit</a></div>`;return}
- $('olist').innerHTML=orders.map(o=>`<div class="ord"><div style="display:flex;justify-content:space-between;gap:10px"><h3>${esc(o.kid)}'s ${esc(KIT.find(k=>k.id===o.cfg.kit).n.toLowerCase())}</h3></div>
+ $('olist').innerHTML=sr+orders.map(o=>`<div class="ord"><div style="display:flex;justify-content:space-between;gap:10px"><h3>${esc(o.kid)}'s ${esc(KIT.find(k=>k.id===o.cfg.kit).n.toLowerCase())}</h3></div>
  <p class="small">${o.cfg.design?esc(designText(o.cfg.design))+' · ':''}${esc(o.id)} · ${esc(o.date)} · ${esc(lvl(o.cfg.ease))} · ${esc(FIN.find(f=>f.id===o.cfg.finish).n)}${o.cfg.qty>1?' · ×'+o.cfg.qty:''} · to ${esc(o.city)}${o.monthly?' · monthly plan':''}</p>
  <div class="track">${STAT.map((s,i)=>`<div class="${i<=o.status?'ok':''}">${s}</div>`).join('')}</div>
  ${o.cfg.manual==='pdf'?'<p class="small">Your PDF manual will appear here once the build kit ships.</p>':''}</div>`).join('');
@@ -1150,8 +1178,8 @@ function cardHtml(c,i){
   return `<div class="ccard s3d"><b>${esc(c.name||'Your design')}</b><canvas data-s3d="${i}" width="640" height="480" aria-label="3D view of ${esc(c.name||'the design')}"></canvas>
   <p class="ktest ${VCLS[c.verdict]||''}" style="margin:0">${esc(c.headline||'')}</p>${(c.issues||[]).slice(0,2).map(x=>`<p class="small" style="margin:0">! ${esc(x)}</p>`).join('')}
   <div class="cbtns">${latest?`<a class="chip" href="#sim">Open on the workbench</a><a class="chip" href="#spec">Make the maker spec</a>`:`<button type="button" class="chip" data-usev="${i}">Go back to this version</button>`}</div></div>`}
- if(c.type==='mspec')return `<div class="ccard"><b>Maker spec · ${esc(c.title)}</b><p class="small" style="margin:0">${esc(c.headline)} ${c.pieces} pieces, ${c.steps} build steps, with a build animation, GIFs and a video made from it.</p>
-  <div class="cbtns"><a class="btn sm" href="#spec">Open the maker spec</a><a class="btn ghost sm" href="#makers">Find educators near you</a><a class="btn ghost sm" href="#contact">Ask us for this build kit</a></div></div>`;
+ if(c.type==='mspec')return `<div class="ccard"><b>Maker spec · ${esc(c.title)}</b><p class="small" style="margin:0">${esc(c.headline)} ${c.pieces} pieces, ${c.steps} build steps. Everything to make it in one pack: timber, hardware, finish, templates, tools, step cards and a build video, ready to send to an educator near you.</p>
+  <div class="cbtns"><a class="btn sm" href="#spec">Open the maker spec</a><a class="btn ghost sm" href="#spec">Send it to an educator</a></div></div>`;
  if(c.type==='kdesign'){const t=c.state.test||{};
   return `<div class="ccard"><b>${esc(c.state.brief.object||'Your design')} · side view</b>${KA.svg(c.state)}<p class="ktest k-${esc(t.status||'empty')}">${esc(t.headline||'')}</p>
   ${(t.issues||[]).slice(0,3).map(x=>`<p class="small">${x.level==='fail'?'✗':'!'} ${esc(x.text)}</p>`).join('')}
@@ -1191,6 +1219,8 @@ function lastS3d(){for(let m=chatLog.length-1;m>=0;m--){const cs=chatLog[m].card
 const saveChat=()=>{save('lbm-chat',chatLog.slice(-60));save('lbm-chat-events',chatEvents)};
 const MSP=window.MakerSpec,SC=window.SimCourse,SA=window.SimAgent;
 let specPlayer=null,specUrls=[],specMeta=load('lbm-specmeta',{});
+const BP=window.BuildPack;let packOpts=load('lbm-packopts',{}),specReqs=load('lbm-specreqs',[]);
+window.__specReqs=()=>specReqs;window.__saveSpecReqs=()=>save('lbm-specreqs',specReqs);
 const isDark=()=>matchMedia('(prefers-color-scheme: dark)').matches;
 const VCLS={holds:'k-holds',wobbles:'k-warn',sags:'k-warn',tippy:'k-warn',tips:'k-bad',breaks:'k-bad',falls:'k-bad'};
 // ---- Build kit designer (kit-agent.js): on claude.ai the page asks Claude on the viewer's own account ----
@@ -1412,36 +1442,134 @@ function renderSpec(){
  stopSpec();specUrls.forEach(u=>URL.revokeObjectURL(u));specUrls=[];specBlobs=[];
  const root=$('specroot'),d=curDesign();
  if(!d||!MSP||!d.pieces.length){root.innerHTML=`<h2>Maker spec</h2><p>There's nothing to make a spec from yet. <a href="#sim">Pick a design in the Simulator</a> or <a href="#chat">ask the guide</a> to design one with you.</p>`;return}
- const k=MSP.makeSpec(d,specMeta.name===d.name?specMeta:{}),n=k.counts,mm=v=>Math.round(v);
+ const k=MSP.makeSpec(d,specMeta.name===d.name?specMeta:{}),n=k.counts;
  const lineTxt=['standing','sleeping','slanting','curve'].filter(x=>n[x]).map(x=>`${n[x]} ${x==='curve'?'curve':x+' line'}${n[x]>1?'s':''}`).join(', ');
- root.innerHTML=`<div class="sphead"><div><p class="small" style="margin:0">Maker spec</p><h2 style="margin:2px 0">${esc(k.title)}</h2>
- <p class="small" style="margin:0">${k.size[0]} wide × ${k.size[2]} deep × ${k.size[1]} high (mm) · about ${k.weightKg} kg · ${k.cut.reduce((a,g)=>a+g.qty,0)} pieces · ${esc(lineTxt)}</p></div></div>
+ const O=BP.OPTIONS,po=BP.cleanOpts(packOpts);
+ root.innerHTML=`<div class="sp sp-cover"><p class="small" style="margin:0">Maker spec · <span id="spcode"></span></p><h2 style="margin:2px 0">${esc(k.title)}</h2>
+ <p class="small" style="margin:0">${k.size[0]} wide × ${k.size[2]} deep × ${k.size[1]} high (mm) · about ${k.weightKg} kg · ${k.cut.reduce((a,g)=>a+g.qty,0)} pieces · ${esc(lineTxt)}</p>
  <p class="ktest ${VCLS[k.test.verdict]||''}" style="margin:6px 0"><b>${esc(k.test.headline)}</b>${k.test.maxKg!=null?` It can take about ${k.test.maxKg} kg.`:''}</p>
  ${k.test.verdict!=='holds'&&k.test.verdict!=='wobbles'?`<p class="small">Fix this before you make it: <a href="#sim">change it on the workbench</a> or <a href="#chat">ask the guide</a>.</p>`:''}
- <div class="spsec"><h3>The build course</h3><p class="small" style="margin:0">Made from your design: watch each step, then make GIFs or a video to share with your child and your educator.</p>
+ <p class="small" style="margin:0">Everything to make it is in this one pack: the timber, hardware, glue and finish, templates, tools and safety gear, the build sessions, and learning materials for your child. Hand it to an educator near you and they prepare and deliver it.</p></div>
+ <div class="sp sp-opts spbox noprint"><h3>Your build kit</h3>
+  <p class="small" style="margin:0">What should the educator prepare?</p>
+  <div class="spseg" role="group" aria-label="What the educator prepares">${Object.entries(O.level).map(([id,x])=>`<button type="button" class="chip" data-po="level" data-v="${id}" aria-pressed="${po.level===id}">${esc(x.n)}</button>`).join('')}</div>
+  <p class="small" style="margin:0" id="splvl">${esc(O.level[po.level].d)}</p>
+  <label class="chk"><input type="checkbox" data-po="hardware" ${po.hardware?'checked':''}><span>Include the hardware and glue</span></label>
+  <label class="chk"><input type="checkbox" data-po="finish" ${po.finish?'checked':''}><span>Include sandpaper and a child-safe finish</span></label>
+  <p class="small" style="margin:0">Where will you build it?</p>
+  <div class="spseg" role="group" aria-label="Tools">${Object.entries(O.tools).map(([id,x])=>`<button type="button" class="chip" data-po="tools" data-v="${id}" aria-pressed="${po.tools===id}">${esc(x.n)}</button>`).join('')}</div>
+  <div class="spseg" role="group" aria-label="Learning materials"><button type="button" class="chip" data-po="learning" data-v="print" aria-pressed="${po.learning==='print'}">Printed learning materials</button><button type="button" class="chip" data-po="learning" data-v="digital" aria-pressed="${po.learning==='digital'}">In the app only</button></div>
+  <label class="f" style="max-width:220px">Children building it<select class="t" data-po="children">${[1,2,3].map(x=>`<option ${po.children===x?'selected':''}>${x}</option>`).join('')}</select></label>
+  <div class="cbtns"><a class="btn sm" href="#sphand">Send it to an educator</a><button type="button" class="btn ghost sm" data-sp="sharepack">Share the pack</button></div></div>
+ <div class="sp sp-course spsec noprint"><h3>The build course</h3><p class="small" style="margin:0">Made from your design: watch each step, then make GIFs or a video to share with your child and your educator.</p>
  <div class="spplay"><canvas id="spcv" width="800" height="600" aria-label="Animation of the build, step by step"></canvas></div>
  <div class="spctl"><button type="button" class="chip" data-sp="prev" aria-label="Previous step">◀</button><button type="button" class="btn sm" data-sp="play">Play the build</button><button type="button" class="chip" data-sp="next" aria-label="Next step">▶</button><span class="small" id="spat"></span></div>
  <div class="spmedia"><div class="cbtns"><button type="button" class="btn ghost sm" data-mk="gif">GIF of the whole build</button><button type="button" class="btn ghost sm" data-mk="stepgif">GIF of this step</button><button type="button" class="btn ghost sm" data-mk="allgif">A GIF for every step</button><button type="button" class="btn ghost sm" data-mk="video">Video</button></div>
  <p class="small" id="spprog" role="status"></p><div class="spgifs" id="spout"></div></div>
- <ol class="spsteps" id="spsteps"><li data-k="0"><button type="button" class="lnk" data-go="0">Start: the finished piece</button><span class="small">${esc(k.prepare)}</span></li>
- ${k.steps.map((s,i)=>`<li data-k="${i+1}"><button type="button" class="lnk" data-go="${i+1}">${i+1}. ${esc(s.title)}</button><span class="small">${esc(s.why)}</span>${s.joins.map(j=>`<span class="small">· ${esc(j)}</span>`).join('')}</li>`).join('')}
- <li data-k="${k.steps.length+1}"><button type="button" class="lnk" data-go="${k.steps.length+1}">${k.steps.length+1}. Test it</button><span class="small">${esc(k.finish)}</span></li></ol>
-</div>
- <div class="spsec"><h3>Cut list</h3><p class="small" style="margin:0">${esc(k.prepare)}</p><ol>${k.cut.map(g=>`<li><b>${esc(g.names[0])}${g.qty>1?' ×'+g.qty:''}</b>: ${esc(g.material)}, ${esc(g.size)}${g.work.length?`<ul>${g.work.map(w=>`<li>${esc(w)}</li>`).join('')}</ul>`:''}</li>`).join('')}</ol>
- ${Object.keys(k.hardware).length?`<p class="small" style="margin:0"><b>Hardware:</b> ${Object.entries(k.hardware).map(([a,b])=>esc(a)+': '+esc(String(b))).join(' · ')}</p>`:''}</div>
- <div class="spsec"><h3>The lines and joints</h3><ul>${k.lines.map(l=>`<li><b>${esc(l.name)}</b>: ${esc(l.what)}${l.moves?', moves':''}</li>`).join('')}</ul>
- <ul>${k.joints.map(j=>`<li><b>${esc(j.a)} → ${esc(j.b)}</b> (${j.kind}): ${esc(j.how)}</li>`).join('')}${k.slopes.map(s=>`<li><b>${esc(s.piece)}</b> slopes ${s.deg}°: ${esc(s.legs[0])} receives it at ${s.receive[0]}°, ${esc(s.legs[1])} at ${s.receive[1]}°. They add up to 180°.</li>`).join('')}</ul></div>
- <div class="spsec"><h3>What your child learns</h3><ul>${k.skills.map(x=>`<li>${esc(x)}</li>`).join('')}</ul><h3>Tools</h3><ul>${k.tools.map(x=>`<li>${esc(x)}</li>`).join('')}</ul><h3>Safety</h3><ul>${k.safety.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>
- <div class="spsec spnext"><h3>Make it</h3><p class="small" style="margin:0">You don't need us to make it. Take this spec to an educator near you, a local carpenter, and make it with your child; share it with your community; or ask us for the build kit.</p>
- <a class="btn" href="#makers">Find an educator near you</a><button type="button" class="btn ghost" data-sp="share">Share with your community</button><a class="btn ghost" href="#contact">Ask us for this build kit</a>
- <div class="cbtns"><button type="button" class="chip" data-sp="print">Print or save PDF</button><button type="button" class="chip" data-sp="copy">Copy as text</button><a class="chip" href="#sim">Change the design</a><a class="chip" href="#chat">Ask the guide</a></div>
- <textarea class="t" id="spcopy" hidden readonly rows="8" aria-label="Maker spec as text"></textarea></div>`;
- root._spec=k;
+ <ol class="spsteps" id="spsteps"><li data-k="0"><button type="button" class="lnk" data-go="0">Start: the finished piece</button></li>
+ ${k.steps.map((s,i)=>`<li data-k="${i+1}"><button type="button" class="lnk" data-go="${i+1}">${i+1}. ${esc(s.title)}</button></li>`).join('')}
+ <li data-k="${k.steps.length+1}"><button type="button" class="lnk" data-go="${k.steps.length+1}">${k.steps.length+1}. Test it</button></li></ol></div>
+ <div id="sppack"></div>
+ <details class="sp sp-spec spsec"><summary><h3>Cut list, joints and the lines</h3></summary><p class="small" style="margin:0">${esc(k.prepare)}</p><ol>${k.cut.map(g=>`<li><b>${esc(g.names[0])}${g.qty>1?' ×'+g.qty:''}</b>: ${esc(g.material)}, ${esc(g.size)}${g.work.length?`<ul>${g.work.map(w=>`<li>${esc(w)}</li>`).join('')}</ul>`:''}</li>`).join('')}</ol>
+ <ul>${k.joints.map(j=>`<li><b>${esc(j.a)} → ${esc(j.b)}</b> (${j.kind}): ${esc(j.how)}</li>`).join('')}${k.slopes.map(s=>`<li><b>${esc(s.piece)}</b> slopes ${s.deg}°: ${esc(s.legs[0])} receives it at ${s.receive[0]}°, ${esc(s.legs[1])} at ${s.receive[1]}°. They add up to 180°.</li>`).join('')}</ul>
+ <ul>${k.lines.map(l=>`<li><b>${esc(l.name)}</b>: ${esc(l.what)}${l.moves?', moves':''}</li>`).join('')}</ul>
+ <h3>What your child learns</h3><ul>${k.skills.map(x=>`<li>${esc(x)}</li>`).join('')}</ul><h3>Safety</h3><ul>${k.safety.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></details>
+ <div class="sp sp-hand spsec spnext noprint" id="sphand"><h3>Hand it to an educator</h3>
+ <p class="small" style="margin:0">You don't need us to make it. An educator near you, a local carpenter or workshop, prepares everything in this pack and delivers it, then helps your child build it if you like.</p>
+ <div id="spsend"></div>
+ <h3 style="font-size:15px">Already know a carpenter?</h3><p class="small" style="margin:0">Send them the pack. It has the design code, so they can open this exact design in the app.</p>
+ <div class="cbtns"><button type="button" class="btn ghost sm" data-sp="sharepack">Share the pack</button><button type="button" class="chip" data-sp="copypack">Copy as text</button><button type="button" class="chip" data-print="all">Print or save PDF</button></div>
+ <textarea class="t" id="spcopy" hidden readonly rows="8" aria-label="Build kit pack as text"></textarea>
+ <div class="cbtns"><a class="chip" href="#makers">Find educators near you</a><a class="chip" href="#sim">Change the design</a><a class="chip" href="#chat">Ask the guide</a></div></div>`;
+ root._spec=k;root._design=d;
+ renderPack();renderSend();
  if(SC){
   const steps=$('spsteps'),count=k.steps.length+2;
   specPlayer=SC.player($('spcv'),d,k,i=>{steps.querySelectorAll('li').forEach(li=>li.toggleAttribute('aria-current',+li.dataset.k===i));$('spat').textContent=i===0?'The finished piece':i===count-1?'Test it':`Step ${i} of ${k.steps.length}`;
    const pb=root.querySelector('[data-sp=play]');if(pb)pb.textContent=specPlayer&&specPlayer.playing?'Pause':'Play the build'});
  }
+}
+// The pack: everything needed, made again whenever a kit choice changes.
+const SUP={educator:'Educator',you:'You','educator (at the workshop)':'At the workshop','in the app':'In the app'};
+function renderPack(){
+ const root=$('specroot'),k=root._spec,d=root._design;if(!k||!BP)return;
+ const pk=BP.makePack(d,k,packOpts);root._pack=pk;
+ $('spcode').textContent=pk.code;$('splvl').textContent=BP.OPTIONS.level[pk.options.level].d;
+ const row=x=>`<li class="spitem"><div class="spit1"><b>${esc(x.what)}</b><span class="sptag sp-${esc(x.by.split(' ')[0])}">${esc(SUP[x.by]||x.by)}</span></div><div>${esc(x.qty)}</div>${x.for?`<div class="small">For ${esc(x.for)}</div>`:''}</li>`;
+ const H=pk.handover,L=pk.learning,P=pk.process;
+ $('sppack').innerHTML=`<details class="sp sp-need spsec" open><summary><h3>Everything you need</h3></summary>
+ <p class="small" style="margin:0">Each line says who supplies it. Quantities include a little spare.</p>
+ ${BP.SECTIONS.map(([key,name])=>pk.buy[key].length?`<h4>${esc(name)}</h4><ul class="spitems">${pk.buy[key].map(row).join('')}</ul>`:'').join('')}</details>
+ <details class="sp sp-labels spsec"><summary><h3>Pieces and labels (${pk.pieces.length})</h3></summary>
+ <p class="small" style="margin:0">Every piece gets a numbered label, in build order, so your child can find it on the step cards.</p>
+ <div class="splabs">${pk.pieces.map(p=>`<div class="splab"><b>${p.n}</b><span>${esc(p.name)}</span><span class="small">${esc(p.size)} · ${esc(p.material)}</span><span class="small">Step ${p.step} · ${esc(pk.code)}</span></div>`).join('')}</div>
+ <div class="cbtns noprint"><button type="button" class="chip" data-print="labels">Print the labels</button></div></details>
+ <details class="sp sp-sessions spsec"><summary><h3>Build sessions (about ${Math.round(P.totalMinutes/60*2)/2} hours)</h3></summary>
+ <ol>${P.sessions.map(s=>`<li><b>${esc(s.title)}</b>, about ${s.mins} min. ${esc(s.what)}</li>`).join('')}</ol>
+ <h4>Checks as you go</h4><ul>${P.checks.map(c=>`<li>${esc(c)}</li>`).join('')}</ul></details>
+ <details class="sp sp-cards spsec"><summary><h3>Learning materials: step cards and more</h3></summary>
+ <div class="spcards">${L.cards.map(c=>`<div class="spcard"><p class="small" style="margin:0">Step ${c.n} · pieces ${c.pieces.join(', ')} · about ${c.mins} min</p><b>${esc(c.title)}</b><p class="small" style="margin:0">${esc(c.why)}</p>
+  <p style="margin:0">${esc(c.child)} ${esc(c.adult)}</p><p style="margin:0"><b>Ask:</b> ${esc(c.ask)}</p><p style="margin:0"><b>Check:</b> ${esc(c.check)}</p><p class="small" style="margin:0"><b>Words:</b> ${c.words.map(esc).join(', ')}</p></div>`).join('')}</div>
+ <h4>Words to learn</h4><dl class="spwords">${L.words.map(w=>`<dt>${esc(w.word)}</dt><dd>${esc(w.means)}</dd>`).join('')}</dl>
+ <h4>Measuring sheet</h4><div class="sptw"><table class="sptab spmeas"><thead><tr><th>#</th><th>Piece</th><th>Should be</th><th>I measured</th><th>✓</th></tr></thead><tbody>${L.worksheet.map(w=>`<tr><td>${w.n}</td><td>${esc(w.name)}</td><td>${esc(w.should)}</td><td></td><td></td></tr>`).join('')}</tbody></table></div>
+ <h4>Talk about it afterwards</h4><ul>${L.questions.map(q=>`<li>${esc(q)}</li>`).join('')}</ul>
+ <h4>Make it yours</h4><ul>${L.ideas.map(q=>`<li>${esc(q)}</li>`).join('')}</ul>
+ <div class="cbtns noprint"><button type="button" class="chip" data-print="cards">Print the step cards and sheets</button></div></details>
+ ${pk.buy.templates.some(t=>t.curve||t.angle)?`<details class="sp sp-tpl spsec"><summary><h3>Full-size templates</h3></summary><p class="small" style="margin:0">Print at 100% (no "fit to page"); check the 100 mm bar with a ruler. Large templates come on several sheets: tape them together on the dashed lines.</p>
+ <div class="noprint cbtns"><button type="button" class="chip" data-print="templates">Print the templates</button></div><div class="sptpls">${pk.buy.templates.filter(t=>t.curve||t.angle).map(t=>t.curve?curveTpl(t.curve):angleTpl(t.angle)).join('')}</div></details>`:''}
+ <details class="sp sp-work spsec"><summary><h3>For the educator: the work order</h3></summary>
+ <p style="margin:0"><b>${esc(H.level)}</b>: ${esc(H.levelText)} About ${H.prepMinutes} minutes of preparation.</p>
+ <ol>${H.educatorDoes.map(t=>`<li>${esc(t)}</li>`).join('')}</ol>
+ <h4>Quality checks before it leaves</h4><ul>${H.qc.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>
+ <h4>Packing list</h4><ul class="spticks">${H.packing.map(t=>`<li>${esc(t.item)}${t.qty?`: ${esc(t.qty)}`:''}</li>`).join('')}</ul>
+ <div class="cbtns noprint"><button type="button" class="chip" data-print="work">Print the work order</button></div></details>
+ <details class="sp sp-arrive spsec"><summary><h3>When it arrives: check</h3></summary><ul class="spticks">${H.acceptance.map(t=>`<li>${esc(t)}</li>`).join('')}</ul></details>`;
+}
+// Full-size templates, in millimetres, cut into A4 sheets when they're bigger than one.
+const TW=180,TH=250;
+function tiles(w,h,draw,title){
+ const nx=Math.max(1,Math.ceil((w-10)/(TW-10))),ny=Math.max(1,Math.ceil((h-10)/(TH-10))),out=[];
+ for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){const x=i*(TW-10),y=j*(TH-10),n=j*nx+i+1;
+  out.push(`<figure class="sptile"><svg width="${TW}mm" height="${TH}mm" viewBox="${x} ${y} ${TW} ${TH}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${esc(title)}, sheet ${n} of ${nx*ny}">
+  <rect x="${x+.5}" y="${y+.5}" width="${TW-1}" height="${TH-1}" fill="#fff" stroke="#999" stroke-width=".3" stroke-dasharray="${nx*ny>1?'3 2':'0'}"/>${draw}
+  <g transform="translate(${x+8} ${y+TH-14})" font-family="Inter,sans-serif" font-size="4" fill="#333"><text y="-3">${esc(title)} · sheet ${n} of ${nx*ny}${nx*ny>1?' · overlap 10 mm on the dashed edges':''}</text><rect y="1" width="100" height="3" fill="#333"/><text x="102" y="4">100 mm: check with a ruler</text></g></svg></figure>`)}
+ return out.join('');
+}
+function curveTpl(c){
+ const R=c.R,L=c.L,ri=c.rise,W=c.W||60,m=15,cx=m+L/2,cyc=m+R,pts=(r,n=60)=>{const a=Math.asin(Math.min(1,(L/2)/R));const out=[];for(let i=0;i<=n;i++){const t=-a+2*a*i/n;out.push([cx+r*Math.sin(t),cyc-r*Math.cos(t)])}return out};
+ const outer=pts(R),inner=pts(R-W),poly=[...outer,...inner.reverse()].map(p=>p.map(v=>v.toFixed(1)).join(',')).join(' ');
+ const w=L+2*m,h=ri+W+2*m+20;
+ const draw=`<polygon points="${poly}" fill="#f3e3c8" stroke="#000" stroke-width=".5"/><line x1="${m}" y1="${m+ri}" x2="${m+L}" y2="${m+ri}" stroke="#1e5aa8" stroke-width=".3" stroke-dasharray="2 2"/>
+ <text x="${cx}" y="${m+ri+W/2+3}" text-anchor="middle" font-family="Inter,sans-serif" font-size="5">${esc(c.name)}: ${L} mm between the ends, middle ${ri} mm up, radius ${R} mm</text>`;
+ return `<h4>${esc(c.name)}</h4>`+tiles(w,h,draw,'Curve template: '+c.name);
+}
+function angleTpl(s){
+ const a=s.deg*Math.PI/180,x0=20,y0=110,l=140;
+ const draw=`<line x1="${x0}" y1="${y0}" x2="${x0+l}" y2="${y0}" stroke="#000" stroke-width=".6"/><line x1="${x0}" y1="${y0}" x2="${(x0+l*Math.cos(a)).toFixed(1)}" y2="${(y0-l*Math.sin(a)).toFixed(1)}" stroke="#000" stroke-width=".6"/>
+ <path d="M${x0+40} ${y0} A40 40 0 0 0 ${(x0+40*Math.cos(a)).toFixed(1)} ${(y0-40*Math.sin(a)).toFixed(1)}" fill="none" stroke="#1e5aa8" stroke-width=".5"/><text x="${x0+44}" y="${y0-4}" font-family="Inter,sans-serif" font-size="6">${s.deg}°</text>
+ <text x="${x0}" y="${y0+16}" font-family="Inter,sans-serif" font-size="5">${esc(s.piece)} slopes ${s.deg}°. ${esc(s.legs[0])} meets it at ${s.receive[0]}°, ${esc(s.legs[1])} at ${s.receive[1]}°: ${s.receive[0]} + ${s.receive[1]} = 180.</text>`;
+ return `<h4>Angle guide: ${esc(s.piece)}</h4>`+tiles(TW,TH,draw,'Angle guide: '+s.piece);
+}
+function printPart(which){
+ const sec=$('v-spec'),opened=[...sec.querySelectorAll('details:not([open])')];opened.forEach(x=>x.open=true);
+ document.body.dataset.print=which;
+ const done=()=>{delete document.body.dataset.print;opened.forEach(x=>x.open=false);removeEventListener('afterprint',done)};
+ addEventListener('afterprint',done);print();setTimeout(()=>{if(document.body.dataset.print)done()},60000);
+}
+// Send the pack to an educator near you (or to our team), with the design code.
+function renderSend(){
+ const box=$('spsend');if(!box)return;const k=$('specroot')._pack;
+ const sent=specReqs.find(r=>r.code===(k&&k.code));
+ if(sent){box.innerHTML=sent.synced?`<div class="ccard" role="status"><b>Sent: request ${esc(sent.id)}</b><p class="small" style="margin:0">We'll call you to introduce ${sent.to==='us'?'our workshop':'an educator near '+esc(sent.pin)}. They'll go through the pack with you and confirm everything before they cut anything. Track it in <a href="#orders">your requests</a>.</p></div>`
+  :`<div class="ccard" role="status"><b>Saved: request ${esc(sent.id)}</b><p class="small" style="margin:0">This prototype isn't connected yet, so nothing was sent. Meanwhile, share the pack with a carpenter you know.</p></div>`;return}
+ box.innerHTML=`<form id="spform" class="ccard" novalidate><b>Send this pack to an educator near you</b>
+ <div class="spseg" role="group" aria-label="Who prepares it"><button type="button" class="chip" data-to="educator" aria-pressed="true">An educator near me</button><button type="button" class="chip" data-to="us" aria-pressed="false">Learning by Making's workshop</button></div>
+ <label class="f">Your name<input class="t" name="name" autocomplete="name" maxlength="80"></label>
+ <label class="f">Mobile number<input class="t" name="phone" inputmode="tel" autocomplete="tel"></label>
+ <div class="row2"><label class="f">Area<input class="t" name="area" maxlength="80" autocomplete="address-level2"></label><label class="f">PIN code<input class="t" name="pin" inputmode="numeric" maxlength="6" autocomplete="postal-code"></label></div>
+ <label class="f">Anything they should know? <span class="small" style="font-weight:400">(optional)</span><textarea class="t" name="notes" maxlength="300" rows="2"></textarea></label>
+ <p class="err" role="alert"></p><button class="btn" type="submit">Send the pack</button>
+ <p class="small" style="margin:0">${ONLINE?'We use your number only to arrange this build kit. Your number goes to the educator only when you agree.':'Prototype: saved on this device only, nothing is sent.'}</p></form>`;
 }
 function specFile(blob,name,label){
  const u=URL.createObjectURL(blob);specUrls.push(u);const out=$('spout');if(!out)return;
@@ -1479,11 +1607,40 @@ $('specroot').addEventListener('click',async e=>{
  if(a==='play'&&specPlayer){if(specPlayer.playing){specPlayer.pause();b.textContent='Play the build'}else{specPlayer.play();b.textContent='Pause'}}
  else if(a==='prev'&&specPlayer){specPlayer.pause();specPlayer.go(specPlayer.scene-1)}
  else if(a==='next'&&specPlayer){specPlayer.pause();specPlayer.go(specPlayer.scene+1)}
- else if(a==='print')print();
- else if(a==='share'||a==='copy'){const text=MSP.specText(k);
-  if(a==='share')try{if(navigator.share){await navigator.share({title:'Maker spec: '+k.title,text});return}}catch(x){if(x&&x.name==='AbortError')return}
+ else if(a==='sharepack'||a==='copypack'){const pk=root._pack,code=await BP.designCode(root._design).catch(()=>null),text=BP.packText(pk,MSP.specText(k),code);
+  if(a==='sharepack')try{if(navigator.share){await navigator.share({title:`Build kit pack ${pk.code}: ${k.title}`,text});return}}catch(x){if(x&&x.name==='AbortError')return}
   try{await navigator.clipboard.writeText(text);b.textContent='Copied';return}catch(x){}
   const ta=$('spcopy');ta.hidden=false;ta.value=text;ta.focus();ta.select();b.textContent='Copy the text below'}
+});
+$('specroot').addEventListener('click',e=>{
+ const pr=e.target.closest('[data-print]');if(pr){printPart(pr.dataset.print);return}
+ const to=e.target.closest('[data-to]');if(to){to.parentNode.querySelectorAll('[data-to]').forEach(x=>x.setAttribute('aria-pressed',String(x===to)));return}
+ const po=e.target.closest('button[data-po]');if(po){packOpts={...packOpts,[po.dataset.po]:po.dataset.v};save('lbm-packopts',packOpts);po.parentNode.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',String(x===po)));renderPack();renderSend()}
+});
+$('specroot').addEventListener('change',e=>{
+ const t=e.target;if(!t.dataset||!t.dataset.po)return;
+ packOpts={...packOpts,[t.dataset.po]:t.type==='checkbox'?t.checked:Number(t.value)};save('lbm-packopts',packOpts);renderPack();renderSend();
+});
+$('specroot').addEventListener('submit',async e=>{
+ const f=e.target;if(f.id!=='spform')return;e.preventDefault();
+ const root=$('specroot'),pk=root._pack,k=root._spec,d=root._design;if(!pk)return;
+ const v=n=>f.elements[n].value.trim(),err=t=>f.querySelector('.err').textContent=t,ph=phone10(v('phone'));
+ if(!v('name')){err('Please add your name.');return}
+ if(!/^[6-9]\d{9}$/.test(ph)){err('Please enter a 10-digit mobile number.');return}
+ if(!/^[1-9]\d{5}$/.test(v('pin'))){err('PIN code should be 6 digits.');return}
+ const to=f.querySelector('[data-to][aria-pressed=true]').dataset.to,btn=f.querySelector('[type=submit]');
+ busy(btn,true,'Sending…');
+ try{
+  const code=await BP.designCode(d);
+  const r={id:newId(),code:pk.code,title:k.title,to,pin:v('pin'),phone:ph,date:new Date().toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'}),status:0,level:pk.options.level};
+  if(ONLINE){
+   const row=()=>({id:r.id,spec_code:pk.code,parent_name:v('name'),phone:ph,area:v('area')||null,pin:v('pin'),send_to:to,title:k.title.slice(0,80),notes:v('notes')||null,options:pk.options,
+    pack:{size:k.size,test:k.test.headline,pieces:pk.pieces,buy:pk.buy,handover:pk.handover,sessions:pk.process.sessions},design_code:code});
+   try{await dbPost('spec_requests',row())}catch(x){if(x.status!==409)throw x;r.id=newId();await dbPost('spec_requests',row())}
+   r.synced=true;
+  }
+  specReqs.unshift(r);save('lbm-specreqs',specReqs);renderSend();renderOrders();
+ }catch(x){busy(btn,false);err(NET_ERR)}
 });
 // The design strip on the guide: the same design as the workbench.
 function renderDesStrip(){

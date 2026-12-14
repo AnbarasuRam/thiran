@@ -535,6 +535,9 @@
     if (sheet === 'presets') {
       h = `<h3>Start from a design</h3><p class="small">Pick one to change into your own, or start empty. Your design now is kept: Undo brings it back.</p>
       <div class="simgal">${Object.entries(S.TEMPLATES).map(([k, n]) => `<button type="button" class="simcard" data-preset="${k}"><canvas data-thumb="${k}" width="320" height="220" aria-hidden="true"></canvas><span>${esc(n)}</span></button>`).join('')}</div>
+      ${window.BuildPack ? `<h3>Open a design code</h3><p class="small">Got a build kit pack from a family? Paste its design code (it starts with LBM1.) to open the exact design.</p>
+      <textarea class="t simcode" rows="2" aria-label="Design code" placeholder="LBM1.…"></textarea><p class="err simcodeerr" role="alert"></p>
+      <div class="cbtns"><button type="button" class="btn sm" data-act="opencode">Open it</button></div>` : ''}
       <div class="cbtns"><button type="button" class="btn ghost" data-act="close">Keep my design</button></div>`;
     } else if (sheet === 'add') {
       h = `<h3>Add a piece</h3>
@@ -746,6 +749,13 @@
       else if (act === 'list') { sheet = 'list'; panel(); }
       else if (act === 'add') placeNew();
       else if (act === 'pick') { picking = !picking; panel(); }
+      else if (act === 'opencode') {
+        const ta = el.querySelector('.simcode'), er = el.querySelector('.simcodeerr');
+        window.BuildPack.readDesignCode(ta.value).then(nd => {
+          change(() => { d.pieces = nd.pieces; d.joints = nd.joints; d.next = nd.next; d.name = nd.name; d.brief = nd.brief; sel = null; sheet = null; });
+          el.querySelector('.simtitle').value = d.name; res = null; fit(); draw(); panel(); notify(); flash(`Opened ${d.name}. Undo (↶) brings your last design back.`);
+        }).catch(x => { er.textContent = x.message && /design code|open design/.test(x.message) ? x.message : 'That code didn\'t open. Check it was copied whole.'; });
+      }
       else if (act === 'presets') { sheet = sheet === 'presets' ? null : 'presets'; sel = null; panel(); draw(); }
       else if (act === 'together') { together = !together; panel(); draw(); }
       else if (act === 'drop') { let mm = 0; change(() => { mm = S.drop(d, moveIds()); }); flash(mm > 0.5 ? `It dropped ${r0(mm)} mm and rests there now.` : 'It is already resting on something.'); }
