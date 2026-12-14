@@ -119,3 +119,69 @@ test('two side frames standing apart are caught, not called stable', () => {
   assert.ok(['tippy', 'tips'].includes(t.verdict), t.headline);
   assert.ok(t.issues.some(i => /stand apart from the rest/.test(i.text)));
 });
+
+test('the new starters stand and hold: a cabinet with a door and drawer, a rocking stool', () => {
+  for (const [k, kg] of [['cabinet', 30], ['rocker', 80]]) {
+    const t = S.test(S.template(k), { kg });
+    assert.ok(['holds', 'wobbles'].includes(t.verdict), `${k}: ${t.headline} ${JSON.stringify(t.issues)}`);
+  }
+  assert.ok(S.test(S.template('rocker'), { kg: 30 }).issues.some(i => i.kind === 'rocks'));
+});
+
+test('a round rod is weaker than the square it fits in; a curve rises and rests on its middle', () => {
+  const beam = shape => {
+    const d = S.newDesign();
+    const a = S.addPiece(d, { orient: 'upright', L: 300, W: 45, T: 45, pos: [0, 0, 0] });
+    const b = S.addPiece(d, { orient: 'upright', L: 300, W: 45, T: 45, pos: [645, 0, 0] });
+    const r = S.addPiece(d, { name: 'Bar', shape, orient: 'flat', L: 600, W: 25, T: 25, pos: [45, 275, 10] });
+    S.join(d, r, a, { type: 'glue' }); S.join(d, r, b, { type: 'glue' });
+    return S.test(d, { kg: 10 }).pieces[r];
+  };
+  assert.ok(beam('rod') > beam('board') * 1.5, `${beam('rod')} vs ${beam('board')}`);
+  const d = S.newDesign();
+  const c = S.addPiece(d, { shape: 'curve', rise: -40, orient: 'edge', L: 480, W: 60, T: 22, pos: [0, 40, 0] });
+  const bb = S.geom.aabb(S.getP(d, c));
+  assert.ok(Math.abs(bb.min[1]) < 0.5 && Math.abs(bb.max[1] - 100) < 0.5, JSON.stringify(bb));
+});
+
+test('a slot cut in the middle of a shelf weakens it; carving leaves boxes', () => {
+  const d = S.newDesign();
+  const a = S.addPiece(d, { orient: 'upright', L: 300, W: 200, T: 18, pos: [0, 0, 0] });
+  const b = S.addPiece(d, { orient: 'upright', L: 300, W: 200, T: 18, pos: [618, 0, 0] });
+  const sh = S.addPiece(d, { name: 'Shelf', orient: 'flat', L: 600, W: 200, T: 18, pos: [18, 282, 0] });
+  S.join(d, sh, a, { type: 'screw' }); S.join(d, sh, b, { type: 'screw' });
+  const u0 = S.test(d, { kg: 20 }).pieces[sh];
+  S.addNotch(d, sh, { from: 'top', start: 280, len: 40, depth: 9 });
+  assert.ok(S.test(d, { kg: 20 }).pieces[sh] > u0 * 2);
+  const cells = S.geom.cells(S.getP(d, sh));
+  assert.equal(cells.length, 3);
+  assert.equal(cells[1].y1, 9);
+});
+
+test('a hinged door swings with its knob, a drawer slides out, and both shift the balance', () => {
+  const d = S.template('cabinet');
+  const hinge = d.joints.find(j => j.type === 'hinge'), slide = d.joints.find(j => j.type === 'slide');
+  const c = n => S.geom.centre(d.pieces.find(p => p.name === n));
+  const push0 = S.test(d, { kg: 0 }).pushKg, knob0 = c('Door knob'), front0 = c('Drawer front');
+  S.setOpen(d, hinge.id, 90); S.setOpen(d, slide.id, 200);
+  assert.ok(c('Door knob')[2] > knob0[2] + 100, 'knob swings out with the door');
+  assert.ok(Math.abs(c('Drawer front')[2] - front0[2] - 200) < 1, 'drawer front slides 200 mm');
+  assert.ok(S.test(d, { kg: 0 }).pushKg < push0, 'open, it tips more easily');
+  const back = S.load(JSON.parse(JSON.stringify(d)));
+  assert.equal(back.joints.find(j => j.type === 'hinge').motion.open, 90);
+  assert.ok(Math.abs(S.geom.centre(back.pieces.find(p => p.name === 'Door knob'))[2] - c('Door knob')[2]) < 1);
+});
+
+test('moving by hand: drop lands on the piece below, spin turns a group, pieces passing through are flagged', () => {
+  const d = S.newDesign();
+  const base = S.addPiece(d, { name: 'Base', orient: 'flat', L: 300, W: 200, T: 18, pos: [0, 0, 0] });
+  const box = S.addPiece(d, { name: 'Block', orient: 'flat', L: 100, W: 100, T: 50, pos: [50, 400, 50] });
+  assert.ok(Math.abs(S.drop(d, [box]) - 382) < 0.5);
+  assert.ok(S.geom.touching(S.getP(d, box), S.getP(d, base)));
+  S.spinBy(d, [box], 90);
+  assert.equal(S.getP(d, box).yaw, 90);
+  const c = S.geom.centre(S.getP(d, box));
+  assert.ok(Math.abs(c[0] - 100) < 0.5 && Math.abs(c[2] - 100) < 0.5, 'spins about its middle');
+  S.moveBy(d, [box], [0, -20, 0]);
+  assert.ok(S.test(d, { kg: 1 }).issues.some(i => i.kind === 'clash'));
+});

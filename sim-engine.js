@@ -7,8 +7,15 @@
      flat     lying down, like a shelf or a top plank
      edge     standing on its long edge, like a rail or an apron
      upright  standing up on its end, like a leg or a side panel
-   then turn (0 or 90°, swaps x and z), then tilt about z and x in degrees (for slopes and braces).
-   World point = pos + R · local point.
+   then turn (0 or 90°, swaps x and z), then tilt about z and x in degrees (for slopes and braces), then
+   spin (yaw) about the upright axis. World point = pos + R · local point.
+
+   Shapes: a board (the default), a round rod (diameter W = T), or a curve: a board cut to an arc, its
+   middle sitting `rise` mm off the straight line between its ends (in its local z, the width direction).
+
+   Moving parts: a hinge or a drawer runner is a joint that can open. Opening it moves the hinged piece and
+   everything fixed to it (a door and its knob, a drawer box) about the hinge line, or along the runner.
+   applyMotion(d) works out where they are now; the geometry and the test use that.
 
    Work on a piece (drilling, notches, angled ends) is kept in its local frame, so it moves with it.
    Joints join two pieces with a fastener (screws, nails, dowels, bolts, glue) or a cut joint (housing,
@@ -41,7 +48,12 @@
     { id: 's18', n: 'Board 18 mm (any width)', w: 200, t: 18 },
     { id: 'ply12', n: 'Plywood 12 mm', w: 300, t: 12, m: 'ply' },
     { id: 'ply6', n: 'Plywood 6 mm (backs)', w: 300, t: 6, m: 'ply' },
+    { id: 'r12', n: 'Round rod Ø12', w: 12, t: 12, shape: 'rod' },
+    { id: 'r18', n: 'Round rod Ø18', w: 18, t: 18, shape: 'rod' },
+    { id: 'r25', n: 'Round rod Ø25 (a rung)', w: 25, t: 25, shape: 'rod' },
+    { id: 'r32', n: 'Round rod Ø32 (a rail or handle)', w: 32, t: 32, shape: 'rod' },
   ];
+  const SHAPES = { board: 'Board', rod: 'Round rod', curve: 'Curved (cut to an arc)' };
 
   const FASTENERS = {
     screw: { n: 'Screws', count: 2, size: 40, unit: 'mm long', each: 700 },
@@ -51,6 +63,8 @@
     glue: { n: 'Glue', count: 1, size: 0, unit: '', each: 0 },
     housing: { n: 'Housing joint (cut a slot)', count: 1, size: 0, unit: '', each: 4000 },
     mortise: { n: 'Mortise and tenon', count: 1, size: 0, unit: '', each: 3500 },
+    hinge: { n: 'Hinges', count: 2, size: 50, unit: 'mm long', each: 450, moves: true },
+    slide: { n: 'Drawer runners (pairs)', count: 1, size: 300, unit: 'mm long', each: 400, moves: true },
   };
 
   const SIDES = ['top', 'bottom', 'left', 'right', 'front', 'back'];
@@ -60,6 +74,7 @@
   const clone = o => JSON.parse(JSON.stringify(o));
   const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
   const fin = (v, d) => (Number.isFinite(Number(v)) ? Number(v) : d);
+  const wrap = a => { a = ((a + 180) % 360 + 360) % 360 - 180; return a === -180 ? 180 : a; };
 
   // ---------- vectors and matrices ----------
   const add = (a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]];
@@ -81,11 +96,20 @@
     upright: [[0, 1, 0], [1, 0, 0], [0, 0, 1]],
   };
   const TURN = [[0, 0, 1], [0, 1, 0], [1, 0, 0]];
-  const tiltM = p => mm(Rx(p.tiltX || 0), Rz(p.tiltZ || 0));
-  function rot(p) {
+  const Ry = d => { const c = Math.cos(rad(d)), s = Math.sin(rad(d)); return [[c, 0, s], [0, 1, 0], [-s, 0, c]]; };
+  const I3 = [[1, 0, 0], [0, 1, 0], [0, 0, 1]];
+  const tiltM = p => mm(Ry(p.yaw || 0), mm(Rx(p.tiltX || 0), Rz(p.tiltZ || 0)));
+  function baseRot(p) {
     let M = BASE[p.orient] || BASE.flat;
     if (p.turn) M = mm(TURN, M);
     return mm(tiltM(p), M);
+  }
+  // Where a piece is now: a moving part (an open door, a pulled-out drawer) carries an extra move in p._m.
+  const rot = p => (p._m ? mm(p._m.R, baseRot(p)) : baseRot(p));
+  const org = p => (p._m ? add(mv(p._m.R, p.pos), p._m.t) : p.pos);
+  function axisAngle(k, deg) {  // rotation by deg about the unit axis k (Rodrigues)
+    const t = rad(deg), c = Math.cos(t), s = Math.sin(t), v = 1 - c, [x, y, z] = k;
+    return [[c + x * x * v, x * y * v - z * s, x * z * v + y * s], [y * x * v + z * s, c + y * y * v, y * z * v - x * s], [z * x * v - y * s, z * y * v + x * s, c + z * z * v]];
   }
   const col = (M, i) => [M[0][i], M[1][i], M[2][i]];
 
@@ -101,8 +125,11 @@
       pos: [0, 1, 2].map(i => r1(clamp(fin((p.pos || [])[i], 0), -5000, 5000))),
       orient: BASE[p.orient] ? p.orient : 'flat', turn: p.turn ? 1 : 0,
       tiltZ: r1(clamp(fin(p.tiltZ, 0), -89, 89)), tiltX: r1(clamp(fin(p.tiltX, 0), -89, 89)),
+      yaw: r1(wrap(fin(p.yaw, 0))), shape: SHAPES[p.shape] ? p.shape : 'board', rise: 0,
       ops: [],
     };
+    if (q.shape === 'rod') q.T = q.W = clamp(q.W, 4, 200);
+    if (q.shape === 'curve') q.rise = r0(clamp(fin(p.rise, 40), -q.L * 0.45, q.L * 0.45)) || 1;
     for (const o of p.ops || []) {
       if (o.type === 'hole') q.ops.push({ type: 'hole', face: ['face', 'edge', 'start', 'end'].includes(o.face) ? o.face : 'face', u: r1(fin(o.u, 0)), v: r1(fin(o.v, 0)), d: clamp(r1(fin(o.d, 8)), 1, 100), depth: clamp(r1(fin(o.depth, 0)), 0, 2440), why: o.why ? String(o.why).slice(0, 60) : undefined });
       else if (o.type === 'notch') q.ops.push({ type: 'notch', from: ['top', 'bottom', 'front', 'back'].includes(o.from) ? o.from : 'top', start: r1(fin(o.start, 0)), len: clamp(r1(fin(o.len, 20)), 1, 2440), depth: clamp(r1(fin(o.depth, 5)), 0.5, 1220), why: o.why ? String(o.why).slice(0, 60) : undefined });
@@ -152,8 +179,35 @@
     { i: [0, 1, 2, 3], f: 'back' }, { i: [4, 5, 6, 7], f: 'front' }, { i: [0, 1, 5, 4], f: 'bottom' },
     { i: [3, 2, 6, 7], f: 'top' }, { i: [0, 3, 7, 4], f: 'start' }, { i: [1, 2, 6, 5], f: 'end' },
   ];
-  const toWorld = (p, R, v) => add(p.pos, mv(R, v));
-  function verts(p) { const R = rot(p); return localVerts(p).map(v => toWorld(p, R, v)); }
+  // A curve: the arc through both ends and a middle `rise` off the line between them.
+  const arcR = p => { const s = Math.abs(p.rise), c = p.L; return (c * c / 4 + s * s) / (2 * s); };
+  function bendZ(p, x) {
+    if (p.shape !== 'curve' || !p.rise) return 0;
+    const s = Math.abs(p.rise), R = arcR(p), dx = clamp(x, 0, p.L) - p.L / 2;
+    return Math.sign(p.rise) * (Math.sqrt(Math.max(0, R * R - dx * dx)) - (R - s));
+  }
+  const arcLen = p => (p.shape === 'curve' && p.rise ? arcR(p) * 2 * Math.asin(clamp(p.L / (2 * arcR(p)), -1, 1)) : p.L);
+  const bend = (p, v) => (p.shape === 'curve' && p.rise ? [v[0], v[1], v[2] + bendZ(p, v[0])] : v);
+  const toWorld = (p, R, v) => add(org(p), mv(R, bend(p, v)));
+  const toLocal = (p, w) => { const l = mv(tr(rot(p)), sub(w, org(p))); if (p.shape === 'curve') l[2] -= bendZ(p, l[0]); return l; };
+  const SEG = 12;
+  /* The solid parts of a piece, for touching and resting: one box for a board or rod (a rod is boxed by
+     its square), SEG short boxes along a curve. Each part: its 8 corners and its 3 edge directions. */
+  function parts(p) {
+    const R = rot(p), ey = col(R, 1), ez = col(R, 2);
+    const Wd = v => toWorld(p, R, v);
+    if (p.shape === 'curve' && p.rise) {
+      const out = [];
+      for (let i = 0; i < SEG; i++) {
+        const x0 = p.L * i / SEG, x1 = p.L * (i + 1) / SEG;
+        const V = [[x0, 0, 0], [x1, 0, 0], [x1, p.T, 0], [x0, p.T, 0], [x0, 0, p.W], [x1, 0, p.W], [x1, p.T, p.W], [x0, p.T, p.W]].map(Wd);
+        out.push({ V, E: [norm(sub(V[1], V[0])), ey, ez] });
+      }
+      return out;
+    }
+    return [{ V: localVerts(p).map(Wd), E: [col(R, 0), ey, ez] }];
+  }
+  function verts(p) { return [].concat(...parts(p).map(x => x.V)); }
   function aabb(p) {
     const V = verts(p);
     return { min: [0, 1, 2].map(i => Math.min(...V.map(v => v[i]))), max: [0, 1, 2].map(i => Math.max(...V.map(v => v[i]))) };
@@ -164,24 +218,61 @@
     const bs = d.pieces.map(aabb);
     return { min: [0, 1, 2].map(i => Math.min(...bs.map(b => b.min[i]))), max: [0, 1, 2].map(i => Math.max(...bs.map(b => b.max[i]))) };
   }
+  /* Real carving: the solid that is left once the slots and notches are cut, as boxes along the length.
+     Each slot runs right across the piece, so between cut lines the piece is one box, made thinner by any
+     slot there. Curves are split into SEG boxes too, so they bend. */
+  function cells(p) {
+    const xs = new Set([0, p.L]);
+    if (p.shape === 'curve' && p.rise) for (let i = 1; i < SEG; i++) xs.add(p.L * i / SEG);
+    const N = p.ops.filter(o => o.type === 'notch');
+    for (const o of N) { xs.add(clamp(o.start, 0, p.L)); xs.add(clamp(o.start + o.len, 0, p.L)); }
+    const X = [...xs].sort((a, b) => a - b), out = [];
+    for (let i = 0; i + 1 < X.length; i++) {
+      const x0 = X[i], x1 = X[i + 1], m = (x0 + x1) / 2;
+      if (x1 - x0 < 0.05) continue;
+      let y0 = 0, y1 = p.T, z0 = 0, z1 = p.W;
+      for (const o of N) if (m > o.start && m < o.start + o.len) {
+        if (o.from === 'top') y1 = Math.min(y1, p.T - o.depth); else if (o.from === 'bottom') y0 = Math.max(y0, o.depth);
+        else if (o.from === 'front') z1 = Math.min(z1, p.W - o.depth); else z0 = Math.max(z0, o.depth);
+      }
+      if (y1 - y0 > 0.2 && z1 - z0 > 0.2) out.push({ x0, x1, y0, y1, z0, z1 });
+    }
+    return out;
+  }
   function volume(p) {
-    let v = p.L * p.W * p.T;
-    for (const o of p.ops) if (o.type === 'angle') v -= 0.5 * p.T * Math.min(p.T * Math.tan(rad(Math.abs(o.deg))), p.L * 0.45) * p.W;
+    let v;
+    if (p.shape === 'rod') v = Math.PI * p.W * p.W / 4 * p.L;
+    else {
+      v = arcLen(p) * p.W * p.T;
+      for (const o of p.ops) if (o.type === 'angle') v -= 0.5 * p.T * Math.min(p.T * Math.tan(rad(Math.abs(o.deg))), p.L * 0.45) * p.W;
+    }
+    for (const o of p.ops) {
+      if (o.type === 'notch') v -= Math.min(o.len, p.L) * Math.min(o.depth, o.from === 'top' || o.from === 'bottom' ? p.T : p.W) * (o.from === 'top' || o.from === 'bottom' ? p.W : p.T);
+      if (o.type === 'hole') v -= Math.PI * o.d * o.d / 4 * (o.depth || (o.face === 'face' ? p.T : o.face === 'edge' ? p.W : p.L));
+    }
     return Math.max(v, 1);
   }
   const mass = p => volume(p) * MATERIALS[p.material].density * 1e-9;  // kg
 
-  // Separation between two pieces along the separating axes (box faces and edge pairs). ≤ 0: touching or overlapping.
-  function gap(a, b) {
-    const Va = verts(a), Vb = verts(b), Ra = rot(a), Rb = rot(b);
-    const axes = [0, 1, 2].map(i => col(Ra, i)).concat([0, 1, 2].map(i => col(Rb, i)));
-    for (let i = 0; i < 3; i++) for (let k = 0; k < 3; k++) { const c = cross(col(Ra, i), col(Rb, k)); if (len(c) > 1e-6) axes.push(norm(c)); }
+  // Separation between two parts along the separating axes (faces and edge pairs). ≤ 0: touching or overlapping.
+  function satGap(A, B) {
+    const fn = E => [cross(E[1], E[2]), cross(E[2], E[0]), cross(E[0], E[1])], axes = [];
+    for (const v of fn(A.E).concat(fn(B.E))) if (len(v) > 1e-6) axes.push(norm(v));
+    for (const x of A.E) for (const y of B.E) { const c = cross(x, y); if (len(c) > 1e-6) axes.push(norm(c)); }
     let best = -Infinity;
     for (const ax of axes) {
-      const pa = Va.map(v => dot(v, ax)), pb = Vb.map(v => dot(v, ax));
+      const pa = A.V.map(v => dot(v, ax)), pb = B.V.map(v => dot(v, ax));
       const g = Math.max(Math.min(...pb) - Math.max(...pa), Math.min(...pa) - Math.max(...pb));
       if (g > best) best = g;
     }
+    return best;
+  }
+  function gap(a, b) {
+    const A = aabb(a), B = aabb(b);
+    const far = Math.max(...[0, 1, 2].map(i => Math.max(B.min[i] - A.max[i], A.min[i] - B.max[i])));
+    if (far > TOL + 1) return far;  // clearly apart
+    let best = Infinity;
+    for (const x of parts(a)) for (const y of parts(b)) best = Math.min(best, satGap(x, y));
     return best;
   }
   const touching = (a, b) => gap(a, b) <= TOL;
@@ -191,6 +282,43 @@
     const size = [0, 1, 2].map(i => Math.max(0, hi[i] - lo[i]));
     return { c: mul(add(lo, hi), 0.5), size };
   }
+
+  // ---------- moving parts ----------
+  // What moves with the hinged (or sliding) piece a: everything fixed to it, unless that reaches b.
+  function movingGroup(d, j) {
+    const seen = new Set([j.a]), q = [j.a];
+    while (q.length) {
+      const id = q.shift();
+      for (const k of d.joints) if (k !== j && (k.a === id || k.b === id)) {
+        const o = k.a === id ? k.b : k.a;
+        if (o === j.b) return [getP(d, j.a)].filter(Boolean);
+        if (!seen.has(o)) { seen.add(o); q.push(o); }
+      }
+    }
+    return [...seen].map(id => getP(d, id)).filter(Boolean);
+  }
+  const setM = (p, m) => Object.defineProperty(p, '_m', { value: m, configurable: true, enumerable: false, writable: true });
+  function applyMotion(d) {
+    for (const p of d.pieces) if (p._m) delete p._m;
+    for (const j of d.joints) {
+      const m = j.motion, a = getP(d, j.a), b = getP(d, j.b);
+      if (!m || !m.open || !a || !b) continue;
+      const Rb = rot(b);
+      let M = I3, t;
+      if (m.kind === 'hinge') { const piv = toWorld(b, Rb, m.pivot); M = axisAngle(norm(mv(Rb, m.axis)), m.sign * m.open); t = sub(piv, mv(M, piv)); }
+      else t = mul(norm(mv(Rb, m.dir)), m.open);
+      for (const p of movingGroup(d, j)) { const pr = p._m || { R: I3, t: [0, 0, 0] }; setM(p, { R: mm(M, pr.R), t: add(mv(M, pr.t), t) }); }
+    }
+    return d;
+  }
+  function setOpen(d, jid, v) {
+    const j = d.joints.find(x => x.id === jid);
+    if (!j || !j.motion) return 0;
+    j.motion.open = r1(clamp(fin(v, 0), 0, j.motion.max));
+    applyMotion(d);
+    return j.motion.open;
+  }
+  const motionOf = (d, id) => d.joints.find(j => j.motion && (j.a === id || movingGroup(d, j).some(p => p.id === id)));
 
   // ---------- work on a piece ----------
   function addHole(d, id, h) { const p = getP(d, id); if (p) { p.ops.push({ type: 'hole', face: 'face', u: p.L / 2, v: p.W / 2, d: 8, depth: 0, ...h }); updatePiece(d, id, p); } }
@@ -204,8 +332,6 @@
   }
   function removeOp(d, id, i) { const p = getP(d, id); if (p) { p.ops.splice(i, 1); updatePiece(d, id, p); } }
 
-  // Where on piece p (local frame) a world point lies.
-  const toLocal = (p, w) => mv(tr(rot(p)), sub(w, p.pos));
 
   // ---------- attaching ----------
   /* Move piece a so it sits against a side of piece b, lined up as asked, and join them.
@@ -216,11 +342,11 @@
     if (!a || !b || a === b) throw new Error('Choose two different pieces.');
     opts = opts || {};
     const side = SIDES.includes(opts.side) ? opts.side : 'top';
-    const follow = opts.slope !== false && (b.tiltX || b.tiltZ);
-    if (follow) { a.tiltX = b.tiltX; a.tiltZ = b.tiltZ; }
+    const follow = opts.slope !== false && (b.tiltX || b.tiltZ || b.yaw);
+    if (follow) { a.tiltX = b.tiltX; a.tiltZ = b.tiltZ; a.yaw = b.yaw; }
     // Snap in a frame where b's tilt is undone (if a follows it), so faces line up even on a slope.
     const T = follow ? tiltM(b) : [[1, 0, 0], [0, 1, 0], [0, 0, 1]], Ti = tr(T), O = b.pos;
-    const untilt = p => { const q = clone(p); if (follow) { q.tiltX = 0; q.tiltZ = 0; q.pos = mv(Ti, sub(p.pos, O)); } return q; };
+    const untilt = p => { const q = clone(p); if (follow) { q.tiltX = 0; q.tiltZ = 0; q.yaw = 0; q.pos = mv(Ti, sub(p.pos, O)); } return q; };
     const A = untilt(a), B = untilt(b), ba = aabb(A), bb = aabb(B), delta = [0, 0, 0];
     const axis = { left: 0, right: 0, bottom: 1, top: 1, back: 2, front: 2 }[side];
     if (side === 'top') delta[1] = bb.max[1] - ba.min[1];
@@ -248,14 +374,30 @@
      pilot holes for screws, holes in both pieces for dowels and bolts, and for a housing joint the slot
      in b that takes a exactly (the fit rule: b gives up exactly what a brings in). */
   function join(d, aId, bId, f) {
+    applyMotion(d);
     const a = getP(d, aId), b = getP(d, bId);
     if (!a || !b || a === b) throw new Error('Choose two different pieces.');
     const g = gap(a, b);
     if (g > TOL) throw new Error(`${a.name} and ${b.name} don't touch (${r0(g)} mm apart). Attach one to the other first.`);
     const type = FASTENERS[(f || {}).type] ? f.type : 'screw', def = FASTENERS[type];
-    const j = { id: 'j' + (d.next++), a: aId, b: bId, type, count: clamp(r0(fin(f.count, def.count)), 1, 12), size: clamp(r0(fin(f.size, def.size)), 0, 200) };
+    const j = { id: 'j' + (d.next++), a: aId, b: bId, type, count: clamp(r0(fin(f.count, def.count)), 1, 12), size: clamp(r0(fin(f.size, def.size)), 0, 600) };
     d.joints = d.joints.filter(x => !((x.a === aId && x.b === bId) || (x.a === bId && x.b === aId)));
     d.joints.push(j);
+    if (def.moves) {
+      // A hinge turns a about the line where it meets b, on a's outer corner; a runner slides it out, toward you.
+      const ct = contact(a, b), A = aabb(a), Rb = rot(b), ca = centre(a), cb = centre(b);
+      if (type === 'hinge') {
+        const ax = [0, 1, 2].reduce((m, i) => (ct.size[i] > ct.size[m] ? i : m), 0), axis = [0, 0, 0];
+        axis[ax] = 1;
+        const piv = [0, 1, 2].map(i => (i === ax ? ct.c[i] : Math.abs(A.min[i] - ct.c[i]) <= Math.abs(A.max[i] - ct.c[i]) ? A.min[i] : A.max[i]));
+        const away = sg => len(sub(add(piv, mv(axisAngle(axis, sg * 45), sub(ca, piv))), cb));
+        j.motion = { kind: 'hinge', pivot: toLocal(b, piv).map(r1), axis: mv(tr(Rb), axis), sign: away(1) >= away(-1) ? 1 : -1, max: 110, open: 0 };
+      } else {
+        const thin = [0, 1, 2].reduce((m, i) => (ct.size[i] < ct.size[m] ? i : m), 0), ax = thin === 2 ? 0 : 2, dir = [0, 0, 0];
+        dir[ax] = ax === 2 || ca[0] >= cb[0] ? 1 : -1;
+        j.motion = { kind: 'slide', dir: mv(tr(Rb), dir), max: r0((A.max[ax] - A.min[ax]) * 0.75), open: 0 };
+      }
+    }
     const c = contact(a, b).c;
     const la = toLocal(a, c), lb = toLocal(b, c);
     const spread = (p, l) => {  // spots for the fasteners along a piece, around the contact point
@@ -275,6 +417,9 @@
       if (ax >= ay && ax >= az) return xs > 0 ? 'end' : 'start';
       return ay >= az ? 'face' : 'edge';
     };
+    if (type === 'hinge') {  // two small pilot holes in each leaf's piece
+      for (const [p, l] of [[a, toLocal(a, c)], [b, toLocal(b, c)]]) if (p.shape !== 'rod') p.ops.push({ type: 'hole', face: 'face', u: clamp(l[0], 8, p.L - 8), v: clamp(l[2], 8, p.W - 8), d: 3, depth: 12, why: 'hinge screw' });
+    }
     if (type === 'screw' || type === 'nail' || type === 'dowel' || type === 'bolt') {
       const dia = type === 'screw' ? 3 : type === 'nail' ? 0 : j.size;
       if (dia) {
@@ -303,7 +448,54 @@
     updatePiece(d, bId, b);
     return j.id;
   }
-  function unjoin(d, jid) { d.joints = d.joints.filter(j => j.id !== jid); }
+  function unjoin(d, jid) { d.joints = d.joints.filter(j => j.id !== jid); applyMotion(d); }
+
+  // ---------- moving pieces by hand ----------
+  function moveBy(d, ids, dv) { for (const id of ids) { const p = getP(d, id); if (p) updatePiece(d, id, { pos: add(p.pos, dv) }); } }
+  // Spin pieces about the upright line through their middle (a whole group turns together).
+  function spinBy(d, ids, deg) {
+    const ps = ids.map(id => getP(d, id)).filter(Boolean);
+    if (!ps.length || !deg) return;
+    const bs = ps.map(aabb), c = [0, 2].map(i => (Math.min(...bs.map(b => b.min[i])) + Math.max(...bs.map(b => b.max[i]))) / 2);
+    const M = Ry(deg), C = [c[0], 0, c[1]];
+    for (const p of ps) updatePiece(d, p.id, { pos: add(C, mv(M, sub(p.pos, C))), yaw: wrap((p.yaw || 0) + deg) });
+  }
+  // Change a piece's tilt or spin, keeping its middle where it was.
+  function turnPiece(d, id, patch) {
+    const p = getP(d, id);
+    if (!p) return;
+    const c0 = centre(p);
+    updatePiece(d, id, patch);
+    const q = getP(d, id), c1 = centre(q);
+    updatePiece(d, id, { pos: add(q.pos, sub(c0, c1)) });
+  }
+  // Let pieces fall straight down until they rest on something, or on the floor. Returns how far (mm).
+  function drop(d, ids) {
+    applyMotion(d);
+    const set = new Set(ids), mov = d.pieces.filter(p => set.has(p.id)), rest = d.pieces.filter(p => !set.has(p.id));
+    if (!mov.length) return 0;
+    const already = new Set();
+    for (const m of mov) for (const o of rest) if (gap(m, o) < -0.5) already.add(o.id);
+    const others = rest.filter(o => !already.has(o.id));
+    const hits = () => mov.some(m => others.some(o => gap(m, o) < -0.3));
+    const shift = dy => { for (const p of mov) p.pos = [p.pos[0], p.pos[1] + dy, p.pos[2]]; };
+    const floor = Math.min(...mov.map(p => aabb(p).min[1]));
+    let moved = 0;
+    while (moved < floor - 1e-6) {
+      const st = Math.min(5, floor - moved);
+      shift(-st);
+      if (hits()) {
+        shift(st);
+        let lo = 0, hi = st;
+        for (let k = 0; k < 14; k++) { const mid = (lo + hi) / 2; shift(-mid); const h = hits(); shift(mid); if (h) hi = mid; else lo = mid; }
+        shift(-lo); moved += lo; break;
+      }
+      moved += st;
+    }
+    for (const p of mov) updatePiece(d, p.id, { pos: [p.pos[0], Math.round(p.pos[1] * 10) / 10, p.pos[2]] });
+    applyMotion(d);
+    return r1(moved);
+  }
 
   // ---------- the stress test ----------
   const isColumn = p => Math.abs(col(rot(p), 0)[1]) > 0.7;
@@ -332,7 +524,7 @@
       if (links.some(l => (l.a === a && l.b === b) || (l.a === b && l.b === a))) continue;
       if (!touching(a, b)) continue;
       const ct = contact(a, b);
-      const flatish = ct.size[1] <= Math.min(ct.size[0], ct.size[2]) + 2 * TOL;
+      const flatish = ct.size[1] <= Math.min(ct.size[0], ct.size[2]) + 2 * TOL && ct.size[0] > 2 * TOL + 4 && ct.size[2] > 2 * TOL + 4;
       if (flatish) links.push({ a, b, j: null, fixed: false });
     }
     const nb = p => links.filter(l => l.a === p || l.b === p).map(l => ({ q: l.a === p ? l.b : l.a, l }));
@@ -391,7 +583,12 @@
     for (const p of P) {
       const m = MATERIALS[p.material], E = m.e * 1000;
       if (isColumn(p)) {
-        const Q = total[p.id], A = p.W * p.T, Imin = Math.max(p.W, p.T) * Math.pow(Math.min(p.W, p.T), 3) / 12;
+        // The thinnest place decides: a slot cut into a leg leaves less wood to carry the load.
+        let k = 1;
+        for (const o of p.ops) if (o.type === 'notch') k = Math.min(k, 1 - o.depth / (o.from === 'top' || o.from === 'bottom' ? p.T : p.W));
+        k = Math.max(k, 0.15);
+        const rod = p.shape === 'rod', Q = total[p.id];
+        const A = (rod ? Math.PI * p.W * p.W / 4 : p.W * p.T) * k, Imin = (rod ? Math.PI * Math.pow(p.W, 4) / 64 : Math.max(p.W, p.T) * Math.pow(Math.min(p.W, p.T), 3) / 12) * k;
         const Pcr = Math.PI * Math.PI * E * Imin / (p.L * p.L);
         const crush = (Q / A) / (m.comp / 3), buckle = Q / (Pcr / 3);
         items.push({ id: p.id, what: 'piece', name: p.name, u: Math.max(crush, buckle), why: buckle > crush ? 'buckle' : 'crush', Q });
@@ -402,7 +599,7 @@
       // Span along the horizontal axis where the supports are furthest apart.
       let best = null;
       for (const ax of sec.others) {
-        const dir = col(sec.R, ax), ps = sups.map(s => dot(sub(s.at, p.pos), dir)).sort((x, y) => x - y);
+        const dir = col(sec.R, ax), ps = sups.map(s => dot(sub(s.at, org(p)), dir)).sort((x, y) => x - y);
         const sp = ps[ps.length - 1] - ps[0];
         if (!best || sp > best.span) best = { ax, dir, ps, span: sp };
       }
@@ -415,19 +612,26 @@
         if (posAlong > s1 + (s2 - s1) / 3 && posAlong < s2 - (s2 - s1) / 3) b -= o.d;
       }
       b = Math.max(b, b0 * 0.3);
-      const h = sec.h, S = b * h * h / 6, I = b * h * h * h / 12;
       const s1 = best.ps[0], s2 = best.ps[best.ps.length - 1], span = s2 - s1;
+      // A slot cut in the middle of the span, into the top or bottom, leaves less depth to resist bending.
+      let h = sec.h;
+      if (best.ax === 0 && span >= 20) for (const o of p.ops) if (o.type === 'notch') {
+        const mid = o.start + o.len / 2, intoDepth = (sec.v === 1 && (o.from === 'top' || o.from === 'bottom')) || (sec.v === 2 && (o.from === 'front' || o.from === 'back'));
+        if (intoDepth && mid > s1 + span / 4 && mid < s2 - span / 4) h = Math.max(sec.h * 0.25, Math.min(h, sec.h - o.depth));
+      }
+      let S = b * h * h / 6, I = b * h * h * h / 12;
+      if (p.shape === 'rod') { S = Math.PI * Math.pow(p.W, 3) / 32 * (b / b0); I = Math.PI * Math.pow(p.W, 4) / 64 * (b / b0); }
       let M = 0, defl = 0;
       const Qd = spread[p.id], pts = pointLoads[p.id];
       if (span < 20) {  // one support: it sticks out (cantilever)
         const arm = Math.max(s1, Lax - s2);
-        M = Qd * arm / 2 + pts.reduce((s, x) => s + x.F * Math.abs(dot(sub(x.at, p.pos), best.dir) - s1), 0);
+        M = Qd * arm / 2 + pts.reduce((s, x) => s + x.F * Math.abs(dot(sub(x.at, org(p)), best.dir) - s1), 0);
         defl = (Qd * Math.pow(arm, 3) / 8) / (E * I);
       } else {
         M = Qd * span / 8;
         defl = 5 * Qd * Math.pow(span, 3) / 384 / (E * I);
         for (const x of pts) {
-          const t = dot(sub(x.at, p.pos), best.dir);
+          const t = dot(sub(x.at, org(p)), best.dir);
           if (t < s1 || t > s2) M += x.F * Math.min(Math.abs(t - s1), Math.abs(t - s2));
           else { M += x.F * (t - s1) * (s2 - t) / span; defl += x.F * Math.pow(span, 3) / 48 / (E * I); }
         }
@@ -435,7 +639,7 @@
         if (over > 0) M = Math.max(M, (Qd * over / Lax) * over / 2);
       }
       const u = (M / S) / (m.mor / SAFETY);
-      const sagLimit = Math.max(span, 1) / 200;
+      const sagLimit = Math.max(span / 200, 1);
       items.push({ id: p.id, what: 'piece', name: p.name, u, why: 'bend', sag: defl, sagLimit, span });
     }
 
@@ -456,13 +660,23 @@
       seen.add(start.id);
       while (stack.length) { const p = stack.pop(); group.push(p); for (const x of nb(p)) if (!seen.has(x.q.id)) { seen.add(x.q.id); stack.push(x.q); } }
       if (!group.some(grounded)) continue;  // falls: reported above
-      let W = 0, cx = 0, cz = 0;
-      for (const p of group) { const w = own[p.id] + (loadOn[p.id] || 0); W += w; cx += w * C[p.id][0]; cz += w * C[p.id][2]; }
-      const com = [cx / W, cz / W], feet = [];
+      let W = 0, cx = 0, cz = 0, cy = 0;
+      for (const p of group) { const w = own[p.id] + (loadOn[p.id] || 0); W += w; cx += w * C[p.id][0]; cz += w * C[p.id][2]; cy += w * (loadOn[p.id] ? BB[p.id].max[1] : C[p.id][1]); }
+      const com = [cx / W, cz / W], comY = cy / W, feet = [];
       for (const p of group.filter(grounded)) for (const v of verts(p)) if (v[1] <= TOL) feet.push([v[0], v[2]]);
       const hull = convexHull(feet), H = Math.max(...group.map(p => BB[p.id].max[1]), 1);
+      const rockers = group.filter(p => grounded(p) && p.shape === 'curve' && p.rise);
       let t;
-      if (hull.length < 3 || polyArea(hull) < 400) t = { inside: false, margin: 0, pushKg: 0 };
+      if (rockers.length) {
+        // Curved runners rock. It settles back if its weight sits below the middle of the curve (its radius);
+        // across the runners, it tips like anything else.
+        const R = Math.min(...rockers.map(arcR));
+        let span = 0, ends = null;
+        for (const a of feet) for (const b of feet) { const l = Math.hypot(a[0] - b[0], a[1] - b[1]); if (l > span) { span = l; ends = [a, b]; } }
+        let m = 0;
+        if (span > 50) { const u = [(ends[1][0] - ends[0][0]) / span, (ends[1][1] - ends[0][1]) / span], tt = (com[0] - ends[0][0]) * u[0] + (com[1] - ends[0][1]) * u[1]; m = Math.min(tt, span - tt); }
+        t = { inside: comY < R && m > 0, margin: r0(m), pushKg: r1(Math.max(0, W * m / H / G)), ratio: m / H, rocks: true, settles: comY < R, R: r0(R), comY: r0(comY) };
+      } else if (hull.length < 3 || polyArea(hull) < 400) t = { inside: false, margin: 0, pushKg: 0 };
       else {
         let minD = Infinity;
         for (let i = 0; i < hull.length; i++) {
@@ -476,8 +690,7 @@
       t.alone = group.length < P.length;
       if (!tip || t.pushKg < tip.pushKg || (tip.inside && !t.inside)) tip = t;
     }
-    const groups = new Set();
-    return { items, issues, tip, links, groups, weightKg: r1(P.reduce((s, p) => s + mass(p), 0)), loaded: loaded.map(p => p.id), top };
+    return { items, issues, tip, links, weightKg: r1(P.reduce((s, p) => s + mass(p), 0)), loaded: loaded.map(p => p.id), top };
   }
 
   function convexHull(pts) {
@@ -526,6 +739,7 @@
     opts = opts || {};
     const kg = clamp(fin(opts.kg, 30), 0, 1000);
     if (!d.pieces.length) return { verdict: 'empty', headline: 'Add some pieces first.', issues: [], pieces: {}, joints: {} };
+    applyMotion(d);
     const r = compute(d, kg, opts), r0k = compute(d, 0, opts);
     const issues = r.issues.slice(), pieces = {}, joints = {};
     let worst = { u: 0 };
@@ -545,12 +759,22 @@
     }
     const tip = r.tip;
     const part = tip && tip.alone ? `${tip.group[0]}${tip.group.length > 1 ? ` and the ${tip.group.length - 1} piece${tip.group.length > 2 ? 's' : ''} joined to it` : ''} ${tip.group.length > 1 ? 'stand' : 'stands'} apart from the rest, so ` : '';
-    if (tip && !tip.inside) issues.push({ level: 'fail', kind: 'tips', text: part ? `${part}${tip.group.length > 1 ? 'they fall' : 'it falls'} over on ${tip.group.length > 1 ? 'their' : 'its'} own. Join ${tip.group.length > 1 ? 'them' : 'it'} to the rest with a sleeping line (a rail or a stretcher).` : tip.margin === 0 ? 'It has no proper base to stand on: it needs at least three feet apart.' : `It tips over: the weight sits ${-tip.margin} mm outside its feet.` });
+    if (tip && tip.rocks) issues.push(tip.settles ? { level: 'info', kind: 'rocks', text: `It rocks on its curved runners and settles back: its weight sits ${tip.comY} mm up, below the curve's middle (${tip.R} mm up).` } : { level: 'fail', kind: 'tips', text: `It would rock right over: its weight sits ${tip.comY} mm up, above the middle of the curve (${tip.R} mm). Make the curve flatter or the seat lower.` });
+    if (tip && tip.rocks && !tip.settles) { /* reported */ } else if (tip && !tip.inside) issues.push({ level: 'fail', kind: 'tips', text: part ? `${part}${tip.group.length > 1 ? 'they fall' : 'it falls'} over on ${tip.group.length > 1 ? 'their' : 'its'} own. Join ${tip.group.length > 1 ? 'them' : 'it'} to the rest with a sleeping line (a rail or a stretcher).` : tip.margin === 0 ? 'It has no proper base to stand on: it needs at least three feet apart.' : `It tips over: the weight sits ${-tip.margin} mm outside its feet.` });
     else if (tip && opts.push && opts.push > tip.pushKg) issues.push({ level: 'fail', kind: 'tips', text: `A ${opts.push} kg push at the top tips it over (it takes about ${tip.pushKg} kg).` });
     else if (tip && tip.ratio < 0.1) issues.push({ level: 'warn', kind: 'tippy', text: part ? `${part}a light push (about ${tip.pushKg} kg) tips ${tip.group.length > 1 ? 'them' : 'it'} over. Join ${tip.group.length > 1 ? 'them' : 'it'} to the rest with a sleeping line (a rail or a stretcher).` : `A light push at the top (about ${tip.pushKg} kg) would tip it. Spread its feet wider or make it lower.` });
     const rack = racking(d, r.links);
     for (const k in rack) if (rack[k] === 'wobbles') issues.push({ level: 'warn', kind: 'wobbles', text: `It would wobble ${k}: its joints alone can't keep it square. Add a brace, a back panel, or cut joints (housing or mortise) at the legs.` });
     else if (rack[k] === 'slight') issues.push({ level: 'info', kind: 'wobbles', text: `A slight wobble ${k} is possible; glue in the joints or a brace makes it firm.` });
+    // Pieces passing through each other (often after moving one by hand, or opening a door into something).
+    const joinedPair = (a, b) => d.joints.some(j => (j.a === a.id && j.b === b.id) || (j.a === b.id && j.b === a.id));
+    let clashes = 0;
+    for (let i = 0; i < d.pieces.length; i++) for (let k = i + 1; k < d.pieces.length; k++) {
+      const a = d.pieces[i], b = d.pieces[k];
+      if (joinedPair(a, b)) continue;
+      const g = gap(a, b);
+      if (g < -2 && clashes++ < 3) issues.push({ level: 'warn', kind: 'clash', piece: a.id, text: `${a.name} and ${b.name} pass through each other (by about ${r0(-g)} mm). Move one so they only touch.` });
+    }
     const rests = r.links.filter(l => !l.j).map(l => (centre(l.a)[1] >= centre(l.b)[1] ? [l.a, l.b] : [l.b, l.a]));
     if (rests.length) issues.push({ level: 'info', kind: 'rests', piece: rests[0][0].id, text: rests.length === 1 ? `${rests[0][0].name} just rests on ${rests[0][1].name}; join them so it can't slide.` : `${rests.length} places where one piece just rests on another (like ${rests[0][0].name} on ${rests[0][1].name}). That carries weight, but join them so nothing slides.` });
 
@@ -582,12 +806,18 @@
     if (o.type === 'angle') return `Cut the ${o.end === 'start' ? 'start' : 'far'} end at ${Math.abs(o.deg)}° (${o.deg > 0 ? 'top' : 'bottom'} corner off)`;
     return '';
   }
+  const sizeText = p => (p.shape === 'rod' ? `round rod Ø${p.W} × ${p.L} mm long` : `${p.L} × ${p.W} × ${p.T} mm`);
+  function shapeWork(p) {
+    if (p.shape !== 'curve' || !p.rise) return [];
+    return [`Cut it to a curve from a board at least ${r0(p.W + Math.abs(p.rise))} mm wide: the middle sits ${Math.abs(p.rise)} mm off the straight line between the ends (an arc of radius about ${r0(arcR(p))} mm). Bend a thin batten through three marks to draw it`];
+  }
   function cutList(d) {
     const groups = [];
     for (const p of d.pieces) {
-      const key = JSON.stringify([p.material, p.L, p.W, p.T, p.ops.map(o => describeOp(p, o))]);
+      const work = shapeWork(p).concat(p.ops.map(o => describeOp(p, o)));
+      const key = JSON.stringify([p.material, p.shape, p.L, p.W, p.T, work]);
       const g = groups.find(x => x.key === key);
-      if (g) { g.qty++; g.names.push(p.name); } else groups.push({ key, qty: 1, names: [p.name], material: MATERIALS[p.material].n, L: p.L, W: p.W, T: p.T, work: p.ops.map(o => describeOp(p, o)) });
+      if (g) { g.qty++; g.names.push(p.name); } else groups.push({ key, qty: 1, names: [p.name], material: MATERIALS[p.material].n, shape: p.shape, L: p.L, W: p.W, T: p.T, size: sizeText(p), work });
     }
     const hw = {};
     for (const j of d.joints) if (j.type !== 'housing' && j.type !== 'mortise' && j.type !== 'glue') {
@@ -601,13 +831,13 @@
   function cutText(d, t) {
     const c = cutList(d), L = [`${d.name}: build kit cut list`, `Overall ${c.size[0]} wide × ${c.size[2]} deep × ${c.size[1]} high (mm), about ${c.weightKg} kg`, ''];
     c.groups.forEach((g, i) => {
-      L.push(`${i + 1}. ${g.names[0]}${g.qty > 1 ? ` ×${g.qty}` : ''}: ${g.material}, ${g.L} × ${g.W} × ${g.T} mm`);
+      L.push(`${i + 1}. ${g.names[0]}${g.qty > 1 ? ` ×${g.qty}` : ''}: ${g.material}, ${g.size}`);
       for (const w of g.work) L.push(`   - ${w}`);
     });
     const hw = Object.entries(c.hardware);
     if (hw.length) { L.push('', 'Hardware:'); for (const [k, n] of hw) L.push(`- ${k}: ${n}`); }
     L.push('', 'Joints:');
-    for (const j of d.joints) { const a = getP(d, j.a), b = getP(d, j.b); if (a && b) L.push(`- ${a.name} → ${b.name}: ${FASTENERS[j.type].n.toLowerCase()}${j.count > 1 && j.type !== 'glue' ? ` ×${j.count}` : ''}`); }
+    for (const j of d.joints) { const a = getP(d, j.a), b = getP(d, j.b); if (a && b) L.push(`- ${a.name} → ${b.name}: ${FASTENERS[j.type].n.toLowerCase()}${j.count > 1 && j.type !== 'glue' ? ` ×${j.count}` : ''}${j.motion ? (j.motion.kind === 'hinge' ? ` (opens up to ${j.motion.max}°)` : ` (pulls out up to ${j.motion.max} mm)`) : ''}`); }
     if (t) { L.push('', `Stress test: ${t.headline}`); if (t.maxKg !== null) L.push(`It can take about ${t.maxKg} kg before ${t.limit} gives way.`); }
     L.push('', 'Cutting and drilling are always done by an adult. Designed in the Learning by Making simulator.');
     return L.join('\n');
@@ -620,8 +850,10 @@
     if (kind === 'desk') {
       d.name = 'Slanted writing desk';
       const Wd = 508, D = 381, hb = 254, hf = 203, a = Math.atan2(hb - hf, D) * 180 / Math.PI;
-      const legs = [[0, 0, hb, 'Back left leg'], [Wd - 45, 0, hb, 'Back right leg'], [0, D - 45, hf, 'Front left leg'], [Wd - 45, D - 45, hf, 'Front right leg']]
-        .map(([x, z, h, n]) => P(n, { orient: 'upright', L: h, W: 45, T: 45, pos: [x, 0, z] }));
+      // Leg tops are cut to the slope (an angled end), so the top sits flat on all four.
+      const cut = r0(45 * Math.tan(rad(a)));
+      const legs = [[0, 0, hb, 'Back left leg'], [Wd - 45, 0, hb, 'Back right leg'], [0, D - 45, hf + cut, 'Front left leg'], [Wd - 45, D - 45, hf + cut, 'Front right leg']]
+        .map(([x, z, h, n]) => P(n, { orient: 'upright', turn: 1, L: h, W: 45, T: 45, pos: [x, 0, z], ops: [{ type: 'angle', end: 'end', deg: r1(a) }] }));
       const rail = x => P(x ? 'Right side rail' : 'Left side rail', { orient: 'edge', turn: 1, L: D, W: 70, T: 20, pos: [x, hb - 70, 0], tiltX: a });
       const rl = rail(45), rr = rail(Wd - 65);
       join(d, rl, legs[0], { type: 'screw', count: 2, size: 40 }); join(d, rl, legs[2], { type: 'screw', count: 2, size: 40 });
@@ -661,10 +893,56 @@
       join(d, lip, base, { type: 'screw', count: 2, size: 35 });
       const back = P('Back board', { orient: 'edge', L: 300, W: 250, T: 12, material: 'ply', pos: [0, 18, 90], tiltX: -15 });
       join(d, back, base, { type: 'screw', count: 3, size: 30 });
+    } else if (kind === 'cabinet') {
+      d.name = 'Small cabinet with a door and a drawer';
+      const H = 450, Wd = 400, D = 300, t = 18, z = 6;
+      const sides = [0, Wd - t].map((x, i) => P(i ? 'Right side' : 'Left side', { orient: 'upright', L: H, W: D, T: t, pos: [x, 0, z] }));
+      const bottom = P('Bottom', { orient: 'flat', L: Wd - 2 * t, W: D, T: t, pos: [t, 40, z] });
+      const shelf = P('Middle shelf', { orient: 'flat', L: Wd - 2 * t, W: D, T: t, pos: [t, 300, z] });
+      for (const s2 of [bottom, shelf]) { join(d, s2, sides[0], { type: 'housing' }); join(d, s2, sides[1], { type: 'housing' }); }
+      const top = P('Top', { orient: 'flat', L: Wd, W: D, T: t, pos: [0, H, z] });
+      join(d, top, sides[0], { type: 'screw', count: 2, size: 40 }); join(d, top, sides[1], { type: 'screw', count: 2, size: 40 });
+      const back = P('Back panel', { material: 'ply', orient: 'edge', L: Wd, W: H, T: 6, pos: [0, 0, 0] });
+      join(d, back, sides[0], { type: 'nail', count: 6, size: 25 }); join(d, back, sides[1], { type: 'nail', count: 6, size: 25 });
+      const door = P('Door', { orient: 'edge', L: Wd, W: 260, T: t, pos: [0, 40, z + D] });
+      join(d, door, sides[0], { type: 'hinge', count: 2, size: 50 });
+      const knob = P('Door knob', { shape: 'rod', orient: 'flat', turn: 1, L: 25, W: 25, T: 25, pos: [330, 158, z + D + t] });
+      join(d, knob, door, { type: 'screw', count: 1, size: 30 });
+      // The drawer: a box that slides on runners over the middle shelf.
+      const dz = 24, dl = z + D - dz;
+      const dbot = P('Drawer bottom', { material: 'ply', orient: 'flat', L: Wd - 40, W: dl, T: 6, pos: [20, 318, dz] });
+      const dsides = [20, Wd - 32].map((x, i) => P(i ? 'Drawer right side' : 'Drawer left side', { orient: 'edge', turn: 1, L: dl, W: 100, T: 12, pos: [x, 324, dz] }));
+      const dback = P('Drawer back', { orient: 'edge', L: Wd - 64, W: 100, T: 12, pos: [32, 324, dz] });
+      const dfront = P('Drawer front', { orient: 'edge', L: Wd, W: 128, T: t, pos: [0, 320, z + D] });
+      for (const s2 of dsides) { join(d, s2, dbot, { type: 'nail', count: 3, size: 25 }); join(d, dfront, s2, { type: 'screw', count: 2, size: 30 }); join(d, dback, s2, { type: 'nail', count: 2, size: 25 }); }
+      join(d, dback, dbot, { type: 'nail', count: 3, size: 25 });
+      const pull = P('Drawer pull', { shape: 'rod', orient: 'flat', L: 120, W: 18, T: 18, pos: [140, 375, z + D + t] });
+      join(d, pull, dfront, { type: 'screw', count: 2, size: 30 });
+      join(d, dbot, shelf, { type: 'slide', count: 1, size: 250 });
+    } else if (kind === 'rocker') {
+      d.name = 'Rocking stool';
+      const Lr = 480, rise = -40, Wd = 280, H = 300, t = 18, run = { shape: 'curve', rise, orient: 'edge', turn: 1, L: Lr, W: 60, T: 22 };
+      const runners = [0, Wd - 22].map((x, i) => P(i ? 'Right runner' : 'Left runner', Object.assign({ pos: [x, -rise, 0] }, run)));
+      const R0 = getP(d, runners[0]), topAt = zz => -rise + 60 + bendZ(R0, zz);
+      const legs = [];
+      for (const [z, side] of [[100, 'back'], [335, 'front']]) for (const [x, lr] of [[0, 'left'], [Wd - 45, 'right']]) {
+        const y = Math.max(topAt(z), topAt(z + 45));
+        const id = P(`${side[0].toUpperCase() + side.slice(1)} ${lr} leg`, { orient: 'upright', L: r0(H - y), W: 45, T: 45, pos: [x, r1(y), z] });
+        legs.push(id);
+        join(d, id, runners[lr === 'left' ? 0 : 1], { type: 'dowel', count: 2, size: 8 });
+      }
+      const sideA = x => P(x ? 'Right apron' : 'Left apron', { orient: 'edge', turn: 1, L: 190, W: 60, T: 20, pos: [x + 12.5, H - 60, 145] });
+      const fbA = (z, n) => P(n, { orient: 'edge', L: Wd - 90, W: 60, T: 20, pos: [45, H - 60, z] });
+      const aprons = [[sideA(0), 0, 2], [sideA(Wd - 45), 1, 3], [fbA(112.5, 'Back apron'), 0, 1], [fbA(347.5, 'Front apron'), 2, 3]];
+      for (const [ap, l1, l2] of aprons) { join(d, ap, legs[l1], { type: 'mortise' }); join(d, ap, legs[l2], { type: 'mortise' }); }
+      const rung = P('Foot rung', { shape: 'rod', orient: 'flat', L: Wd - 90, W: 25, T: 25, pos: [45, 120, 345] });
+      join(d, rung, legs[2], { type: 'mortise' }); join(d, rung, legs[3], { type: 'mortise' });
+      const seat = P('Seat', { orient: 'flat', L: Wd, W: 300, T: t, pos: [0, H, 90] });
+      for (const [ap] of aprons) join(d, seat, ap, { type: 'screw', count: 2, size: 40 });
     }
     return d;
   }
-  const TEMPLATES = { blank: 'Start empty', desk: 'Slanted writing desk', stool: 'Small stool', shelf: 'Book shelf', stand: 'Book stand' };
+  const TEMPLATES = { blank: 'Start empty', desk: 'Slanted writing desk', stool: 'Small stool', shelf: 'Book shelf', stand: 'Book stand', cabinet: 'Cabinet with a door and a drawer', rocker: 'Rocking stool (curved runners)' };
 
   /* From the build kit designer (kit-agent.js): its side-view pieces become boards in 3D.
      qty 2 puts one at the back and one at the front of the object. */
@@ -702,17 +980,28 @@
       d.next = Math.max(1, fin(raw.next, 1));
       d.pieces = (raw.pieces || []).slice(0, 200).map(cleanPiece);
       const ids = new Set(d.pieces.map(p => p.id));
-      d.joints = (raw.joints || []).filter(j => ids.has(j.a) && ids.has(j.b) && FASTENERS[j.type]).map(j => ({ id: String(j.id), a: j.a, b: j.b, type: j.type, count: clamp(r0(fin(j.count, 1)), 1, 12), size: clamp(r0(fin(j.size, 0)), 0, 200) }));
+      const v3 = (a, dflt) => [0, 1, 2].map(i => fin((a || [])[i], dflt[i]));
+      d.joints = (raw.joints || []).filter(j => ids.has(j.a) && ids.has(j.b) && FASTENERS[j.type]).map(j => {
+        const o = { id: String(j.id), a: j.a, b: j.b, type: j.type, count: clamp(r0(fin(j.count, 1)), 1, 12), size: clamp(r0(fin(j.size, 0)), 0, 600) };
+        const m = j.motion;
+        if (FASTENERS[j.type].moves && m) {
+          const max = clamp(fin(m.max, 90), 1, m.kind === 'hinge' ? 180 : 2000);
+          o.motion = m.kind === 'hinge' ? { kind: 'hinge', pivot: v3(m.pivot, [0, 0, 0]), axis: norm(v3(m.axis, [0, 1, 0])), sign: m.sign < 0 ? -1 : 1, max, open: clamp(fin(m.open, 0), 0, max) }
+            : { kind: 'slide', dir: norm(v3(m.dir, [0, 0, 1])), max, open: clamp(fin(m.open, 0), 0, max) };
+        }
+        return o;
+      });
       for (const p of d.pieces) { const n = Number(String(p.id).slice(1)); if (n >= d.next) d.next = n + 1; }
       for (const j of d.joints) { const n = Number(String(j.id).slice(1)); if (n >= d.next) d.next = n + 1; }
-      return d;
+      return applyMotion(d);
     } catch (e) { return newDesign(); }
   }
 
   const api = {
-    MATERIALS, STOCK, FASTENERS, SIDES, TEMPLATES, newDesign, addPiece, updatePiece, removePiece, duplicatePiece, getP,
+    MATERIALS, STOCK, SHAPES, FASTENERS, SIDES, TEMPLATES, newDesign, addPiece, updatePiece, removePiece, duplicatePiece, getP,
     addHole, addNotch, setAngle, removeOp, attach, join, unjoin, test, cutList, cutText, describeOp, template, fromKit, load,
-    geom: { rot, verts, localVerts, FACES, aabb, centre, designBox, gap, touching, contact, mass, toWorld, toLocal, isColumn, col },
+    moveBy, spinBy, turnPiece, drop, applyMotion, setOpen, motionOf, movingGroup,
+    geom: { rot, org, verts, parts, cells, localVerts, FACES, aabb, centre, designBox, gap, touching, contact, mass, toWorld, toLocal, isColumn, col, bendZ, arcR, arcLen },
   };
   if (typeof module === 'object' && module.exports) module.exports = api; else root.SimEngine = api;
 })(typeof window !== 'undefined' ? window : this);
