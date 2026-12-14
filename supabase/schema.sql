@@ -89,7 +89,8 @@ create table if not exists public.spec_requests (
   phone        text not null check (phone ~ '^[6-9][0-9]{9}$'),
   area         text check (length(area) <= 80),
   pin          text not null check (pin ~ '^[1-9][0-9]{5}$'),
-  send_to      text not null check (send_to in ('maker', 'us')),
+  send_to      text not null check (send_to in ('maker', 'us', 'kit')),  -- kit: we gather everything in the spec and send it
+  address      text check (length(address) <= 200),                      -- for a kit: where to send it
   maker_id     bigint references public.makers (id) on delete set null,
   title        text not null check (length(title) between 1 and 80),
   notes        text check (length(notes) <= 300),
@@ -100,6 +101,12 @@ create table if not exists public.spec_requests (
   team_notes   text
 );
 alter table public.spec_requests enable row level security;
+-- Databases made before kits: add the address and allow 'kit' (safe to run again).
+alter table public.spec_requests add column if not exists address text check (length(address) <= 200);
+do $$ begin
+  alter table public.spec_requests drop constraint if exists spec_requests_send_to_check;
+  alter table public.spec_requests add constraint spec_requests_send_to_check check (send_to in ('maker', 'us', 'kit'));
+end $$;  -- spec_requests_kit
 
 -- Supabase grants the public roles everything on new tables by default; take that back.
 revoke all on public.orders, public.signups, public.makers, public.spec_requests from anon, authenticated;
@@ -111,7 +118,7 @@ grant insert (kind, parent_name, phone, child_age, children, path, pin, maker_id
   on public.signups to anon, authenticated;
 grant insert (name, craft, craft_note, area, pin, phone, about, teaches_children, agreed_code)
   on public.makers to anon, authenticated;
-grant insert (id, spec_code, parent_name, phone, area, pin, send_to, maker_id, title, notes, options, pack, design_code)
+grant insert (id, spec_code, parent_name, phone, area, pin, send_to, address, maker_id, title, notes, options, pack, design_code)
   on public.spec_requests to anon, authenticated;
 
 -- … and row level security lets those inserts through, nothing else.

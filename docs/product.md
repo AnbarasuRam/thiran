@@ -2,6 +2,12 @@
 
 A mobile-first web app, built as one self-contained file: [`index.html`](../index.html). It takes anyone from an idea to a complete maker spec, then to the makers near them. Nobody needs it while building: the spec, cards and video carry the work.
 
+## The middle tab: Idea → Spec → Build
+
+1. **Idea.** "What do you want to build?" Pick a ready design (small pictures), or say it by voice or typing. The 3D picture changes as you talk: size ("20 cm taller", "900 mm wide", "a bit deeper", "bigger"), wood ("use pine", "plywood"), wire mesh ("chicken wire"), strength ("will it hold 50 kg?"). There are no hand tools. Without the full guide this runs on design-talk.js; on Claude, the guide also adds, moves and joins pieces. Sloped and curved pieces can't simply stretch, so those sizes are refused with a reason rather than broken. **Make the spec →** when it looks right.
+2. **Spec.** A clear picture of the design first, its size, weight and strength, then **Build it →**. Below: choices for the kit, the build course, everything you need, pieces and labels, sessions, step cards, templates and the maker's work order.
+3. **Build.** Two choices: **Meet a maker** (a maker near your PIN prepares it and builds it with you or for you) or **Send me the kit** (we gather everything in the spec into one kit and send it home: address, town, PIN). Both save a request (`spec_requests`, `send_to` `maker` or `kit`); we call to confirm before anything is cut or sent. Or share the pack with a carpenter you know.
+
 ## Screens
 
 | Screen | What it does |

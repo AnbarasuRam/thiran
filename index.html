@@ -184,7 +184,7 @@ button,input,select{font:inherit;color:inherit}
 <span class="mkchips"><button type="button" class="mkchip" data-preset="desk"><b>Writing desk</b>Ready design</button><button type="button" class="mkchip" data-preset="coop"><b>Hen coop</b>Ready design</button><a class="mkchip" href="#chat" style="text-decoration:none"><b>My own idea</b>Ask the guide</a></span></span></div>
 <svg class="flink" viewBox="0 0 24 48" aria-hidden="true"><path class="fl" d="M12 2V38"/><path d="M5 33l7 9 7-9"/></svg>
 <a class="fnode" href="#idea" role="listitem"><span class="fnum">2</span><span><h3>Design it, like a maker.</h3>
-<p>Shape it in 3D with the guide or by hand, piece by piece, and test that it holds. You get the complete spec: every material, the tools, the process step by step, full-size templates and a build video. Free.</p><span class="go">Design it</span></span></a>
+<p>Pick a ready design or say your idea, then shape it in 3D just by talking, and test that it holds. You get the complete spec: every material, the tools, the process step by step, full-size templates and a build video. Free.</p><span class="go">Design it</span></span></a>
 <svg class="flink" viewBox="0 0 24 48" aria-hidden="true"><path class="fl" d="M12 2V38"/><path d="M5 33l7 9 7-9"/></svg>
 <div class="fnode" role="listitem" style="cursor:default"><span class="fnum">3</span><span><h3>Build it, beside a maker.</h3>
 <p>A maker near you builds it with you, or you build it yourself with everything the spec lists.</p></span></div>
@@ -430,23 +430,47 @@ a.chip{display:inline-flex;align-items:center;color:var(--ink);text-decoration:n
 .isteps a svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .isteps a[aria-current]{border-color:var(--wood);background:light-dark(#fbf0e2,#2b2216);color:var(--ink)}.isteps a[aria-current] svg{stroke:#c9822f}
 .isteps .iarr{width:20px;height:20px;fill:none;stroke:#c9822f;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
-.ihead{font-size:28px;line-height:1.15;margin:6px 0 0}.ihead2{font-size:22px;margin:0}
+.ihead{font-size:28px;line-height:1.15;margin:6px 0 0}
+.ipicks{display:flex;gap:8px;overflow-x:auto;padding:2px 0 4px;scrollbar-width:none;margin:4px 0}
+.ipick{flex:none;width:112px;display:grid;gap:2px;padding:5px;border:1.5px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font:inherit;font-size:13px;font-weight:600;cursor:pointer;text-align:center;line-height:1.2}
+.ipick canvas{width:100%;aspect-ratio:4/3;border-radius:8px;display:block}
+.ipick:hover,.ipick:focus-visible{border-color:var(--wood)}.ipick[aria-current=true]{border-color:var(--wood);box-shadow:0 0 0 2px var(--wood) inset}
+.sim.simple .simtools,.sim.simple .simpanel,.sim.simple [data-act=presets]{display:none}
+.sim.simple .simspec{font-size:17px;padding:13px}
+.cbox.hasmic{grid-template-columns:auto 1fr auto}
+.mic{width:46px;height:46px;border-radius:50%;border:1.5px solid var(--line);background:var(--card);color:var(--ink);display:grid;place-items:center;cursor:pointer;align-self:center}
+.mic svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
+.mic.on{background:#c0392b;border-color:#c0392b;color:#fff;animation:micp 1.2s ease-in-out infinite}
+@keyframes micp{50%{box-shadow:0 0 0 7px rgba(192,57,43,.25)}}
+.spimg{width:100%;height:auto;aspect-ratio:3/2;border-radius:12px;display:block;margin:8px 0;background:var(--card)}
+.mkhead{display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
+.mkpick{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin:6px 0 4px}
+.mkopt{display:grid;gap:6px;text-align:left;padding:14px;border:2px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);font:inherit;cursor:pointer}
+.mkopt b{font-size:18px}.mkopt span{font-size:14px;color:var(--mute);line-height:1.4}
+.mkopt svg{width:34px;height:34px;fill:none;stroke:var(--wood);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.mkopt[aria-pressed=true]{border-color:var(--wood);box-shadow:0 0 0 2px var(--wood) inset}.ihead2{font-size:22px;margin:0}
 .ichat{display:grid;gap:10px;border-top:1.5px solid var(--line);padding-top:16px;margin-top:6px}
 </style>
 <main class="view" id="v-idea">
 <section class="sec">
 <div class="segslot"></div>
-<h1 class="ihead">Turn your idea into a spec.</h1>
-<p class="small" style="margin:0">Talk it through with the guide, or shape it by hand on the 3D workbench: both work on the same design. When it holds, make the spec.</p>
+<h1 class="ihead">What do you want to build?</h1>
+<p class="small" style="margin:0">Pick a ready design, or say it in your own words. Then shape it by talking: "make it 20 cm taller", "900 mm wide", "use pine".</p>
+<div class="ipicks" id="ipicks" role="list" aria-label="Ready designs"></div>
 <div id="simroot"></div>
 <div class="ichat" id="ichat">
-<h2 class="ihead2">Talk to the guide</h2>
-<div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><p class="small" id="cintro" style="margin:0">Tell the guide your idea. It shapes the design above with you.</p><button class="chip" id="cnew" type="button" style="white-space:nowrap;flex:none">New chat</button></div>
-<div id="cdes" class="cdes" hidden></div>
+<div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><p class="small" id="cintro" style="margin:0"></p><button class="chip" id="cnew" type="button" style="white-space:nowrap;flex:none">New chat</button></div>
 <div id="clog" class="clog" aria-live="polite"></div>
-
 </div>
-<form id="cbox" class="cbox"><label class="f" style="display:contents"><span hidden>Message</span><textarea id="cin" rows="1" placeholder="What would you like to build?"></textarea></label><button class="btn" id="csend" type="submit">Send</button></form>
+<form id="cbox" class="cbox"><button type="button" class="mic" id="cmic" aria-label="Speak your idea" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button><label class="f" style="display:contents"><span hidden>Message</span><textarea id="cin" rows="1" placeholder="Say or type your idea"></textarea></label><button class="btn" id="csend" type="submit">Send</button></form>
+</section>
+</main>
+
+<main class="view" id="v-make">
+<section class="sec">
+<div class="segslot"></div>
+<h1 class="ihead">Build it.</h1>
+<div id="makeroot"></div>
 </section>
 </main>
 
@@ -668,7 +692,7 @@ nav.tabs svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1
 </style>
 <nav class="tabs" aria-label="Main"><div>
 <a href="#home" data-t="home"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 11l9-7 9 7M5 10v10h14V10"/></svg>Home</a>
-<a href="#idea" data-t="idea" class="tmid"><svg aria-hidden="true" viewBox="0 0 76 24" class="trio"><path d="M10 18h4M10.5 21h3"/><path d="M12 4a5 5 0 0 0-3 9c.5.4.8 1 .8 1.7h4.4c0-.7.3-1.3.8-1.7A5 5 0 0 0 12 4z"/><path d="M20 12h6M24 9.5l2.5 2.5L24 14.5" stroke-opacity=".7"/><path d="M32 4h8l3.5 3.5V20H32z"/><path d="M39.5 4v4h4M34.5 12h6M34.5 15.5h6"/><path d="M48 12h6M52 9.5l2.5 2.5L52 14.5" stroke-opacity=".7"/><circle cx="64" cy="8" r="3"/><path d="M58.5 20c0-3.2 2.5-5.5 5.5-5.5s5.5 2.3 5.5 5.5"/></svg>Idea → Spec → Maker</a>
+<a href="#idea" data-t="idea" class="tmid"><svg aria-hidden="true" viewBox="0 0 76 24" class="trio"><path d="M10 18h4M10.5 21h3"/><path d="M12 4a5 5 0 0 0-3 9c.5.4.8 1 .8 1.7h4.4c0-.7.3-1.3.8-1.7A5 5 0 0 0 12 4z"/><path d="M20 12h6M24 9.5l2.5 2.5L24 14.5" stroke-opacity=".7"/><path d="M32 4h8l3.5 3.5V20H32z"/><path d="M39.5 4v4h4M34.5 12h6M34.5 15.5h6"/><path d="M48 12h6M52 9.5l2.5 2.5L52 14.5" stroke-opacity=".7"/><circle cx="64" cy="8" r="3"/><path d="M58.5 20c0-3.2 2.5-5.5 5.5-5.5s5.5 2.3 5.5 5.5"/></svg>Idea → Spec → Build</a>
 <a href="#makers" data-t="makers"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20c0-3.5 2.7-6 6-6s6 2.5 6 6M15 14.6c3 0 6 1.9 6 5.4"/></svg>Who we are</a>
 </div></nav>
 </div>
@@ -680,6 +704,7 @@ nav.tabs svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1
 <script src="maker-spec.js"></script>
 <script src="sim-course.js"></script>
 <script src="sim-agent.js"></script>
+<script src="design-talk.js"></script>
 <script src="build-pack.js"></script>
 <script>
 {
@@ -828,7 +853,7 @@ async function refreshStatus(){
 }
 const SSTAT=['Sent','Maker found','Preparing','Delivered'];
 function specReqHtml(){const R=window.__specReqs?window.__specReqs():[];return R.map(r=>`<div class="ord"><h3>${esc(r.title)}</h3>
- <p class="small">Maker spec ${esc(r.code)} · ${esc(r.id)} · ${esc(r.date)} · ${r.to==='us'?'Learning by Making workshop':'a maker near '+esc(r.pin)}</p>
+ <p class="small">Maker spec ${esc(r.code)} · ${esc(r.id)} · ${esc(r.date)} · ${r.to==='kit'?'kit sent to '+esc(r.pin):r.to==='us'?'Learning by Making workshop':'a maker near '+esc(r.pin)}</p>
  <div class="track">${SSTAT.map((x,i)=>`<div class="${i<=r.status?'ok':''}">${x}</div>`).join('')}</div></div>`).join('')}
 function renderOrders(){
  const sr=specReqHtml();
@@ -1207,14 +1232,14 @@ function cardHtml(c,i){
  if(c.type==='s3d'){const latest=i===lastS3d();
   return `<div class="ccard s3d"><b>${esc(c.name||'Your design')}</b><canvas data-s3d="${i}" width="640" height="480" aria-label="3D view of ${esc(c.name||'the design')}"></canvas>
   <p class="ktest ${VCLS[c.verdict]||''}" style="margin:0">${esc(c.headline||'')}</p>${(c.issues||[]).slice(0,2).map(x=>`<p class="small" style="margin:0">! ${esc(x)}</p>`).join('')}
-  <div class="cbtns">${latest?`<a class="chip" href="#sim">Open on the workbench</a><a class="chip" href="#spec">Make the maker spec</a>`:`<button type="button" class="chip" data-usev="${i}">Go back to this version</button>`}</div></div>`}
+  <div class="cbtns">${latest?`<a class="chip" href="#sim">See it in 3D</a><a class="chip" href="#spec">Make the spec</a>`:`<button type="button" class="chip" data-usev="${i}">Go back to this version</button>`}</div></div>`}
  if(c.type==='mspec')return `<div class="ccard"><b>Maker spec · ${esc(c.title)}</b><p class="small" style="margin:0">${esc(c.headline)} ${c.pieces} pieces, ${c.steps} build steps. Everything to make it in one pack: timber, hardware, finish, templates, tools, step cards and a build video, ready to send to a maker near you.</p>
-  <div class="cbtns"><a class="btn sm" href="#spec">Open the maker spec</a><a class="btn ghost sm" href="#spec">Send it to a maker</a></div></div>`;
+  <div class="cbtns"><a class="btn sm" href="#spec">Open the maker spec</a><a class="btn ghost sm" href="#make">Build it</a></div></div>`;
  if(c.type==='kdesign'){const t=c.state.test||{};
   return `<div class="ccard"><b>${esc(c.state.brief.object||'Your design')} · side view</b>${KA.svg(c.state)}<p class="ktest k-${esc(t.status||'empty')}">${esc(t.headline||'')}</p>
   ${(t.issues||[]).slice(0,3).map(x=>`<p class="small">${x.level==='fail'?'✗':'!'} ${esc(x.text)}</p>`).join('')}
   <p class="small kkey"><span class="ksw kok"></span>strong<span class="ksw kwarn"></span>working hard<span class="ksw kbad"></span>breaks · ■ internal joint · ● screw</p>
-  ${window.SimEngine&&c.state.pieces.length?`<div class="cbtns"><button type="button" class="chip" data-sim="${i}">Open on the workbench</button></div>`:''}</div>`}
+  ${window.SimEngine&&c.state.pieces.length?`<div class="cbtns"><button type="button" class="chip" data-sim="${i}">See it in 3D</button></div>`:''}</div>`}
  if(c.type==='kspec'){const k=c.spec,mm=v=>Math.round(v);
   return `<div class="ccard kspec"><b>Build kit spec · ${esc(k.title)}</b><p class="small">${esc(k.test.headline)}</p>
   <details open><summary>Cut list</summary><ul class="small">${k.cut.map(x=>`<li><b>${esc(x.name)}${x.qty>1?' ×'+x.qty:''}</b>: ${mm(x.length)} long, ${mm(x.width)} × ${mm(x.thickness)} mm; ${esc(x.ends)}</li>`).join('')}</ul></details>
@@ -1228,9 +1253,10 @@ function cardHtml(c,i){
 function renderChat(){
  const empty=!chatLog.length;
  const live=LIVE();
- $('cintro').textContent=live==='kit'?'Design it together in 3D, piece by piece: the same design as the workbench above, so you can change it by hand any time. Make the maker spec whenever you like.':'Tell the guide your idea. It designs it with you and makes the spec to build it.';
- $('cin').placeholder='What would you like to build?';
- let h=live==='kit'?`<div class="bub bot">Hello! What would you like to build? Pick a design to start from, or tell me your idea. We'll shape it together in 3D: what it stands on, what steadies it, how the pieces join. I'll test it as we go, and whenever you're ready, you'll get a maker spec: every material, tool and step to build it, with a build video. Take it to a maker near you, build it yourself, or order the materials from us.</div>`
+ $('cintro').textContent=live==='kit'?'Tell the guide what to build or change: it adds and shapes the pieces in the picture above.':live==='talk'?'Say what to build or change, by typing or with the mic. The picture above changes as you talk.':'Tell the guide your idea. It designs it with you and makes the spec to build it.';
+ $('cin').placeholder='Say or type your idea';
+ let h=live==='talk'?`<div class="bub bot">Hello! What would you like to build? Pick a ready design above, or tell me your idea: "a coop for my hens", "a bookshelf for the corner". Then tell me what to change, and make the spec when it looks right.</div>`
+ :live==='kit'?`<div class="bub bot">Hello! What would you like to build? Pick a design to start from, or tell me your idea. We'll shape it together in 3D: what it stands on, what steadies it, how the pieces join. I'll test it as we go, and whenever you're ready, you'll get a maker spec: every material, tool and step to build it, with a build video. Take it to a maker near you, build it yourself, or order the materials from us.</div>`
  :`<div class="bub bot">Hello! What's your idea? Tell me what you'd like to build, where it goes and who uses it. I'll design it with you, test that it holds, and make the spec to build it, with a maker near you or by yourself.</div>`;
  if(!live)h+=`<p class="small" style="justify-self:center;margin:4px 0 0">Example conversation</p>
  <div class="bub me" style="opacity:.85">I want a low shelf for the corner of my shop, about 80 cm wide, for heavy tins.</div>
@@ -1239,12 +1265,53 @@ function renderChat(){
  chatLog.forEach((m,mi)=>{if(m.text)h+=`<div class="bub ${m.who}">${say(m.text)}</div>`;(m.cards||[]).forEach((c,ci)=>h+=cardHtml(c.type==='ask'&&(mi<chatLog.length-1||chatBusy)?{...c,old:1}:c,mi+':'+ci))});
  if(chatBusy&&live==='kit')h+=`<div class="bub bot"><span class="kprog" id="kprog">${esc(kitProgress||'Thinking…')}</span> <span id="kstream">${esc(kitStream)}</span> <button type="button" class="lnk" id="kstop">Stop</button></div>`;
  else if(chatBusy)h+=`<div class="bub bot typing" aria-label="Thinking"><i></i><i></i><i></i></div>`;
- if(empty&&live)h+=`<div class="cbtns">${(live==='kit'?KIT_STARTERS:STARTERS).map(s=>`<button type="button" class="chip" data-say="${esc(s)}">${esc(s)}</button>`).join('')}</div>`;
+ if(empty&&live)h+=`<div class="cbtns">${(live==='talk'?TALK_STARTERS:live==='kit'?KIT_STARTERS:STARTERS).map(s=>`<button type="button" class="chip" data-say="${esc(s)}">${esc(s)}</button>`).join('')}</div>`;
  $('clog').innerHTML=h;$('cin').disabled=!live||chatBusy;$('csend').disabled=!live||chatBusy;
  $('clog').querySelectorAll('canvas[data-s3d]').forEach(cv=>{const c=cardAt(cv.dataset.s3d);if(c&&c.design&&window.SimUI)try{SimUI.renderTo(cv,SimEngine.load(c.design),{dark:isDark()})}catch(e){}});
  renderDesStrip();
- $('clog').lastElementChild?.scrollIntoView({block:'end'});
+ if(chatScroll){chatScroll=false;$('clog').lastElementChild?.scrollIntoView({block:'nearest'})}
 }
+let chatScroll=false;
+const TALK_STARTERS=['A coop for my hens','A bookshelf','A small stool','A writing desk'];
+// Design by talking, without the full guide: design-talk.js changes the design from plain words.
+function sendTalk(text){
+ chatLog.push({who:'me',text});
+ const r=DT.talk(SimUI.current(),text);
+ if(r.design)SimUI.setDesign(r.design,{fit:1,test:1});
+ chatLog.push({who:'bot',text:r.reply});chatScroll=true;saveChat();renderChat();renderPicks();
+ if(r.go)location.hash=r.go;
+}
+// Ready designs to start from, as small pictures.
+let picksOn=false;
+function renderPicks(){
+ const box=$('ipicks');if(!box||!window.SimUI)return;const cur=SimUI.current().name;
+ if(!picksOn){picksOn=true;
+  box.innerHTML=Object.entries(SimEngine.TEMPLATES).filter(([k])=>k!=='blank').map(([k,n])=>`<button type="button" class="ipick" role="listitem" data-pick="${k}"><canvas width="224" height="168" aria-hidden="true"></canvas>${esc(n.replace(/ \(.*\)/,'').replace(/ with .*/,''))}</button>`).join('');
+  box.querySelectorAll('[data-pick]').forEach(b=>{try{SimUI.renderTo(b.querySelector('canvas'),SimEngine.template(b.dataset.pick),{dark:isDark()})}catch(e){}})}
+ box.querySelectorAll('[data-pick]').forEach(b=>b.setAttribute('aria-current',String(SimEngine.TEMPLATES[b.dataset.pick]===cur||SimEngine.template(b.dataset.pick).name===cur)));
+}
+$('ipicks').addEventListener('click',e=>{
+ const b=e.target.closest('[data-pick]');if(!b||chatBusy||!window.SimUI)return;
+ const r=DT?DT.start(b.dataset.pick):{design:SimEngine.template(b.dataset.pick),reply:''};
+ SimUI.setDesign(r.design,{fit:1,test:1});
+ if(r.reply){chatLog.push({who:'bot',text:r.reply});saveChat();renderChat()}
+ renderPicks();$('simroot').scrollIntoView({block:'start',behavior:'smooth'});
+});
+// Speak your idea: the browser's speech recognition, where it has one.
+(()=>{const SR=window.SpeechRecognition||window.webkitSpeechRecognition,mic=$('cmic');if(!SR||!mic)return;
+ mic.hidden=false;$('cbox').classList.add('hasmic');let rec=null;
+ const idle=()=>{mic.classList.remove('on');mic.setAttribute('aria-label','Speak your idea');rec=null};
+ mic.onclick=()=>{if(rec){rec.stop();return}if(chatBusy)return;
+  const cin=$('cin'),before=cin.value.trim();let said='';
+  try{rec=new SR()}catch(x){return}
+  rec.lang='en-IN';rec.interimResults=true;rec.maxAlternatives=1;
+  rec.onresult=e=>{said=[...e.results].map(r=>r[0].transcript).join(' ').trim();cin.value=(before?before+' ':'')+said};
+  rec.onerror=e=>{cin.placeholder=/not-allowed|service-not-allowed/.test(e.error)?"Voice isn't allowed here. Type your idea instead.":e.error==='no-speech'?"Didn't hear anything. Tap the mic and try again.":"Voice didn't work. Type your idea instead."};
+  rec.onend=()=>{idle();if(said)$('cbox').requestSubmit()};
+  mic.classList.add('on');mic.setAttribute('aria-label','Stop listening');cin.placeholder='Listening… say what to build or change';
+  try{rec.start()}catch(x){idle()}
+ };
+})();
 function lastS3d(){for(let m=chatLog.length-1;m>=0;m--){const cs=chatLog[m].cards||[];for(let c=cs.length-1;c>=0;c--)if(cs[c].type==='s3d')return m+':'+c}return null}
 const saveChat=()=>{save('lbm-chat',chatLog.slice(-60));save('lbm-chat-events',chatEvents)};
 const MSP=window.MakerSpec,SC=window.SimCourse,SA=window.SimAgent;
@@ -1256,7 +1323,8 @@ const VCLS={holds:'k-holds',wobbles:'k-warn',sags:'k-warn',tippy:'k-warn',tips:'
 // ---- Build kit designer (kit-agent.js): on claude.ai the page asks Claude on the viewer's own account ----
 const KA=window.KitAgent;let SAMPLE=null,kitCtl=null,kitStream='',kitProgress='';
 let kitState=load('lbm-kitd',null)||(KA?KA.newState():null);
-const LIVE=()=>ADVISOR?'server':SAMPLE?'kit':null;
+const DT=window.DesignTalk;
+const LIVE=()=>ADVISOR?'server':SAMPLE?'kit':DT&&window.SimUI?'talk':null;
 const KIT_STARTERS=window.SimAgent?['A writing desk','A small stool','A bookshelf','A toy box with a lid','A rocking chair','A cabinet with a drawer','Something else']:['A writing desk','A book stand','A small stool','Something else'];
 (async()=>{try{
  if(ADVISOR||!KA||!window.claude)return;
@@ -1319,7 +1387,7 @@ async function sendSim(text){
  ];
  const hist=chatLog.slice(0,-1).filter(m=>m.who==='me'||m.who==='bot').slice(-16).map(m=>({role:m.who==='me'?'user':'assistant',
   content:((m.text||'')+(m.cards||[]).filter(c=>c.type==='ask').map(c=>`\n[Asked: ${c.question} Options: ${c.options.join(' / ')}]`).join('')).trim()||'(showed the design)'}));
- const turns=[{role:'user',content:SA.RULES},...hist,{role:'user',content:`Current 3D design (they may have changed it by hand): ${SA.stateForPrompt(work)}\nIts test with 30 kg: ${SA.testSummary(work).headline}\n\nThey say: ${text}`}];
+ const turns=[{role:'user',content:SA.RULES},...hist,{role:'user',content:`Current 3D design (they may have changed it by talking, or picked a ready design): ${SA.stateForPrompt(work)}\nIts test with 30 kg: ${SA.testSummary(work).headline}\n\nThey say: ${text}`}];
  kitCtl=new AbortController();
  try{
   const r=await SAMPLE(turns,{tools,signal:kitCtl.signal,onText:({text})=>{kitStream=text;const el=$('kstream');if(el)el.textContent=text}});
@@ -1333,7 +1401,7 @@ async function sendSim(text){
   if(e.code==='cancelled')chatLog.push({who:'bot',text:((e.text||'')+' (stopped)').trim(),cards});
   else{chatLog.push({who:'bot err',text:(e.text&&e.code!=='refused'?e.text+'\n\n':'')+(why||'Something went wrong. Tap send to try again.'),cards});if(!gone.includes(e.code))$('cin').value=text}
  }
- kitCtl=null;chatBusy=false;saveChat();renderChat();
+ kitCtl=null;chatBusy=false;chatScroll=true;saveChat();renderChat();
 }
 async function shareSpec(btn){
  const c=cardAt(btn.dataset.copy);if(!c)return;const text=KA.specText(c.spec);
@@ -1343,6 +1411,7 @@ async function shareSpec(btn){
 }
 async function sendChat(text){
  text=text.trim();if(!text||chatBusy||!LIVE())return;
+ if(LIVE()==='talk')return sendTalk(text);
  if(LIVE()==='kit')return SA&&window.SimUI?sendSim(text):sendKit(text);
  chatLog.push({who:'me',text});chatBusy=true;saveChat();renderChat();
  const events=chatEvents.slice(0,5);
@@ -1469,16 +1538,18 @@ function curDesign(){return window.SimUI?SimUI.current():null}
 function renderSpec(){
  stopSpec();specUrls.forEach(u=>URL.revokeObjectURL(u));specUrls=[];specBlobs=[];
  const root=$('specroot'),d=curDesign();
- if(!d||!MSP||!d.pieces.length){root.innerHTML=`<h2>Maker spec</h2><p>There's nothing to make a spec from yet. <a href="#sim">Pick a design on the workbench</a> or <a href="#chat">ask the guide</a> to design one with you.</p>`;return}
+ if(!d||!MSP||!d.pieces.length){root.innerHTML=`<h2>Maker spec</h2><p>There's nothing to make a spec from yet. <a href="#idea">Start with your idea</a>: pick a ready design or say what you'd like to build.</p>`;return}
  const k=MSP.makeSpec(d,specMeta.name===d.name?specMeta:{}),n=k.counts;
  const lineTxt=['standing','sleeping','slanting','curve'].filter(x=>n[x]).map(x=>`${n[x]} ${x==='curve'?'curve':x+' line'}${n[x]>1?'s':''}`).join(', ');
  const O=BP.OPTIONS,po=BP.cleanOpts(packOpts);
  root.innerHTML=`<div class="sp sp-cover"><p class="small" style="margin:0">Maker spec · <span id="spcode"></span></p><h2 style="margin:2px 0">${esc(k.title)}</h2>
+ <canvas class="spimg" id="spimg" width="960" height="640" role="img" aria-label="Picture of ${esc(k.title)}"></canvas>
  <p class="small" style="margin:0">${k.size[0]} wide × ${k.size[2]} deep × ${k.size[1]} high (mm) · about ${k.weightKg} kg · ${k.cut.reduce((a,g)=>a+g.qty,0)} pieces · ${esc(lineTxt)}</p>
  <p class="ktest ${VCLS[k.test.verdict]||''}" style="margin:6px 0"><b>${esc(k.test.headline)}</b>${k.test.maxKg!=null?` It can take about ${k.test.maxKg} kg.`:''}</p>
- ${k.test.verdict!=='holds'&&k.test.verdict!=='wobbles'?`<p class="small">Fix this before you make it: <a href="#sim">change it on the workbench</a> or <a href="#chat">ask the guide</a>.</p>`:''}
- <p class="small" style="margin:0">Everything to build it is in this one spec: the timber, hardware, glue and finish, templates, tools and safety gear, the build sessions and how-to cards. Take it to a maker near you, build it yourself, or order the materials and process from us.</p></div>
- <div class="sp sp-opts spbox noprint"><h3>Your build kit</h3>
+ ${k.test.verdict!=='holds'&&k.test.verdict!=='wobbles'?`<p class="small">Fix this before you make it: <a href="#chat">tell the guide what to change</a>.</p>`:''}
+ <p class="small" style="margin:0">Everything to build it is in this one spec: the materials, hardware and finish, templates, tools and safety gear, the build sessions and how-to cards.</p>
+ <div class="cbtns noprint"><a class="btn" href="#make">Build it →</a><a class="chip" href="#idea">Change the design</a></div></div>
+ <details class="sp sp-opts spbox noprint"><summary><h3>Choices for the kit</h3></summary>
   <p class="small" style="margin:0">What should the maker prepare?</p>
   <div class="spseg" role="group" aria-label="What the maker prepares">${Object.entries(O.level).map(([id,x])=>`<button type="button" class="chip" data-po="level" data-v="${id}" aria-pressed="${po.level===id}">${esc(x.n)}</button>`).join('')}</div>
   <p class="small" style="margin:0" id="splvl">${esc(O.level[po.level].d)}</p>
@@ -1490,7 +1561,7 @@ function renderSpec(){
   <p class="small" style="margin:0">Who's building it?</p>
   <div class="spseg" role="group" aria-label="Who's building">${Object.entries(O.builders).map(([id,x])=>`<button type="button" class="chip" data-po="builders" data-v="${id}" aria-pressed="${po.builders===id}">${esc(x.n)}</button>`).join('')}</div>
   <label class="f" style="max-width:220px">How many people<select class="t" data-po="people">${[1,2,3,4].map(x=>`<option ${po.people===x?'selected':''}>${x}</option>`).join('')}</select></label>
-  <div class="cbtns"><a class="btn sm" href="#sphand">Send it to a maker</a><button type="button" class="btn ghost sm" data-sp="sharepack">Share the pack</button></div></div>
+  </details>
  <div class="sp sp-course spsec noprint"><h3>The build course</h3><p class="small" style="margin:0">Made from your design: watch each step, then make GIFs or a video to share with your maker, your helpers or your children.</p>
  <div class="spplay"><canvas id="spcv" width="800" height="600" aria-label="Animation of the build, step by step"></canvas></div>
  <div class="spctl"><button type="button" class="chip" data-sp="prev" aria-label="Previous step">◀</button><button type="button" class="btn sm" data-sp="play">Play the build</button><button type="button" class="chip" data-sp="next" aria-label="Next step">▶</button><span class="small" id="spat"></span></div>
@@ -1504,15 +1575,10 @@ function renderSpec(){
  <ul>${k.joints.map(j=>`<li><b>${esc(j.a)} → ${esc(j.b)}</b> (${j.kind}): ${esc(j.how)}</li>`).join('')}${k.slopes.map(s=>`<li><b>${esc(s.piece)}</b> slopes ${s.deg}°: ${esc(s.legs[0])} receives it at ${s.receive[0]}°, ${esc(s.legs[1])} at ${s.receive[1]}°. They add up to 180°.</li>`).join('')}</ul>
  <ul>${k.lines.map(l=>`<li><b>${esc(l.name)}</b>: ${esc(l.what)}${l.moves?', moves':''}</li>`).join('')}</ul>
  <h3>What you learn</h3><ul>${k.skills.map(x=>`<li>${esc(x)}</li>`).join('')}</ul><h3>Safety</h3><ul>${k.safety.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></details>
- <div class="sp sp-hand spsec spnext noprint" id="sphand"><h3>Hand it to a maker</h3>
- <p class="small" style="margin:0">You don't need us to build it. A maker near you, a local carpenter or workshop, prepares everything in this spec and delivers it, builds it with you, or builds it for you.</p>
- <div id="spsend"></div>
- <h3 style="font-size:15px">Already know a carpenter?</h3><p class="small" style="margin:0">Send them the pack. It has the design code, so they can open this exact design in the app.</p>
- <div class="cbtns"><button type="button" class="btn ghost sm" data-sp="sharepack">Share the pack</button><button type="button" class="chip" data-sp="copypack">Copy as text</button><button type="button" class="chip" data-print="all">Print or save PDF</button></div>
- <textarea class="t" id="spcopy" hidden readonly rows="8" aria-label="Build kit pack as text"></textarea>
- <div class="cbtns"><a class="chip" href="#makers">Find makers near you</a><a class="chip" href="#sim">Change the design</a><a class="chip" href="#chat">Ask the guide</a></div></div>`;
+ <div class="sp spsec spnext noprint"><h3>Next: build it</h3><p class="small" style="margin:0">Meet a maker near you, or have us send you everything in this spec as one kit.</p><div class="cbtns"><a class="btn" href="#make">Build it →</a><button type="button" class="btn ghost sm" data-sp="sharepack">Share the pack</button><button type="button" class="chip" data-print="all">Print or save PDF</button></div></div>`;
  root._spec=k;root._design=d;
- renderPack();renderSend();
+ renderPack();
+ if(window.SimUI)try{SimUI.renderTo($('spimg'),d,{dark:isDark()})}catch(e){}
  if(SC){
   const steps=$('spsteps'),count=k.steps.length+2;
   specPlayer=SC.player($('spcv'),d,k,i=>{steps.querySelectorAll('li').forEach(li=>li.toggleAttribute('aria-current',+li.dataset.k===i));$('spat').textContent=i===0?'The finished piece':i===count-1?'Test it':`Step ${i} of ${k.steps.length}`;
@@ -1587,19 +1653,49 @@ function printPart(which){
  addEventListener('afterprint',done);print();setTimeout(()=>{if(document.body.dataset.print)done()},60000);
 }
 // Send the pack to a maker near you (or to our team), with the design code.
+async function sharePack(b,a){
+ const root=$('specroot'),k=root._spec;if(!k)return;
+ const pk=root._pack,code=await BP.designCode(root._design).catch(()=>null),text=BP.packText(pk,MSP.specText(k),code);
+  if(a==='sharepack')try{if(navigator.share){await navigator.share({title:`Build kit pack ${pk.code}: ${k.title}`,text});return}}catch(x){if(x&&x.name==='AbortError')return}
+  try{await navigator.clipboard.writeText(text);b.textContent='Copied';return}catch(x){}
+  const ta=$('spcopy');ta.hidden=false;ta.value=text;ta.focus();ta.select();b.textContent='Copy the text below'
+}
+let makeTo=load('lbm-maketo','maker');
+const ICON_MAKER='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="7" r="3"/><path d="M3 20c0-3.5 2.7-6 6-6s6 2.5 6 6"/><path d="M15 4l5 5-2 2-5-5zM16.5 10.5L21 15"/></svg>',
+ ICON_KIT='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8l9-4 9 4v9l-9 4-9-4z"/><path d="M3 8l9 4 9-4M12 12v9M7.5 6l9 4"/></svg>';
+function renderMake(){
+ const root=$('makeroot'),d=curDesign();
+ if(!d||!d.pieces.length||!MSP||!BP){root.innerHTML=`<p>There's nothing to build yet. <a href="#idea">Start with your idea</a>.</p>`;return}
+ const sp=$('specroot');if(sp._design!==d||!sp._pack){renderSpec();stopSpec()}
+ const k=sp._spec,pk=sp._pack,mesh=d.pieces.some(SimEngine.isMesh);
+ root.innerHTML=`<div class="mkhead"><canvas class="spimg" id="mkimg" width="960" height="640" role="img" aria-label="Picture of ${esc(k.title)}"></canvas>
+ <div><b>${esc(k.title)}</b><p class="small" style="margin:0">${k.size[0]} × ${k.size[2]} × ${k.size[1]} mm · ${pk.pieces.length} pieces · spec ${esc(pk.code)} · <a href="#spec">see the spec</a></p></div></div>
+ <p style="margin:12px 0 0"><b>How would you like to build it?</b></p>
+ <div class="mkpick" role="group" aria-label="How to build it">
+ <button type="button" class="mkopt" data-to="maker" aria-pressed="${makeTo==='maker'}">${ICON_MAKER}<b>Meet a maker</b><span>A carpenter or workshop near you prepares everything in the spec, then builds it with you, or for you.</span></button>
+ <button type="button" class="mkopt" data-to="kit" aria-pressed="${makeTo==='kit'}">${ICON_KIT}<b>Send me the kit</b><span>We gather everything in the spec into one kit: the wood cut to size and labelled, the hardware${mesh?', the wire mesh':''}, the finish and the printed step cards, and send it to your home. You build it.</span></button></div>
+ <div id="spsend"></div>
+ <div class="sp spsec"><h3 style="font-size:15px">Already know a carpenter?</h3><p class="small" style="margin:0">Send them the pack. It has the design code, so they can open this exact design.</p>
+ <div class="cbtns"><button type="button" class="btn ghost sm" data-sp="sharepack">Share the pack</button><button type="button" class="chip" data-sp="copypack">Copy as text</button></div>
+ <textarea class="t" id="spcopy" hidden readonly rows="8" aria-label="Build kit pack as text"></textarea></div>`;
+ if(window.SimUI)try{SimUI.renderTo($('mkimg'),d,{dark:isDark()})}catch(e){}
+ renderSend();
+}
 function renderSend(){
- const box=$('spsend');if(!box)return;const k=$('specroot')._pack;
- const sent=specReqs.find(r=>r.code===(k&&k.code));
- if(sent){box.innerHTML=sent.synced?`<div class="ccard" role="status"><b>Sent: request ${esc(sent.id)}</b><p class="small" style="margin:0">We'll call you to introduce ${sent.to==='us'?'our workshop':'a maker near '+esc(sent.pin)}. They'll go through the pack with you and confirm everything before they cut anything. Track it in <a href="#orders">your requests</a>.</p></div>`
+ const box=$('spsend');if(!box)return;const pk=$('specroot')._pack;
+ const sent=specReqs.find(r=>r.code===(pk&&pk.code)&&(r.to==='kit')===(makeTo==='kit'));
+ const kit=makeTo==='kit';
+ if(sent){box.innerHTML=sent.synced?`<div class="ccard" role="status"><b>Sent: request ${esc(sent.id)}</b><p class="small" style="margin:0">${kit?"We'll call you to go through the kit and confirm its cost before we gather and send anything.":`We'll call you to introduce a maker near ${esc(sent.pin)}. They'll go through the spec with you and confirm everything before they cut anything.`} Track it in <a href="#orders">your requests</a>.</p></div>`
   :`<div class="ccard" role="status"><b>Saved: request ${esc(sent.id)}</b><p class="small" style="margin:0">This prototype isn't connected yet, so nothing was sent. Meanwhile, share the pack with a carpenter you know.</p></div>`;return}
- box.innerHTML=`<form id="spform" class="ccard" novalidate><b>Send this pack to a maker near you</b>
- <div class="spseg" role="group" aria-label="Who prepares it"><button type="button" class="chip" data-to="maker" aria-pressed="true">A maker near me</button><button type="button" class="chip" data-to="us" aria-pressed="false">Learning by Making's workshop</button></div>
+ box.innerHTML=`<form id="spform" class="ccard" novalidate><b>${kit?'Where should we send the kit?':'Find a maker near you'}</b>
  <label class="f">Your name<input class="t" name="name" autocomplete="name" maxlength="80"></label>
  <label class="f">Mobile number<input class="t" name="phone" inputmode="tel" autocomplete="tel"></label>
- <div class="row2"><label class="f">Area<input class="t" name="area" maxlength="80" autocomplete="address-level2"></label><label class="f">PIN code<input class="t" name="pin" inputmode="numeric" maxlength="6" autocomplete="postal-code"></label></div>
- <label class="f">Anything they should know? <span class="small" style="font-weight:400">(optional)</span><textarea class="t" name="notes" maxlength="300" rows="2"></textarea></label>
- <p class="err" role="alert"></p><button class="btn" type="submit">Send the pack</button>
- <p class="small" style="margin:0">${ONLINE?'We use your number only to arrange this build kit. Your number goes to the maker only when you agree.':'Prototype: saved on this device only, nothing is sent.'}</p></form>`;
+ ${kit?`<label class="f">Address<textarea class="t" name="addr" rows="2" maxlength="200" autocomplete="street-address"></textarea></label>
+ <div class="row2"><label class="f">Town or city<input class="t" name="area" maxlength="80" autocomplete="address-level2"></label><label class="f">PIN code<input class="t" name="pin" inputmode="numeric" maxlength="6" autocomplete="postal-code"></label></div>`
+ :`<div class="row2"><label class="f">Area<input class="t" name="area" maxlength="80" autocomplete="address-level2"></label><label class="f">PIN code<input class="t" name="pin" inputmode="numeric" maxlength="6" autocomplete="postal-code"></label></div>`}
+ <label class="f">Anything we should know? <span class="small" style="font-weight:400">(optional)</span><textarea class="t" name="notes" maxlength="300" rows="2"></textarea></label>
+ <p class="err" role="alert"></p><button class="btn" type="submit">${kit?'Send me the kit':'Find me a maker'}</button>
+ <p class="small" style="margin:0">${!ONLINE?'Prototype: saved on this device only, nothing is sent.':kit?"We'll call you to confirm the kit and its cost before anything is sent.":'We use your number only to arrange this build. Your number goes to the maker only when you agree.'}</p></form>`;
 }
 function specFile(blob,name,label){
  const u=URL.createObjectURL(blob);specUrls.push(u);const out=$('spout');if(!out)return;
@@ -1637,34 +1733,37 @@ $('specroot').addEventListener('click',async e=>{
  if(a==='play'&&specPlayer){if(specPlayer.playing){specPlayer.pause();b.textContent='Play the build'}else{specPlayer.play();b.textContent='Pause'}}
  else if(a==='prev'&&specPlayer){specPlayer.pause();specPlayer.go(specPlayer.scene-1)}
  else if(a==='next'&&specPlayer){specPlayer.pause();specPlayer.go(specPlayer.scene+1)}
- else if(a==='sharepack'||a==='copypack'){const pk=root._pack,code=await BP.designCode(root._design).catch(()=>null),text=BP.packText(pk,MSP.specText(k),code);
-  if(a==='sharepack')try{if(navigator.share){await navigator.share({title:`Build kit pack ${pk.code}: ${k.title}`,text});return}}catch(x){if(x&&x.name==='AbortError')return}
-  try{await navigator.clipboard.writeText(text);b.textContent='Copied';return}catch(x){}
-  const ta=$('spcopy');ta.hidden=false;ta.value=text;ta.focus();ta.select();b.textContent='Copy the text below'}
+ else if(a==='sharepack'||a==='copypack')sharePack(b,a);
 });
 $('specroot').addEventListener('click',e=>{
  const pr=e.target.closest('[data-print]');if(pr){printPart(pr.dataset.print);return}
  const to=e.target.closest('[data-to]');if(to){to.parentNode.querySelectorAll('[data-to]').forEach(x=>x.setAttribute('aria-pressed',String(x===to)));return}
- const po=e.target.closest('button[data-po]');if(po){packOpts={...packOpts,[po.dataset.po]:po.dataset.v};save('lbm-packopts',packOpts);po.parentNode.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',String(x===po)));renderPack();renderSend()}
+ const po=e.target.closest('button[data-po]');if(po){packOpts={...packOpts,[po.dataset.po]:po.dataset.v};save('lbm-packopts',packOpts);po.parentNode.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',String(x===po)));renderPack()}
 });
 $('specroot').addEventListener('change',e=>{
  const t=e.target;if(!t.dataset||!t.dataset.po)return;
- packOpts={...packOpts,[t.dataset.po]:t.type==='checkbox'?t.checked:Number(t.value)};save('lbm-packopts',packOpts);renderPack();renderSend();
+ packOpts={...packOpts,[t.dataset.po]:t.type==='checkbox'?t.checked:Number(t.value)};save('lbm-packopts',packOpts);renderPack();
 });
-$('specroot').addEventListener('submit',async e=>{
+$('makeroot').addEventListener('click',e=>{
+ const to=e.target.closest('[data-to]');if(to){makeTo=to.dataset.to;save('lbm-maketo',makeTo);document.querySelectorAll('#makeroot [data-to]').forEach(x=>x.setAttribute('aria-pressed',String(x===to)));renderSend();$('spsend').scrollIntoView({block:'nearest',behavior:'smooth'});return}
+ const b=e.target.closest('[data-sp]');if(b&&(b.dataset.sp==='sharepack'||b.dataset.sp==='copypack'))sharePack(b,b.dataset.sp);
+});
+$('makeroot').addEventListener('submit',async e=>{
  const f=e.target;if(f.id!=='spform')return;e.preventDefault();
  const root=$('specroot'),pk=root._pack,k=root._spec,d=root._design;if(!pk)return;
  const v=n=>f.elements[n].value.trim(),err=t=>f.querySelector('.err').textContent=t,ph=phone10(v('phone'));
  if(!v('name')){err('Please add your name.');return}
  if(!/^[6-9]\d{9}$/.test(ph)){err('Please enter a 10-digit mobile number.');return}
+ const to=makeTo==='kit'?'kit':'maker';
+ if(to==='kit'&&(!v('addr')||!v('area'))){err('Please add your address and town.');return}
  if(!/^[1-9]\d{5}$/.test(v('pin'))){err('PIN code should be 6 digits.');return}
- const to=f.querySelector('[data-to][aria-pressed=true]').dataset.to,btn=f.querySelector('[type=submit]');
+ const btn=f.querySelector('[type=submit]');
  busy(btn,true,'Sending…');
  try{
   const code=await BP.designCode(d);
   const r={id:newId(),code:pk.code,title:k.title,to,pin:v('pin'),phone:ph,date:new Date().toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'}),status:0,level:pk.options.level};
   if(ONLINE){
-   const row=()=>({id:r.id,spec_code:pk.code,parent_name:v('name'),phone:ph,area:v('area')||null,pin:v('pin'),send_to:to,title:k.title.slice(0,80),notes:v('notes')||null,options:pk.options,
+   const row=()=>({id:r.id,spec_code:pk.code,parent_name:v('name'),phone:ph,area:v('area')||null,pin:v('pin'),send_to:to,address:to==='kit'?v('addr'):null,title:k.title.slice(0,80),notes:v('notes')||null,options:pk.options,
     pack:{size:k.size,test:k.test.headline,pieces:pk.pieces,buy:pk.buy,handover:pk.handover,sessions:pk.process.sessions},design_code:code});
    try{await dbPost('spec_requests',row())}catch(x){if(x.status!==409)throw x;r.id=newId();await dbPost('spec_requests',row())}
    r.synced=true;
@@ -1682,27 +1781,28 @@ function renderDesStrip(){
  SimUI.renderTo(box.querySelector('canvas'),d,{dark:isDark()});
 }
 if(window.SimUI)SimUI.onChange(()=>{if($('v-chat').classList.contains('on'))renderDesStrip()});
-const VIEWS=['home','idea','makers','build','spec','checkout','done','orders','progress','plan'];
+const VIEWS=['home','idea','makers','build','spec','make','checkout','done','orders','progress','plan'];
 // Design = the guide (chat) and Customize in one tab. Without a connected guide, Design opens on Customize; the guide side says it isn't live yet.
-const STEPS=[['idea','Idea','<path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/>'],['spec','Spec','<path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 12h7M9 16h7"/>'],['maker','Maker','<circle cx="9" cy="7" r="3"/><path d="M3 20c0-3.5 2.7-6 6-6s6 2.5 6 6"/><path d="M15 4l5 5-2 2-5-5zM16.5 10.5L21 15"/>']];
-function renderSeg(v){document.querySelectorAll('.segslot').forEach(el=>{el.innerHTML=`<nav class="isteps" aria-label="From idea to maker">${STEPS.map(([k,n,ic],i)=>`${i?'<svg class="iarr" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6"/></svg>':''}<a href="#${k}" ${k===v?'aria-current="step"':''}><svg viewBox="0 0 24 24" aria-hidden="true">${ic}</svg><span>${n}</span></a>`).join('')}</nav>`})}
+const STEPS=[['idea','Idea','<path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/>'],['spec','Spec','<path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 12h7M9 16h7"/>'],['make','Build','<circle cx="9" cy="7" r="3"/><path d="M3 20c0-3.5 2.7-6 6-6s6 2.5 6 6"/><path d="M15 4l5 5-2 2-5-5zM16.5 10.5L21 15"/>']];
+function renderSeg(v){document.querySelectorAll('.segslot').forEach(el=>{el.innerHTML=`<nav class="isteps" aria-label="From idea to spec to build">${STEPS.map(([k,n,ic],i)=>`${i?'<svg class="iarr" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6"/></svg>':''}<a href="#${k}" ${k===v?'aria-current="step"':''}><svg viewBox="0 0 24 24" aria-hidden="true">${ic}</svg><span>${n}</span></a>`).join('')}</nav>`})}
 let simOn=0;
 function route(){
  const [hv,hq]=location.hash.slice(1).split('?');let v=hv,anchor=null;
  // The middle tab: idea (the guide and the 3D workbench together) → spec → maker.
  if(v==='design'||v==='chat'||v==='sim'){anchor=v==='chat'?'ichat':v==='sim'?'simroot':null;v='idea'}
- if(v==='maker'){v='spec';anchor='sphand'}
+ if(v==='maker')v='make';
  const toFarm=v==='contact';if(toFarm)v='makers';
  if(!VIEWS.includes(v))v='home';
  if(v!=='spec')stopSpec();
  if(v==='plan'&&hq){const q=Object.fromEntries(new URLSearchParams(hq));planD=cleanDesign({...DDEF,...q})}
  if(v==='done'&&!orders.length)v='home';
  VIEWS.forEach(x=>$('v-'+x).classList.toggle('on',x===v));
- if(v==='idea'||v==='spec'||v==='build')renderSeg(anchor==='sphand'?'maker':v==='build'?'idea':v);
+ if(v==='idea'||v==='spec'||v==='build'||v==='make')renderSeg(v==='build'?'idea':v);
  const tab=v==='home'?'home':v==='makers'?'makers':'idea';
  document.querySelectorAll('nav.tabs a').forEach(a=>{a.classList.toggle('on',a.dataset.t===tab);a.toggleAttribute('aria-current',a.dataset.t===tab)});
  if(v==='build')renderPath();if(v==='checkout')lines();if(v==='orders'){renderOrders();refreshStatus()}if(v==='progress')renderProg();if(v==='plan'){renderPlan();if(/(^|&)print=1/.test(hq||''))setTimeout(print,400)}
- if(v==='idea'){if(window.SimUI){if(!simOn){SimUI.mount($('simroot'));simOn=1}SimUI.refresh()}renderChat()}
+ if(v==='idea'){if(window.SimUI){if(!simOn){SimUI.mount($('simroot'),{simple:1});simOn=1}SimUI.refresh()}renderPicks();renderChat()}
+ if(v==='make')renderMake();
  if(v==='spec')renderSpec();
  if(v==='makers'){renderJoin();if(hq==='join')setTimeout(()=>$('mkJoin').scrollIntoView(),0);if(hq==='find')setTimeout(()=>$('mkFind').scrollIntoView(),0);if(toFarm)setTimeout(()=>$('farm').scrollIntoView(),0)}
  renderOrders();

@@ -275,7 +275,7 @@
     if (bare) return;
     if (sel && S.getP(d, sel)) gizmo(px);
     const dims = el.querySelector('.simdims');
-    if (dims) dims.textContent = d.pieces.length ? `${r0(b.max[0] - b.min[0])} W × ${r0(b.max[2] - b.min[2])} D × ${r0(b.max[1] - b.min[1])} H mm` : 'Add a piece to start';
+    if (dims) dims.textContent = d.pieces.length ? `${r0(b.max[0] - b.min[0])} W × ${r0(b.max[2] - b.min[2])} D × ${r0(b.max[1] - b.min[1])} H mm` : simple ? 'Pick a design or say what to build' : 'Add a piece to start';
     const live = el.querySelector('.simlive');
     if (live) {
       const read = drag && drag.moved && drag.read;
@@ -470,7 +470,7 @@
     const xy = e => { const rect = cv.getBoundingClientRect(), k = cv.width / rect.width; return [(e.clientX - rect.left) * k, (e.clientY - rect.top) * k]; };
     cv.addEventListener('pointerdown', e => {
       try { cv.setPointerCapture(e.pointerId); } catch (er) { /* synthetic pointer */ } pts.set(e.pointerId, [e.clientX, e.clientY]); moved = false; last = [e.clientX, e.clientY]; pinch = null;
-      if (pts.size === 1 && sel && !picking) {
+      if (pts.size === 1 && sel && !picking && !simple) {
         const [x, y] = xy(e), id = pick(x, y), ids = moveIds();
         if (id && ids.includes(id)) startDrag(x, y, ids);
       }
@@ -478,7 +478,7 @@
     });
     cv.addEventListener('pointermove', e => {
       if (!pts.has(e.pointerId)) {  // hovering with a mouse: show that the chosen piece can be dragged
-        if (e.pointerType === 'mouse' && sel) { const [x, y] = xy(e), id = pick(x, y); cv.style.cursor = id && moveIds().includes(id) ? 'move' : 'grab'; }
+        if (e.pointerType === 'mouse' && sel && !simple) { const [x, y] = xy(e), id = pick(x, y); cv.style.cursor = id && moveIds().includes(id) ? 'move' : 'grab'; }
         return;
       }
       pts.set(e.pointerId, [e.clientX, e.clientY]);
@@ -506,7 +506,7 @@
       const was = pts.has(e.pointerId);
       pts.delete(e.pointerId);
       if (drag) { if (!pts.size) endDrag(); return; }
-      if (!was || moved || pts.size) return;
+      if (!was || moved || pts.size || simple) return;
       const [x, y] = xy(e), id = pick(x, y);
       if (picking) { if (id && id !== sel) { att.target = id; picking = false; panel(); draw(); } return; }
       sel = id; joinQ = []; prompt();
@@ -518,7 +518,7 @@
     cv.addEventListener('wheel', e => { e.preventDefault(); cam.dist = Math.max(150, Math.min(20000, cam.dist * Math.exp(e.deltaY * 0.0015))); draw(); }, { passive: false });
     // Keys: arrows move the chosen piece (by the step), Page Up/Down lift it.
     window.addEventListener('keydown', e => {
-      if (!sel || !el.offsetParent || /INPUT|SELECT|TEXTAREA/.test((document.activeElement || {}).tagName || '')) return;
+      if (simple || !sel || !el.offsetParent || /INPUT|SELECT|TEXTAREA/.test((document.activeElement || {}).tagName || '')) return;
       const k = { ArrowLeft: [-1, 0, 0], ArrowRight: [1, 0, 0], ArrowUp: [0, 0, -1], ArrowDown: [0, 0, 1], PageUp: [0, 1, 0], PageDown: [0, -1, 0] }[e.key];
       if (!k) return;
       e.preventDefault();
@@ -825,13 +825,14 @@
     });
   }
 
-  function mount(root) {
-    el = root;
+  let simple = false;  // simple: look only (turn, zoom, views, undo); the design is changed by talking
+  function mount(root, opts) {
+    el = root; simple = !!(opts && opts.simple);
     let saved = null;
     try { saved = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { /* ignore */ }
     d = saved ? S.load(saved) : S.template('desk');
-    if (!saved) sheet = 'presets';
-    el.innerHTML = `<div class="sim">
+    if (!saved && !simple) sheet = 'presets';
+    el.innerHTML = `<div class="sim${simple ? ' simple' : ''}">
       <div class="simbar"><input class="t simtitle" value="${esc(d.name)}" maxlength="60" aria-label="Design name">
         <button type="button" class="chip" data-act="presets">Presets</button>
         <button type="button" class="chip" data-act="undo" aria-label="Undo">↶</button><button type="button" class="chip" data-act="redo" aria-label="Redo">↷</button></div>
@@ -839,7 +840,7 @@
         <div class="simviews">${[['3d', '3D'], ['front', 'Front'], ['side', 'Side'], ['top', 'Top']].map(([k, n]) => `<button type="button" class="chip" data-view="${k}">${n}</button>`).join('')}</div>
         <div class="simdims small"></div><div class="simflash" role="status" hidden></div>
         <div class="simlive small" role="status" hidden></div><div class="simjoin" hidden></div><div class="simmodes" hidden></div></div>
-      <a class="btn simspec" href="#spec">Make the maker spec</a>
+      <a class="btn simspec" href="#spec">${simple ? 'Make the spec →' : 'Make the maker spec'}</a>
       <div class="simtools">${[['add', '+ Piece'], ['attach', 'Attach'], ['drill', 'Drill'], ['cut', 'Cut'], ['copy', 'Copy'], ['delete', 'Delete'], ['test', 'Stress test'], ['list', 'Cut list']].map(([k, n]) => `<button type="button" class="chip" data-tool="${k}">${n}</button>`).join('')}</div>
       <div class="simpanel"></div></div>`;
     cv = el.querySelector('canvas'); ctx = cv.getContext('2d');

@@ -96,3 +96,25 @@ test('a hen coop: wire mesh encloses, carries no load, and is bought by the roll
   S.join(f, m, legs[2], { type: 'staple' }); S.join(f, m, legs[3], { type: 'staple' });
   assert.ok(S.test(f).issues.some(i => i.kind === 'wobbles' && /left-right/.test(i.text)));
 });
+
+test('design by talking: a hen coop from plain words, then resized, re-wooded and tested', () => {
+  const T = require('../design-talk.js');
+  let d = S.newDesign(), r = T.talk(d, 'I want to build a coop for my hens');
+  assert.strictEqual(r.preset, 'coop'); d = r.design;
+  r = T.talk(d, 'make it 20 cm taller and 1200 mm wide'); d = r.design;
+  assert.deepStrictEqual(T.size(d).slice(0, 2), [1200, 1018]);
+  assert.strictEqual(S.test(d).verdict, 'holds');
+  r = T.talk(d, 'use pine'); d = r.design;
+  assert.ok(d.pieces.filter(p => !S.MATERIALS[p.material].nobend).every(p => p.material === 'pine'));
+  assert.ok(d.pieces.filter(S.isMesh).length === 2, 'mesh stays mesh');
+  assert.match(T.talk(d, 'will it hold 50 kg?').reply, /50 kg/);
+  assert.strictEqual(T.talk(d, 'make the spec').go, 'spec');
+  // A sloped design isn't broken by a stretch it can't do: it says so and leaves it.
+  const desk = S.template('desk'), t = T.talk(desk, 'make it 10 cm taller');
+  assert.ok(!t.design && /sloped/.test(t.reply));
+  // Every frame preset stays sound when stretched.
+  for (const k of ['stool', 'shelf', 'cabinet', 'toybox', 'coop']) {
+    const x = T.stretch(T.stretch(S.template(k), 0, 150).design, 1, 120).design;
+    assert.ok(['holds', 'wobbles'].includes(S.test(x).verdict), k);
+  }
+});
