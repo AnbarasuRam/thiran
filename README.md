@@ -1,8 +1,8 @@
 # Thiran — Learning by Making
 
-**Your new hobby: build real things.** Fun kits that come ready to build (a hen coop, a bookshelf, a stool, a toy box, a writing slope, a book stand, a rocking stool), each in Small, Medium or Large, with every piece cut, drilled and numbered. Order on WhatsApp, build at home, and get help from a community of creators, makers and educators. Every kit teaches a real skill.
+**Your new hobby: build real things.** Fun kits that come ready to build (a hen coop, a bookshelf, a stool, a toy box, a writing slope, a book stand, a rocking stool), each in Small, Medium or Large. Assemble one (every piece cut, drilled and numbered) or make it yourself from planks and full-size templates. Order on WhatsApp, build at home, and get help from a community of creators, makers and educators. Every kit teaches a real skill.
 
-Children never use power tools: everything comes cut and drilled. Based in Coimbatore, Tamil Nadu, with a farm near Annur for build days.
+Children never use power tools; when they make a kit, an adult does the sawing and drilling. Based in Coimbatore, Tamil Nadu, with a farm near Annur for build days.
 
 ## The kits
 

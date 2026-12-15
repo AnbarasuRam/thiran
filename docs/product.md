@@ -8,7 +8,8 @@ Since 15 December 2026, Learning by Making is a **fun hobby app**: ready kits in
 2. **Kits** (`#kits`): every kit as a card with its picture, level and sizes. A kit's page (`#kit?coop`, `#kit?shelf`, …) has:
    - the picture, name and one line about it;
    - the sizes (Small / Medium / Large, each with what it fits: "3 hens", "a growing library");
-   - facts: size in mm, pieces, build time, level, "No power tools";
+   - how you build it: **Assemble** (every piece cut, drilled and numbered; you sand, screw together and wax) or **Make** (planks in rough lengths and full-size templates; you measure, mark, saw and drill, with hand tools only, and with children an adult saws and drills). The facts, what's in the box and the skills change with it, and the choice goes into the WhatsApp message and the order;
+   - facts: size in mm, pieces, build time, level, "No power tools" (Assemble) or "Hand tools only" (Make);
    - a note when a size needs one (tall shelves come with a wall bracket);
    - **Order on WhatsApp** (when `LBM_FARM.whatsapp` is set in `config.js`) and **Order with a form**; without a number, **Order this kit** opens the form;
    - "Want it a different size, or in another wood? Message us": WhatsApp, or the form with "what would you like";
@@ -19,7 +20,7 @@ Since 15 December 2026, Learning by Making is a **fun hobby app**: ready kits in
 
 ## The kits
 
-`kits.js` lists the kits and their sizes. Each size is the kit's 3D design (sim-engine.js) stretched to that size (design-talk.js), with extra shelves for taller bookshelves; maker-spec.js and build-pack.js work out the steps, build time and what's in the box, and sim-course.js plays how it goes together. `tests/kits.test.js` checks every size holds 30 kg, is the size it says, gets bigger with each size, and that any size that could tip says it comes with a wall bracket.
+`kits.js` lists the kits and their sizes. Assemble uses build-pack.js's `cut` level and Make its `make` level (we cut planks to rough lengths and send templates; nothing is drilled or labelled for you). Each size is the kit's 3D design (sim-engine.js) stretched to that size (design-talk.js), with extra shelves for taller bookshelves; maker-spec.js and build-pack.js work out the steps, build time and what's in the box, and sim-course.js plays how it goes together. `tests/kits.test.js` checks every size holds 30 kg, is the size it says, gets bigger with each size, and that any size that could tip says it comes with a wall bracket.
 
 | Kit | Sizes |
 | --- | --- |
@@ -33,9 +34,9 @@ Since 15 December 2026, Learning by Making is a **fun hobby app**: ready kits in
 
 ## Data
 
-In the browser's `localStorage`: `lbm-sizes` (the size picked per kit), `lbm-kitorders` (orders), `lbm-farm` (build-day sign-up), `lbm-joined` (joined the community).
+In the browser's `localStorage`: `lbm-sizes` (the size picked per kit), `lbm-builds` (Assemble or Make per kit), `lbm-kitorders` (orders), `lbm-farm` (build-day sign-up), `lbm-joined` (joined the community).
 
-With Supabase set up in `config.js` (see [backend.md](backend.md)): orders go to `kit_requests`, help and meet requests to `signups` (kind `help`, with `role`, `kit` and `note`), build-day sign-ups to `signups` (kind `farm`), and people who join to `makers` (with `role`: maker, creator or educator).
+With Supabase set up in `config.js` (see [backend.md](backend.md)): orders go to `kit_requests` (with `build`: assemble or make), help and meet requests to `signups` (kind `help`, with `role`, `kit` and `note`), build-day sign-ups to `signups` (kind `farm`), and people who join to `makers` (with `role`: maker, creator or educator).
 
 ## Prototype limits
 

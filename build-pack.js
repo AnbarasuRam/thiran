@@ -23,6 +23,7 @@
     level: {
       cut: { n: 'Cut and drilled', d: 'The maker cuts every piece, cuts every slot and angle, drills every hole and labels each piece. You sand, fit, join and finish it.' },
       mark: { n: 'Marked, you cut', d: 'The maker supplies the timber with every cut and hole marked. You saw and drill on the lines, then build it.' },
+      make: { n: 'Make it yourself', d: 'Planks cut to rough lengths, with full-size templates and step cards. You measure, mark, saw and drill every piece, then build it.' },
       print: { n: 'Plans only', d: 'The full-size plan and templates, printed (free from us for now). You buy the timber with the list below, cut, drill and build it.' },
     },
     tools: {
@@ -202,7 +203,9 @@
       prep.push({ task: 'Print the maker spec, full-size templates and step cards at 100%, and check the 100 mm scale bar', who: 'maker', min: 15 });
     } else {
       prep.push({ task: 'Choose straight, dry timber without loose knots or splits (moisture under 15%)', who: 'maker', min: 15 });
-      if (o.level === 'mark') {
+      if (o.level === 'make') {
+        prep.push({ task: `Cut planks to rough lengths, each about 20 mm longer than the pieces it makes, and write on each which pieces it makes`, who: 'maker', min: Math.max(10, r0(cutN * 2)) });
+      } else if (o.level === 'mark') {
         prep.push({ task: `Mark every cut, slot, angle and hole on the timber with a sharp pencil and try square; write each piece's number on it`, who: 'maker', min: r0(cutN * 3 + holeN + notchN * 3) });
       } else {
         prep.push({ task: `Cut ${cutN} piece${cutN > 1 ? 's' : ''} to the cut list, ends square`, who: 'maker', min: cutN * mins.cut });
@@ -215,7 +218,7 @@
         prep.push({ task: 'Take the sharp corners off every edge (a light pass with 80 grit)', who: 'maker', min: Math.max(5, cutN) });
         prep.push({ task: 'Dry-fit the whole build without glue or screws, then take it apart', who: 'maker', min: Math.max(10, cutN * 2) });
       }
-      prep.push({ task: `Label every piece with its number sticker (1 to ${cutN})`, who: 'maker', min: cutN * mins.label + 2 });
+      if (o.level !== 'make') prep.push({ task: `Label every piece with its number sticker (1 to ${cutN})`, who: 'maker', min: cutN * mins.label + 2 });
     }
     if (o.hardware || o.finish) prep.push({ task: `Count the ${[o.hardware && 'hardware and glue', o.finish && 'sandpaper and finish'].filter(Boolean).join(', ')} into the bag, with a few spares`, who: 'maker', min: 10 });
     if (o.learning === 'print' && o.level !== 'print') prep.push({ task: 'Print the maker spec, step cards, measuring sheet and templates at 100%', who: 'maker', min: 10 });
@@ -233,7 +236,10 @@
       return Math.max(10, 5 + s.ids.length * 2 + js.reduce((m, j) => m + (jMin[j.type] || 4) * (j.type === 'screw' || j.type === 'nail' ? Math.min(j.count, 4) : 1), 0));
     });
     const sessions = [];
-    const first = { title: 'Get ready', mins: home ? 20 + (o.level === 'mark' ? cutN * 6 + holeN * 2 + notchN * 12 : cutN * 8 + holeN * 3 + notchN * 15) : 30, steps: [], what: home ? (kids ? 'An adult cuts and drills (the children mark, measure and hold the tape); the children sand every piece and fill in the measuring sheet.' : 'Cut and drill on the lines, sand every piece, and check each one on the measuring sheet.') : 'Unpack, check every piece against the measuring sheet, and sand every face and edge: 120 grit, then 240.' };
+    const first = { title: 'Get ready', mins: home ? 20 + (o.level === 'mark' ? cutN * 6 + holeN * 2 + notchN * 12 : o.level === 'make' ? cutN * 11 + holeN * 4 + notchN * 18 : cutN * 8 + holeN * 3 + notchN * 15) : 30, steps: [], what: home ? (o.level === 'make'
+      ? (kids ? 'The children measure and mark every piece from the templates; an adult saws and drills on their lines; the children sand every piece and fill in the measuring sheet.' : 'Measure and mark every piece from the templates, saw and drill on your lines, sand every piece, and check each one on the measuring sheet.')
+      : (kids ? 'An adult cuts and drills (the children mark, measure and hold the tape); the children sand every piece and fill in the measuring sheet.' : 'Cut and drill on the lines, sand every piece, and check each one on the measuring sheet.'))
+      : 'Unpack, check every piece against the measuring sheet, and sand every face and edge: 120 grit, then 240.' };
     if (first.mins > 60) {  // a long cutting session is split into sittings an hour or less
       const n = Math.ceil(first.mins / 60);
       for (let i = 0; i < n; i++) sessions.push({ title: `Cut and drill, part ${i + 1} of ${n}`, mins: first.mins / n, steps: [], what: first.what });
@@ -319,7 +325,7 @@
     // ---- The handover: the maker's work order and the family's checklist ----
     const L = OPTIONS.level[o.level];
     const packing = []
-      .concat(o.level === 'print' ? [] : [{ item: `${cutN} labelled pieces${o.level === 'mark' ? ' of marked timber' : ''} (numbers 1 to ${cutN})`, qty: '' }])
+      .concat(o.level === 'print' ? [] : o.level === 'make' ? [{ item: `Planks cut to rough lengths, for ${cutN} pieces`, qty: '' }] : [{ item: `${cutN} labelled pieces${o.level === 'mark' ? ' of marked timber' : ''} (numbers 1 to ${cutN})`, qty: '' }])
       .concat(o.hardware ? hardware.map(h => ({ item: h.what, qty: h.qty })) : [])
       .concat(o.finish ? finish.filter(f => f.by === 'maker').map(f => ({ item: f.what, qty: f.qty })) : finish.filter(f => /glue/i.test(f.what) && f.by === 'maker').map(f => ({ item: f.what, qty: f.qty })))
       .concat(templates.filter(t => t.by === 'maker').map(t => ({ item: t.what, qty: t.qty })))
@@ -327,10 +333,10 @@
       .concat(o.tools !== 'own' ? safety.map(t => ({ item: t.what, qty: t.qty })) : [])
       .concat(o.learning === 'print' ? learningItems.filter(x => x.by === 'maker').map(x => ({ item: x.what, qty: x.qty })) : []);
     const acceptance = [
-      o.level === 'print' ? 'The printed plan, templates and step cards are all there, and the 100 mm scale bar measures 100 mm.' : `There are ${cutN} pieces, numbered 1 to ${cutN}, and each matches the measuring sheet within 1 mm.`,
+      o.level === 'print' ? 'The printed plan, templates and step cards are all there, and the 100 mm scale bar measures 100 mm.' : o.level === 'make' ? `The planks are all there, each a little longer than the pieces written on it, and the templates' 100 mm scale bar measures 100 mm.` : `There are ${cutN} pieces, numbered 1 to ${cutN}, and each matches the measuring sheet within 1 mm.`,
       'Every edge is smooth to the touch: no splinters.',
       o.hardware ? 'The hardware matches the list, with spares.' : 'You have the hardware on the list.',
-      o.level === 'cut' ? 'A test fit: the first two pieces go together by hand.' : 'The marks are clear and every piece has its number.',
+      o.level === 'cut' ? 'A test fit: the first two pieces go together by hand.' : o.level === 'make' ? 'Every curve and angle has its full-size template.' : 'The marks are clear and every piece has its number.',
       'You can open the design in the app with the design code, and the course plays.',
     ];
     const handover = {

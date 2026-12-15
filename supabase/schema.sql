@@ -194,6 +194,7 @@ create table if not exists public.kit_requests (
   created_at   timestamptz not null default now(),
   kit          text not null check (kit ~ '^[a-z]{2,20}$'),
   size         text not null check (size in ('S', 'M', 'L')),
+  build        text not null default 'assemble' check (build in ('assemble', 'make')),  -- assemble: cut and drilled; make: planks and templates
   custom       boolean not null default false,
   parent_name  text not null check (length(parent_name) between 1 and 80),
   phone        text not null check (phone ~ '^[6-9][0-9]{9}$'),
@@ -204,9 +205,10 @@ create table if not exists public.kit_requests (
   status       smallint not null default 0 check (status between 0 and 3),  -- 0 new, 1 confirmed, 2 packed, 3 delivered
   team_notes   text
 );
+alter table public.kit_requests add column if not exists build text not null default 'assemble' check (build in ('assemble', 'make'));
 alter table public.kit_requests enable row level security;
 revoke all on public.kit_requests from anon, authenticated;
-grant insert (id, kit, size, custom, parent_name, phone, address, area, pin, notes) on public.kit_requests to anon, authenticated;
+grant insert (id, kit, size, build, custom, parent_name, phone, address, area, pin, notes) on public.kit_requests to anon, authenticated;
 drop policy if exists "app can order kits" on public.kit_requests;
 create policy "app can order kits" on public.kit_requests
   for insert to anon, authenticated with check (status = 0 and team_notes is null);

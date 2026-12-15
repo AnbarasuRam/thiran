@@ -17,6 +17,7 @@ Every product and business idea, newest first, with where it stands. When an ide
 | Idea | Status | Notes |
 | --- | --- | --- |
 | **A fun hobby app, not a design studio** | Central | Colourful, lightweight, community first. No "the future belongs to…" lines; real skills are a benefit, not the pitch. |
+| **Assemble or Make** | Built | Every kit two ways: Assemble (cut, drilled, numbered) for a first build or young children; Make (planks and templates: measure, mark, saw, drill with hand tools) for the real skills. Make takes about twice as long. With children, an adult saws and drills. |
 | **Kits in fixed sizes** | Built | Seven kits, each in Small / Medium / Large (or one size). No customising: a different size or wood is a WhatsApp message. |
 | **Order on WhatsApp** | Built | The kit page opens WhatsApp with the kit and size filled in; a short form works too. No prices yet: we call to confirm. |
 | **A community of creators, makers and educators** | Built | Ask any of them for help, meet them (through us), come to a build day, or join. Sample profiles until real people join. |
