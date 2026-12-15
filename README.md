@@ -1,23 +1,12 @@
 # Thiran — Learning by Making
 
-**Bring out the maker in you.** Building software is a commodity now; the future belongs to people who can build in the physical world: a coop for your hens, a bed to grow your food, a shelf for your home. A maker first designs, then builds, and we bring that out in everyone, piece by piece.
+**Your new hobby: build real things.** Fun kits that come ready to build (a hen coop, a bookshelf, a stool, a toy box, a writing slope, a book stand, a rocking stool), each in Small, Medium or Large, with every piece cut, drilled and numbered. Order on WhatsApp, build at home, and get help from a community of creators, makers and educators. Every kit teaches a real skill.
 
-**Have an idea? Let's build it.** Everybody has ideas; the hard part is everything in between: what exactly to make, which materials, which process, who can help. Learning by Making bridges the gap between an idea and a built thing.
+Children never use power tools: everything comes cut and drilled. Based in Coimbatore, Tamil Nadu, with a farm near Annur for build days.
 
-1. **Bring your idea:** tell the guide, or start from a ready design.
-2. **Build the spec with us:** design it in 3D, test that it holds, and get the complete maker spec: every material, the tools, the process step by step, full-size templates and a build video.
-3. **Build it with the makers in your community,** or become the maker yourself.
-4. **Order the materials and process from us,** if you'd rather. Then you're done.
+## The kits
 
-Anyone with an idea can use it. Building with children is one way to use it, and then our child-safety rules apply: children never use saws or power tools, an adult cuts and drills. Based in Coimbatore, Tamil Nadu, with a farm near Annur where people build outdoors.
-
-## Three paths
-
-| Path | First make | Levels | Status |
-| --- | --- | --- | --- |
-| Wood | Writing desk | Flat → Slope → Curve | Ready |
-| Knit | Chunky scarf | Flat → Tube → Shape | Coming soon |
-| Clay | Pinch-pot pen holder | Pinch → Coil → Slab | Coming soon |
+Hen coop · Bookshelf · Stool · Toy box · Writing slope · Book stand · Rocking stool. Sizes and what each fits: [docs/product.md](docs/product.md).
 
 ## Documentation
 
@@ -43,13 +32,13 @@ Anyone with an idea can use it. Building with children is one way to use it, and
 
 - **Run it:** open `index.html` in a browser.
 - **Host it:** turn on GitHub Pages for this repository from the `main` branch.
-- **Change prices:** edit the `PRICES` list near the top of the script.
-- **Chat guide:** the **Ask** tab talks to the advisor service in [`server/`](server). See [docs/chat.md](docs/chat.md).
+- **Kits and sizes:** edit [`kits.js`](kits.js), then run `node --test tests/*.test.js`.
+- **WhatsApp ordering:** put your WhatsApp number in `LBM_FARM.whatsapp` in [`config.js`](config.js).
 - **Shared storage:** to send orders and sign-ups to your team, set up Supabase and fill in [`config.js`](config.js). See [docs/backend.md](docs/backend.md).
 
 **Prototype limits:**
 
 - Until [`config.js`](config.js) is filled in, orders and sign-ups are saved only in the browser.
 - No payment is taken.
-- Prices are samples.
-- The knitting and clay steps are drafts pending expert review.
+- No prices are shown yet; the team calls to confirm.
+- The people in Community are samples until real ones join.

@@ -184,3 +184,41 @@ $$;
 
 revoke execute on function public.makers_near(text, text) from public, anon, authenticated;
 grant execute on function public.makers_near(text, text) to anon, authenticated;
+
+-- ══ Kits and the community (2026-12) ═══════════════════════════════════════
+-- Ready kits in fixed sizes (kits.js), ordered from the app; no payment in the app:
+-- the team calls to confirm the price and delivery. custom = "a different size, please".
+-- Safe to run again on an existing database.
+create table if not exists public.kit_requests (
+  id           text primary key check (id ~ '^LBM-[A-Z0-9]{6}$'),
+  created_at   timestamptz not null default now(),
+  kit          text not null check (kit ~ '^[a-z]{2,20}$'),
+  size         text not null check (size in ('S', 'M', 'L')),
+  custom       boolean not null default false,
+  parent_name  text not null check (length(parent_name) between 1 and 80),
+  phone        text not null check (phone ~ '^[6-9][0-9]{9}$'),
+  address      text not null check (length(address) between 1 and 200),
+  area         text not null check (length(area) between 1 and 80),
+  pin          text not null check (pin ~ '^[1-9][0-9]{5}$'),
+  notes        text check (length(notes) <= 300),
+  status       smallint not null default 0 check (status between 0 and 3),  -- 0 new, 1 confirmed, 2 packed, 3 delivered
+  team_notes   text
+);
+alter table public.kit_requests enable row level security;
+revoke all on public.kit_requests from anon, authenticated;
+grant insert (id, kit, size, custom, parent_name, phone, address, area, pin, notes) on public.kit_requests to anon, authenticated;
+drop policy if exists "app can order kits" on public.kit_requests;
+create policy "app can order kits" on public.kit_requests
+  for insert to anon, authenticated with check (status = 0 and team_notes is null);
+
+-- Help requests: "ask a creator / maker / educator" (kind 'help', with a role, the kit and a note).
+alter table public.signups add column if not exists role text check (role in ('creator', 'maker', 'educator'));
+alter table public.signups add column if not exists kit  text check (kit ~ '^[a-z]{2,20}$');
+alter table public.signups add column if not exists note text check (length(note) <= 300);
+alter table public.signups drop constraint if exists signups_kind_check;
+alter table public.signups add constraint signups_kind_check check (kind in ('knit', 'clay', 'farm', 'visit', 'connect', 'help'));
+grant insert (kind, parent_name, phone, child_age, children, path, pin, maker_id, role, kit, note) on public.signups to anon, authenticated;
+
+-- People who join the community: makers, and now creators and educators too.
+alter table public.makers add column if not exists role text not null default 'maker' check (role in ('maker', 'creator', 'educator'));
+grant insert (name, craft, craft_note, area, pin, phone, about, teaches_children, agreed_code, role) on public.makers to anon, authenticated;

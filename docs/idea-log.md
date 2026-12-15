@@ -6,24 +6,22 @@ Every product and business idea, newest first, with where it stands. When an ide
 
 ## The central idea
 
-> **Bring out the maker in everyone, systematically, piece by piece.**
+> **Your new hobby: build real things.**
 >
-> Building software is a commodity now. The natural next step is what gets built in the real world: a coop for your hens, a bed to grow your food, a shelf for your home. The future belongs to people who can build in the physical world. You have the idea; who makes it alive? A maker first designs, then builds. We help you do both, one piece at a time, until you are the maker in your own craft.
->
-> **How: we bridge the gap between an idea and a built thing.**
->
-> Everybody has ideas. What stops them is everything between the idea and the object: what exactly to make, what it takes, which materials, which process, who can help. We turn your idea into a spec, and help you build it, with the makers in your community or by becoming the maker yourself.
->
-> 1. **Come with an idea.**
-> 2. **Build the spec with us:** design it in 3D, test it, and get the complete spec: materials, process, templates and how-to.
-> 3. **Build it with your community:** a maker near you, or you become the maker.
-> 4. **Order the materials and process from us** if you want, and be done with it.
->
-> The design tool and the spec builder exist for this. Learning (and families making with children) is one powerful use, not the problem we are solving; we are not selling a school kit.
+> Learning by Making is a hobby mate: fun, colourful and light. Pick a kit (a hen coop, a bookshelf, a stool…) in a size that fits, open the box (every piece cut, drilled and numbered), and build it at home. You're never building alone: creators, makers and educators help, and there are build days at the farm. Every kit teaches a real skill, which one day lets us partner with learning platforms.
 
-*The maker-in-you idea added 14 December 2026 (evening) as the grand idea; idea → spec → build is how we do it. Adopted 14 December 2026. It supersedes "an ecosystem for learning, rooted in local communities" (13 December), whose local-first, community order of making it carries over.*
+*Adopted 15 December 2026. It supersedes "bring out the maker in everyone" and idea → spec → build (14 December): customising kits was far-fetched and hard to make, better design studios and AI design tools exist, and the 3D simulator didn't meet the app's purpose. A different size is a WhatsApp message to us.*
 
-Design: [ecosystem.md](ecosystem.md).
+## 15 December 2026
+
+| Idea | Status | Notes |
+| --- | --- | --- |
+| **A fun hobby app, not a design studio** | Central | Colourful, lightweight, community first. No "the future belongs to…" lines; real skills are a benefit, not the pitch. |
+| **Kits in fixed sizes** | Built | Seven kits, each in Small / Medium / Large (or one size). No customising: a different size or wood is a WhatsApp message. |
+| **Order on WhatsApp** | Built | The kit page opens WhatsApp with the kit and size filled in; a short form works too. No prices yet: we call to confirm. |
+| **A community of creators, makers and educators** | Built | Ask any of them for help, meet them (through us), come to a build day, or join. Sample profiles until real people join. |
+| **Partner with learning platforms** | Exploring | Far future: every kit teaches a real skill, which a learning platform could recognise. |
+| **Customisable kits, the 3D designer and the design chat** | Parked | Out of the app (15 December). The code stays in the repo. |
 
 ## 14 December 2026
 

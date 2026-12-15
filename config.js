@@ -13,6 +13,7 @@ window.LBM_DB = {
 // The farm's contact sheet on the home page ("Make it at the farm"). These are shown to every
 // visitor, so fill in only what you're happy to publish. Empty fields show as "to be added".
 // phone and whatsapp: 10-digit Indian mobile numbers. map: a Google Maps share link.
+// whatsapp also turns on "Order on WhatsApp" on every kit page; empty, people order with a short form.
 // team: the people a family will meet, e.g. [{name: 'Anbu', role: 'Woodwork, founder'}]
 window.LBM_FARM = {
   place: 'Our farm near Annur, Coimbatore, Tamil Nadu',
