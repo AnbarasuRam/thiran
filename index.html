@@ -97,7 +97,8 @@ nav.tabs a.on svg{stroke:var(--coral)}
 .sizes button{border:2px solid var(--line);background:var(--card);border-radius:18px;padding:10px 8px;cursor:pointer;display:grid;gap:2px;text-align:center}
 .sizes button b{font:600 18px Fredoka,Inter,sans-serif}.sizes button span{font-size:12.5px;color:var(--mute)}
 .sizes button[aria-pressed=true]{border-color:var(--c);background:color-mix(in srgb,var(--c) 18%,var(--card))}
-.facts{display:flex;flex-wrap:wrap;gap:6px}.facts .pill{font-size:13.5px}
+.facts{display:flex;flex-wrap:wrap;gap:6px}
+.book{display:flex;gap:12px;align-items:flex-start;padding:14px;border-radius:18px;background:color-mix(in srgb,var(--sky) 12%,var(--card));border:1px solid var(--line)}.book>i{font-size:26px;font-style:normal}.book>div{display:grid;gap:6px;justify-items:start}.book .small{font-size:14px}.facts .pill{font-size:13.5px}
 .note{background:var(--soft);border-radius:14px;padding:10px 12px;font-size:14.5px}
 .box{list-style:none;padding:0!important;display:grid;gap:8px!important}
 .box li{display:grid;grid-template-columns:30px 1fr;gap:8px;align-items:start}.box li i{font-style:normal;font-size:20px;line-height:1.2}
@@ -148,7 +149,7 @@ nav.tabs a.on svg{stroke:var(--coral)}
 <h2 style="font-size:26px">How it works</h2>
 <div class="how">
 <div><i style="background:var(--sun)">1</i><p><b>Pick a kit, a size and a way</b><span>Assemble it, or make it yourself. Want a different size? Just message us.</span></p></div>
-<div><i style="background:var(--mint)">2</i><p><b>Open the box and build</b><span>No power tools, ever. Step cards and an animation show the way.</span></p></div>
+<div><i style="background:var(--mint)">2</i><p><b>Open the box and build</b><span>No power tools, ever. A picture-by-picture instruction book shows every step, free to download.</span></p></div>
 <div><i style="background:var(--sky)">3</i><p><b>Stuck? Ask a friendly expert</b><span>Creators, makers and educators help you over WhatsApp, or in person.</span></p></div>
 <div><i style="background:var(--pink)">4</i><p><b>Show it off</b><span>Share what you made, come to a build day, start the next one.</span></p></div>
 </div>
@@ -170,7 +171,7 @@ nav.tabs a.on svg{stroke:var(--coral)}
 <main class="view" id="v-kits">
 <section class="sec">
 <h1 style="font-size:clamp(34px,9vw,44px)">The kits</h1>
-<p class="small" style="font-size:15px">Each kit comes in sizes, to assemble (every piece cut, drilled and numbered) or to make yourself (planks and templates), with screws, glue, sandpaper, wax and step cards. Need a different size? <span id="kitsAsk"></span></p>
+<p class="small" style="font-size:15px">Each kit comes in sizes, to assemble (every piece cut, drilled and numbered) or to make yourself (planks and templates), with screws, glue, sandpaper, wax and the instruction book. Every kit's book is free to download, so you can also build it from wood you buy locally. Need a different size? <span id="kitsAsk"></span></p>
 <div class="kgrid" id="allKits"></div>
 </section>
 </main>
@@ -249,6 +250,7 @@ nav.tabs a.on svg{stroke:var(--coral)}
 <script src="build-pack.js"></script>
 <script src="sim-course.js"></script>
 <script src="kits.js"></script>
+<script src="manual.js"></script>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -323,7 +325,7 @@ function boxList(pk,how){
  const T=pk.pieces.length,mat=[...new Set(pk.buy.timber.map(x=>x.what.split(',')[0]))].join(' and ').toLowerCase();
  const rows=[['timber',how==='make'?`Planks of ${mat||'wood'} in rough lengths, for ${T} pieces, with full-size templates`:`${T} pieces of ${mat||'wood'}, cut, drilled and numbered`]];
  for(const k of ['hardware','finish','tools','safety'])if(pk.buy[k].length)rows.push([k,[...new Set(pk.buy[k].map(name))].join(', ').replace(/\s+or (a )?jigsaw/g,'').replace(/\bDrill with bits/,'Hand drill with bits')]);
- rows.push(['learning','Step cards and a measuring sheet, plus the build animation here in the app']);
+ rows.push(['learning','The instruction book, printed: every step in pictures (also free to download below)']);
  return `<ul class="box">${rows.map(([k,t])=>`<li><i aria-hidden="true">${ICON[k]}</i><span>${esc(t)}</span></li>`).join('')}</ul>`;
 }
 function renderKit(id){
@@ -346,6 +348,8 @@ function renderKit(id){
  <div class="cta">${w?`<a class="btn wa" href="${w}" target="_blank" rel="noopener">${WA_ICON}Order on WhatsApp</a><button type="button" class="btn ghost sm" data-order>Order with a form</button>`:`<button type="button" class="btn" data-order>Order this kit</button>`}</div>
  <div id="orderBox"></div>
  <p class="small" style="font-size:14px">Want it a different size, or in another wood? ${wDiff?`<a href="${wDiff}" target="_blank" rel="noopener">Message us on WhatsApp</a>`:`<button type="button" class="lnk" data-order="diff">Tell us</button>`}, and we'll see what we can do.</p>
+ <div class="book"><i aria-hidden="true">📘</i><div><b>The instruction book, free</b><span class="small">Every step in pictures${kit.sizes.length>1?`, for the ${esc(sz.label.toLowerCase())} size`:''}, to ${how==='make'?'make':'assemble'}.${how==='make'?' With a shopping list to buy it all locally, and a drawing of every piece.':' Want to make it from scratch? Pick Make for the book with a shopping list and drawings.'}</span>
+  <button type="button" class="btn alt sm" data-book>Download the PDF</button><span class="small" id="bookMsg" role="status"></span></div></div>
  <details class="more"><summary>What's in the box</summary><div>${boxList(pk,how)}</div></details>
  <details class="more" id="howGoes"><summary>How it goes together <span class="small">${f.steps} steps</span></summary><div>
   <div class="play"><canvas id="kplay" width="800" height="600" aria-label="Animation of the build, step by step"></canvas></div>
@@ -358,6 +362,33 @@ function renderKit(id){
   <a class="btn alt sm" href="#community?help" style="justify-self:start">Ask for help</a></div></details>`;
  draw($('kpic'),d);
  $('howGoes').addEventListener('toggle',e=>{if(e.target.open){if(!player&&SC){const n=sp.steps.length+2;player=SC.player($('kplay'),d,sp,i=>{$('kat').textContent=i===0?'The finished piece':i===n-1?'Test it':`Step ${i} of ${sp.steps.length}: ${sp.steps[i-1].title}`;const pb=root.querySelector('[data-p=play]');if(pb)pb.textContent=player&&player.playing?'Pause':'Play'})}}else if(player)player.pause()});
+}
+// ---- The instruction book: pictures of every step, laid out as a PDF (manual.js) ----
+function jpegOf(cv){const b=atob(cv.toDataURL('image/jpeg',0.86).split(',')[1]),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return{jpeg:u,w:cv.width,h:cv.height}}
+function snap(design,w,h,o){const cv=document.createElement('canvas');cv.width=w;cv.height=h;SimUI.renderTo(cv,design,Object.assign({dark:false},o||{}));return jpegOf(cv)}
+function bookImages(d,sp){
+ const S=window.SimEngine,base=S.load(JSON.parse(JSON.stringify(d)));for(const j of base.joints)if(j.motion)j.motion.open=0;S.applyMotion(base);
+ const cam=Object.assign({},SimUI.fitCam(base),{yaw:-35,pitch:24}),placed=new Set();
+ const steps=sp.steps.map(s=>{s.ids.forEach(id=>placed.add(id));const c=JSON.parse(JSON.stringify(base));c.pieces=c.pieces.filter(p=>placed.has(p.id));c.joints=c.joints.filter(j=>placed.has(j.a)&&placed.has(j.b));return snap(S.load(c),1200,760,{cam,highlight:s.ids})});
+ const pieces={};for(const p of base.pieces){const c=JSON.parse(JSON.stringify(base));c.pieces=c.pieces.filter(q=>q.id===p.id);c.joints=[];c.pieces[0].pos[1]=0;const one=S.load(c),fc=SimUI.fitCam(one);pieces[p.id]=snap(one,360,240,{cam:{...fc,dist:fc.dist*0.55}})}
+ return{cover:snap(base,1200,920),finished:snap(base,1200,700,{cam:Object.assign({},cam,{yaw:30,pitch:20})}),steps,pieces};
+}
+const mctx=document.createElement('canvas').getContext('2d');
+const measure=(t,size,bold)=>{mctx.font=`${bold?'bold ':''}100px Helvetica,Arial,sans-serif`;return mctx.measureText(t).width*size/100};
+async function makeBook(kit,sid,how,btn){
+ const msg=$('bookMsg');busy(btn,true,'Making your book…');msg.textContent='';
+ await new Promise(r=>setTimeout(r,30));
+ try{
+  const sz=K.sizeOf(kit,sid),{d,sp,pk}=kitData(kit.id,sid,how),f=K.facts(d,sp,pk);
+  const shop=how==='make'?BP.makePack(d,sp,{...PACK_OPTS,level:'print',tools:'own',hardware:false,finish:false}):null;
+  const plan=Manual.plan(d,sp,pk,{build:how,kitName:kit.name,sizeLabel:kit.sizes.length>1?sz.label:'',fits:kit.sizes.length>1?sz.fits:'',color:kit.color,hours:f.hours,level:kit.level,shop});
+  const bytes=Manual.pdf(plan,bookImages(d,sp),measure);
+  const url=URL.createObjectURL(new Blob([bytes],{type:'application/pdf'})),a=document.createElement('a');
+  a.href=url;a.download=`${kit.name}${kit.sizes.length>1?' '+sz.label:''} - ${how==='make'?'Make':'Assemble'} book.pdf`.replace(/[^\w .-]/g,'');
+  document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
+  msg.textContent=`Done: ${plan.steps.length} steps, ${Math.round(bytes.length/1024)} KB.`;
+ }catch(x){console.error(x);msg.textContent="Sorry, we couldn't make the book on this device."}
+ busy(btn,false);
 }
 function orderForm(kit,sid,how,diff){
  const sz=K.sizeOf(kit,sid);
@@ -378,6 +409,7 @@ $('kitroot').addEventListener('click',e=>{
  const s=e.target.closest('button[data-size]');if(s){chosen[kit.id]=s.dataset.size;save('lbm-sizes',chosen);const y=scrollY;renderKit(kit.id);scrollTo(0,y);return}
  const b=e.target.closest('button[data-build]');if(b){builds[kit.id]=b.dataset.build;save('lbm-builds',builds);const y=scrollY;renderKit(kit.id);scrollTo(0,y);return}
  const o=e.target.closest('[data-order]');if(o){$('orderBox').innerHTML=orderForm(kit,sizeFor(kit),buildFor(kit),o.dataset.order==='diff');$('orderBox').scrollIntoView({block:'start',behavior:'smooth'});$('ordForm').elements.name.focus({preventScroll:true});return}
+ const bk=e.target.closest('[data-book]');if(bk){makeBook(kit,sizeFor(kit),buildFor(kit),bk);return}
  const p=e.target.closest('[data-p]');if(p&&player){const a=p.dataset.p;if(a==='play'){if(player.playing){player.pause();p.textContent='Play'}else{player.play();p.textContent='Pause'}}else{player.pause();player.go(player.scene+(a==='next'?1:-1))}}
 });
 $('kitroot').addEventListener('submit',async e=>{
