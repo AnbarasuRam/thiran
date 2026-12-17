@@ -42,3 +42,22 @@ test('the screws in a step add up to the screws in the book, and the text is wha
   assert.equal(inSteps, screws);
   assert.equal(Man.clean('Ø8 × 40 mm → 7.6° 🎉'), 'Ø8 × 40 mm -> 7.6°');
 });
+
+test('a curved piece gets a full-size template, tiled over A4 sheets, at 1 mm to 1 mm', () => {
+  const kit = K.get('rocker'), sz = kit.sizes[0];
+  const { plan, bytes } = book(kit, sz, 'make'), s = text(bytes);
+  // Both runners are the same curve: one template, cut 2.
+  assert.equal(plan.curves.length, 1);
+  assert.equal(plan.curves[0].qty, 2);
+  assert.deepEqual(plan.curves[0].names, ['Left runner', 'Right runner']);
+  // A 480 mm runner needs two A4 sheets, each says so and carries the 50 mm check bar.
+  const sheets = s.match(/\(Full-size template: Left runner and Right runner\) Tj/g) || [];
+  assert.equal(sheets.length, 2);
+  assert.ok(/\(Sheet 1 of 2 /.test(s) && /\(Sheet 2 of 2 /.test(s));
+  const bar = (50 * 72 / 25.4).toFixed(3).replace(/0+$/, '');
+  assert.ok(s.includes(` ${bar} 3 re`), 'the check bar is 50 mm');
+  // The dowel holes are marked.
+  assert.ok(/Ø8 hole into the edge, 25 deep/.test(Buffer.from(bytes).toString('latin1').replace(/\xd8/g, 'Ø')));
+  // No template in the Assemble book: its pieces come cut.
+  assert.ok(!/Full-size template/.test(text(book(kit, sz, 'assemble').bytes)));
+});

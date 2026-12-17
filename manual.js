@@ -66,6 +66,21 @@
     return groups.map(g => g.say(g.bs).replace(/: the fit rule[^.]*\./g, '.'));
   }
 
+  // The curved pieces, one full-size template per shape: pieces that are the same curve share it.
+  function curvesOf(d, pack) {
+    const out = [];
+    for (const t of pack.buy.templates.filter(t => t.curve)) {
+      const p = d.pieces.find(q => q.name === t.curve.name); if (!p) continue;
+      const ops = p.ops.filter(o => o.type === 'hole' || o.type === 'notch')
+        .filter((o, i, a) => a.findIndex(q => JSON.stringify(q) === JSON.stringify(o)) === i);
+      const key = [p.L, p.rise, p.W, p.T, p.material, JSON.stringify(ops)].join('|');
+      const g = out.find(c => c.key === key);
+      if (g) { g.names.push(p.name); g.qty++; g.name = g.names.join(' and '); continue; }
+      out.push(Object.assign({}, t.curve, { key, names: [p.name], qty: 1, sign: p.rise < 0 ? -1 : 1, T: p.T, material: p.material, ops }));
+    }
+    return out;
+  }
+
   function plan(d, spec, pack, info) {
     info = info || {};
     const make = info.build === 'make';
@@ -105,7 +120,7 @@
         safety: shop.buy.safety.map(f => ({ what: f.what, qty: f.qty })),
       } : null,
       cut: make ? spec.cut.map(c => ({ qty: c.qty, names: c.names, size: c.size, material: c.material, work: c.work, piece: d.pieces.find(p => p.name === c.names[0]) })) : null,
-      curves: make ? shop.buy.templates.filter(t => t.curve).map(t => t.curve) : [],
+      curves: make ? curvesOf(d, shop) : [],
       slopes: make ? spec.slopes : [],
       steps, test: spec.test, finish: spec.finish,
     };
@@ -137,8 +152,11 @@
       get cur() { return pg; },
       text(x, y, s, size, o) {
         o = o || {}; s = clean(s); if (!s) return;
-        let xx = x; if (o.align === 'center') xx = x - width(s, size, o.bold) / 2; else if (o.align === 'right') xx = x - width(s, size, o.bold);
-        pg.ops.push(`BT /${o.bold ? 'F2' : 'F1'} ${f3(size)} Tf ${rgbOp(o.color || '#1d1b24')} 1 0 0 1 ${f3(xx)} ${f3(PH - y)} Tm (${esc(s)}) Tj ET`);
+        // rot: degrees clockwise on the page (90 reads downwards).
+        const a = (o.rot || 0) * Math.PI / 180, cs = Math.cos(a), sn = Math.sin(a);
+        const k = o.align === 'center' ? 0.5 : o.align === 'right' ? 1 : 0, w = k ? width(s, size, o.bold) * k : 0;
+        const xx = x - cs * w, yy = y - sn * w;
+        pg.ops.push(`BT /${o.bold ? 'F2' : 'F1'} ${f3(size)} Tf ${rgbOp(o.color || '#1d1b24')} ${f3(cs)} ${f3(-sn)} ${f3(sn)} ${f3(cs)} ${f3(xx)} ${f3(PH - yy)} Tm (${esc(s)}) Tj ET`);
       },
       wrap(s, size, bold, maxW) {
         const words = clean(s).split(' '), lines = []; let line = '';
@@ -163,6 +181,8 @@
       },
       line(pts, o) { o = Object.assign({ stroke: '#1d1b24' }, o || {}); api.paint(pts.map((p, i) => `${f3(p[0])} ${f3(PH - p[1])} ${i ? 'l' : 'm'}`).join(' ') + (o.close ? ' h' : ''), o); },
       curve(p0, c, p1, o) { o = Object.assign({ stroke: '#1d1b24' }, o || {}); api.paint(`${f3(p0[0])} ${f3(PH - p0[1])} m ${f3(c[0])} ${f3(PH - c[1])} ${f3(c[0])} ${f3(PH - c[1])} ${f3(p1[0])} ${f3(PH - p1[1])} c`, o); },
+      clip(x, y, w, h) { pg.ops.push(`q ${f3(x)} ${f3(PH - y - h)} ${f3(w)} ${f3(h)} re W n`); },
+      unclip() { pg.ops.push('Q'); },
       paint(path, o) {
         o = o || {}; const ops = ['q'];
         if (o.fill) ops.push(rgbOp(o.fill));
@@ -384,7 +404,7 @@
         h2('Curves and angles');
         for (const cv of P.curves) {
           room(150);
-          para(`${cv.name}: a curve ${cv.L} mm long that rises ${cv.rise} mm in the middle (a ${cv.R} mm radius). Draw it full size: mark both ends and the top point, then bend a thin, straight batten through the three marks and draw along it.`);
+          para(`${cv.name}: a curve ${cv.L} mm long that rises ${cv.rise} mm in the middle (a ${cv.R} mm radius). Its full-size template is at the end of this book: print those pages at 100% (Actual size), tape them together and glue the template onto the board. Or draw it yourself: mark both ends and the middle point, bend a thin, straight batten through the three marks and draw along it.`);
           const w = CW - 60, s = w / cv.L, x0 = M0 + 30, base = y + 70;
           doc.line([[x0, base], [x0 + w, base]], { stroke: MUTE, dash: [3, 3] });
           doc.curve([x0, base], [x0 + w / 2, base - cv.rise * s * 4 / 3], [x0 + w, base], { stroke: C, lw: 2 });
@@ -453,6 +473,9 @@
     h2('Show it off');
     para('Share a photo with the Learning by Making community, and tell us what you will build next.');
 
+    // ---- Full-size curve templates, at the end so they print on their own ----
+    if (make) for (const cv of P.curves) templateSheets(doc, cv, C);
+
     // ---- Footers ----
     const n = doc.pages.length;
     doc.pages.forEach((p, i) => {
@@ -461,6 +484,119 @@
       p.ops.push(`BT /F1 8 Tf ${rgbOp(MUTE)} 1 0 0 1 ${M0} 24 Tm (${esc(`Design code ${P.code}`)}) Tj ET`);
     });
     return doc.bytes(`${P.title}${P.size ? ', ' + P.size.toLowerCase() : ''}: ${book} book`);
+  }
+
+  // A full-size (1:1) template of a curved piece, tiled over as many A4 sheets as it needs. Each sheet
+  // shows a window onto the drawing; neighbouring windows share a 10 mm strip with + marks, so the
+  // sheets are taped together + on +. A 10 mm grid and a 50 mm bar prove it printed at actual size.
+  const SHEET = { x: 8, y: 29, w: 194, h: 255, ov: 10, pad: 4 };   // mm
+  function templateSheets(doc, cv, C) {
+    const { x: X0, y: Y0, w: WX, h: WY, ov: OV, pad } = SHEET, mm = v => v * MM;
+    const R = cv.R, h = cv.rise, sg = cv.sign, L = cv.L, W = cv.W;
+    const bz = u => sg * (Math.sqrt(Math.max(0, R * R - (u - L / 2) ** 2)) - (R - h));   // the lower edge
+    const zMin = Math.min(0, sg * h), zMax = W + Math.max(0, sg * h);
+    const len = L + 2 * pad, wid = zMax - zMin + 2 * pad;
+    const tiles = (n, win) => (n <= win ? 1 : Math.ceil((n - OV) / (win - OV)));
+    const horiz = tiles(len, WX) * tiles(wid, WY), vert = tiles(wid, WX) * tiles(len, WY);
+    const down = vert < horiz;                       // the length runs down the page
+    const cw = down ? wid : len, ch = down ? len : wid;
+    const cols = tiles(cw, WX), rows = tiles(ch, WY);
+    const offX = (WX + (cols - 1) * (WX - OV) - cw) / 2, offY = (WY + (rows - 1) * (WY - OV) - ch) / 2;
+    const ox = i => -offX + i * (WX - OV), oy = j => -offY + j * (WY - OV);
+    // u along the piece, z across it -> drawing mm -> page points on sheet (i, j).
+    const uz = (u, z) => (down ? [zMax - z + pad, u + pad] : [u + pad, zMax - z + pad]);
+    const rot = down ? 90 : 0, n = cols * rows;
+    let k = 0;
+    for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) {
+      k++;
+      doc.page();
+      const pg = (X, Y) => [mm(X0 + X - ox(i)), mm(Y0 + Y - oy(j))];
+      const P = (u, z) => pg(...uz(u, z));
+      const line = (pts, o) => doc.line(pts.map(p => pg(...p)), o);
+      // Header.
+      doc.rect(0, 0, PW, 4, { fill: C });
+      doc.text(mm(X0), mm(12.5), `Full-size template: ${cv.name}`, 11, { bold: true });
+      doc.text(mm(X0), mm(16.8), `Sheet ${k} of ${n} · cut ${cv.qty} · ${cv.material}, ${cv.T} mm thick${cv.bent ? ' (the shape of the bending former)' : ''}`, 8, { color: MUTE });
+      const how = n > 1 ? 'Print at 100% (Actual size), never Fit to page. Cut off the dashed edges, lay each sheet on the one before, + on +, and tape.' : 'Print at 100% (Actual size), never Fit to page.';
+      const rest = 'Glue it onto the board with a glue stick, saw just outside the line, then sand down to it.';
+      doc.wrap(`${how} ${rest}`, 7.5, false, mm(120)).slice(0, 3).forEach((l, q) => doc.text(mm(X0), mm(20.6 + q * 3.2), l, 7.5, { color: MUTE }));
+      // The sheet map: where this sheet goes.
+      const mx = mm(132), my = mm(11), cell = Math.min(mm(5), mm(14) / Math.max(cols, rows));
+      for (let b = 0; b < rows; b++) for (let a = 0; a < cols; a++) doc.rect(mx + a * cell, my + b * cell, cell - 1, cell - 1, { fill: a === i && b === j ? C : LINE });
+      doc.text(mx, my + rows * cell + 8, 'this sheet', 6.5, { color: MUTE });
+      // The 50 mm check bar.
+      const bx = mm(150), by = mm(20);
+      doc.rect(bx, by - 3, mm(50), 3, { fill: INK });
+      for (let t = 0; t <= 50; t += 10) doc.line([[bx + mm(t), by - 6], [bx + mm(t), by + 1]], { lw: 0.5 });
+      doc.text(bx, by - 9, 'Check: this bar is 50 mm', 7.5, { bold: true });
+      doc.text(bx, by + 8.5, 'If not, print again at 100%.', 7, { color: MUTE });
+      // The window.
+      doc.clip(mm(X0), mm(Y0), mm(WX), mm(WY));
+      // Strips that the next sheets cover.
+      if (i < cols - 1) { const [a, b] = pg(ox(i + 1), oy(j)); doc.rect(a, b, mm(OV), mm(WY), { fill: mix(C, 0.9) }); }
+      if (j < rows - 1) { const [a, b] = pg(ox(i), oy(j + 1)); doc.rect(a, b, mm(WX), mm(OV), { fill: mix(C, 0.9) }); }
+      // 10 mm grid over the drawing.
+      for (let gx = 0; gx <= cw + 0.01; gx += 10) line([[gx, 0], [gx, ch]], { stroke: (Math.round(gx) % 50) ? '#ece7de' : '#d8d1c4', lw: 0.35 });
+      for (let gy = 0; gy <= ch + 0.01; gy += 10) line([[0, gy], [cw, gy]], { stroke: (Math.round(gy) % 50) ? '#ece7de' : '#d8d1c4', lw: 0.35 });
+      // The piece.
+      const N = Math.ceil(L / 2), lo = [], hi = [];
+      for (let q = 0; q <= N; q++) { const u = L * q / N; lo.push(P(u, bz(u))); hi.unshift(P(u, bz(u) + W)); }
+      doc.line(lo.concat(hi), { fill: '#f6e7cc', stroke: C, lw: 1.7, close: true });
+      // The straight line between the ends and the rise in the middle: a check with a ruler.
+      doc.line([P(0, 0), P(L, 0)], { stroke: MUTE, lw: 0.6, dash: [4, 3] });
+      doc.line([P(L / 2, 0), P(L / 2, bz(L / 2))], { stroke: MUTE, lw: 0.6 });
+      const mid = P(L / 2 + 3, bz(L / 2) / 2);
+      doc.text(mid[0] + (down ? -3 : 0), mid[1] + (down ? 0 : 3), `${h} mm rise`, 8, { color: MUTE, rot, align: 'left' });
+      // Holes and slots, at actual size.
+      const labels = [];
+      const say = (u, t) => labels.push([u, t]);
+      for (const o of cv.ops) {
+        if (o.type === 'hole' && o.face === 'face') {
+          const [cx, cy] = P(o.u, bz(o.u) + o.v), r = mm(o.d / 2);
+          doc.circle(cx, cy, r, { fill: '#ffffff', stroke: C, lw: 0.9 });
+          doc.line([[cx - r - 4, cy], [cx + r + 4, cy]], { stroke: C, lw: 0.5 }); doc.line([[cx, cy - r - 4], [cx, cy + r + 4]], { stroke: C, lw: 0.5 });
+          say(o.u, `Ø${o.d} hole${o.depth ? `, ${o.depth} deep` : ' right through'}`);
+        } else if (o.type === 'hole' && o.face === 'edge') {
+          doc.line([P(o.u, bz(o.u) - 3), P(o.u, bz(o.u) + W + 3)], { stroke: C, lw: 0.8, dash: [3, 2] });
+          say(o.u, `Ø${o.d} hole into the edge, ${o.depth} deep, centred`);
+        } else if (o.type === 'notch' && (o.from === 'front' || o.from === 'back')) {
+          const z0 = o.from === 'front' ? W - o.depth : 0, z1 = o.from === 'front' ? W : o.depth, M2 = Math.max(2, Math.ceil(o.len / 4)), a = [], b = [];
+          for (let q = 0; q <= M2; q++) { const u = o.start + o.len * q / M2; a.push(P(u, bz(u) + z0)); b.unshift(P(u, bz(u) + z1)); }
+          doc.line(a.concat(b), { fill: '#ffffff', stroke: C, lw: 0.9, close: true });
+          say(o.start + o.len / 2, `slot ${o.len} wide, ${o.depth} deep`);
+        } else if (o.type === 'notch') {
+          for (const u of [o.start, o.start + o.len]) doc.line([P(u, bz(u) - 3), P(u, bz(u) + W + 3)], { stroke: C, lw: 0.8, dash: [3, 2] });
+          say(o.start + o.len / 2, `slot in the thickness, ${o.len} wide, ${o.depth} deep`);
+        }
+      }
+      // Hole and slot labels, along the piece, just outside its lower edge.
+      for (const [u, t] of labels) {
+        const tl = doc.width(t, 7.5) / MM, z = Math.min(bz(u + 2), bz(Math.min(L, u + 2 + tl))) - 3;
+        const [lx, ly] = P(u + 2, z); doc.text(lx + (down ? 1 : 0), ly + (down ? 0 : 6), t, 7.5, { color: C, rot });
+      }
+      // The name, once on each sheet, where the sheet shows the piece and no label is near.
+      const nameT = `${cv.name}  ·  grain this way ->`, half = doc.width(nameT, 8.5, true) / 2 + mm(6);
+      const seen = (q => { const a = [], step = L / 60; for (let u = 0; u <= L; u += step) { const [px, py] = P(u, bz(u) + W / 2), hx = down ? mm(6) : half, hy = down ? half : mm(6); if (px > mm(X0) + hx && px < mm(X0 + WX) - hx && py > mm(Y0) + hy && py < mm(Y0 + WY) - hy) a.push(u); } return a; })();
+      if (seen.length) {
+        const free = seen.filter(u => labels.every(([v]) => Math.abs(v - u) > 25) && Math.abs(u - L / 2) > 25);
+        const u = (free.length ? free : seen)[Math.floor((free.length ? free : seen).length / 2)];
+        const [tx, ty] = P(u, bz(u) + W / 2);
+        doc.text(tx + (down ? -3 : 0), ty + (down ? 0 : 3), nameT, 8.5, { bold: true, color: INK, rot, align: 'center' });
+      }
+      // + marks in every shared strip, on both sheets.
+      const plus = (X, Y) => { const [a, b] = pg(X, Y); doc.line([[a - 9, b], [a + 9, b]], { lw: 0.6 }); doc.line([[a, b - 9], [a, b + 9]], { lw: 0.6 }); doc.circle(a, b, 3.2, { stroke: INK, lw: 0.5 }); };
+      for (let a = 1; a < cols; a++) for (const f of [0.3, 0.55, 0.8]) plus(ox(a) + OV / 2, oy(0) + (WY + (rows - 1) * (WY - OV)) * f);
+      for (let b = 1; b < rows; b++) for (const f of [0.3, 0.55, 0.8]) plus(ox(0) + (WX + (cols - 1) * (WX - OV)) * f, oy(b) + OV / 2);
+      doc.unclip();
+      // The window's edge: dashed where this sheet is cut to lie on the one before.
+      const [wx, wy, ww, wh] = [mm(X0), mm(Y0), mm(WX), mm(WY)];
+      doc.rect(wx, wy, ww, wh, { stroke: LINE, lw: 0.5 });
+      if (i > 0) { doc.line([[wx, wy - 6], [wx, wy + wh + 2]], { stroke: INK, lw: 0.8, dash: [5, 3] }); doc.text(wx + 3, wy + wh - 4, `Cut here. Lay this on sheet ${k - 1}, + on +.`, 7, { color: INK, rot: -90 }); }
+      if (j > 0) { doc.line([[wx - 2, wy], [wx + ww + 2, wy]], { stroke: INK, lw: 0.8, dash: [5, 3] }); doc.text(wx + 4, wy + 9, `Cut here. Lay this on sheet ${k - cols}, + on +.`, 7, { color: INK }); }
+      if (i < cols - 1) doc.text(wx + ww - mm(OV) / 2 - 2.5, wy + 6, `Sheet ${k + 1} goes on top here`, 7, { color: MUTE, rot: 90 });
+      if (j < rows - 1) doc.text(wx + 4, wy + wh - mm(OV) / 2 + 2.5, `Sheet ${k + cols} goes on top here`, 7, { color: MUTE });
+    }
+    return n;
   }
 
   // A dimensioned drawing of one piece: the face (length × width) and, under it, the edge (length × thickness).
